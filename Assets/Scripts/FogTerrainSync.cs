@@ -38,9 +38,58 @@ public static class FogTerrainSync
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
     {
-        if (s_hooked) return;
-        s_hooked = true;
-        WorldGenerator.OnWorldGenerationComplete += Resync;
+        if (!s_hooked)
+        {
+            s_hooked = true;
+            WorldGenerator.OnWorldGenerationComplete += Resync;
+            UnityEngine.SceneManagement.SceneManager.sceneLoaded += (_, __) => HideFromMinimap();
+        }
+        HideFromMinimap();
+    }
+
+    // ==== THE FOG WAS DRAWING ONTO THE MINIMAP ====
+    //
+    // PureVolumetricFog is not a post effect here. The renderer feature is not
+    // installed on PC_Renderer, so the component draws itself, once per camera,
+    // from RenderPipelineManager.beginCameraRendering — and it decides whether a
+    // camera gets fog with exactly one test:
+    //
+    //     if ((camera.cullingMask & (1 << gameObject.layer)) == 0) return;
+    //
+    // Its GameObject is the Main Camera, which sits on Default. The minimap
+    // camera renders Default too, because that is where the terrain and the
+    // buildings are. So the fog passed that test for the minimap and was drawn
+    // over the map, which is a top-down diagram and has no use for weather.
+    //
+    // The project already has an answer for this exact shape of problem, and it
+    // is written out in MinimapEffectStripper, VFXAutoFade and SkeletonShatter:
+    // TransparentFX is the layer the main camera renders and the minimap camera
+    // does not. The stripper cannot catch the fog because it sweeps
+    // ParticleSystems and TrailRenderers, and the fog is neither — it is a mesh
+    // submitted through Graphics.RenderMesh with `layer = gameObject.layer`.
+    //
+    // So the layer is set here instead. The object carrying the component is a
+    // camera, and a camera's own layer decides nothing about what it renders —
+    // it is read by that one line in the fog and by nothing else in this
+    // project. Moving it costs nothing and the fog's mesh lands on TransparentFX
+    // along with every other effect the map is better off without.
+    //
+    // Re-applied on every scene load: the component lives in the scene, so each
+    // one brings its own.
+    private static void HideFromMinimap()
+    {
+        System.Type t = System.Type.GetType("BKPureNature.PureVolumetricFog, BKPureNature.PureVolumetricFog");
+        if (t == null) return;
+
+        int vfx = LayerMask.NameToLayer("TransparentFX");
+        if (vfx < 0) return;
+
+        foreach (var found in Object.FindObjectsByType(t, FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            var fog = found as Component;
+            if (fog == null || fog.gameObject.layer == vfx) continue;
+            fog.gameObject.layer = vfx;
+        }
     }
 
     private static void Resync()
