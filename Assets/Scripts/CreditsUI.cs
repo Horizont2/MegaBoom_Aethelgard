@@ -39,6 +39,7 @@ public class CreditsUI : MonoBehaviour
     {
         gameObject.SetActive(true);
         isOpen = true;
+        EnsureUI();
 
         // Populate the credits body every open — cheap enough (one
         // TMP re-layout) and lets a language switch reflect immediately.
@@ -118,6 +119,76 @@ public class CreditsUI : MonoBehaviour
         gameObject.SetActive(false);
     }
 
+    // ==== THE ENDING ROLLED AN EMPTY SCREEN ====
+    //
+    // "All optional — auto-wired if left null" was only true of the panel. The
+    // victory sequence creates this component on a bare object and opens it,
+    // so creditsText and scrollContent were null, Open() had nothing to write
+    // into, and the player got three seconds of black. The credits are where
+    // the FMOD licence's mandatory credit line lives, so a credits screen that
+    // never shows text is a licence problem, not just a missing screen.
+    //
+    // Whatever was not wired is built here: a dark backdrop, a masked
+    // viewport, and one text block in the font the surrounding UI already
+    // uses (borrowing font AND material, as everywhere else in this project).
+    private void EnsureUI()
+    {
+        if (creditsText != null && scrollContent != null) return;
+        var self = transform as RectTransform;
+        if (self == null) return;   // not under a Canvas: nothing sensible to build
+
+        if (panel == null) panel = GetComponent<CanvasGroup>();
+        if (panel == null) panel = gameObject.AddComponent<CanvasGroup>();
+        if (GetComponent<Graphic>() == null)
+        {
+            var backdrop = gameObject.AddComponent<Image>();
+            backdrop.color = new Color(0.02f, 0.02f, 0.03f, 0.94f);
+        }
+
+        var viewport = new GameObject("CreditsViewport", typeof(RectTransform), typeof(RectMask2D)).GetComponent<RectTransform>();
+        viewport.SetParent(self, false);
+        viewport.anchorMin = Vector2.zero; viewport.anchorMax = Vector2.one;
+        viewport.offsetMin = new Vector2(0f, 40f); viewport.offsetMax = new Vector2(0f, -40f);
+
+        // Starts just below the viewport and rises through it.
+        var content = new GameObject("CreditsContent", typeof(RectTransform)).GetComponent<RectTransform>();
+        content.SetParent(viewport, false);
+        content.anchorMin = new Vector2(0.5f, 0f); content.anchorMax = new Vector2(0.5f, 0f);
+        content.pivot = new Vector2(0.5f, 1f);
+        content.sizeDelta = new Vector2(1100f, 10f);
+
+        var text = new GameObject("CreditsText", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+        var textRT = text.rectTransform;
+        textRT.SetParent(content, false);
+        textRT.anchorMin = new Vector2(0f, 1f); textRT.anchorMax = new Vector2(1f, 1f);
+        textRT.pivot = new Vector2(0.5f, 1f);
+        textRT.sizeDelta = new Vector2(0f, 10f);
+        text.alignment = TextAlignmentOptions.Top;
+        text.enableWordWrapping = true;
+        text.overflowMode = TextOverflowModes.Overflow;
+        text.richText = true;
+        text.raycastTarget = false;
+        text.color = new Color(0.94f, 0.89f, 0.80f, 1f);
+
+        var canvas = GetComponentInParent<Canvas>();
+        TMP_Text style = null;
+        if (canvas != null)
+            foreach (var t in canvas.GetComponentsInChildren<TMP_Text>(true))
+                if (t != text && t.font != null) { style = t; break; }
+        if (style != null)
+        {
+            text.font = style.font;
+            text.fontSharedMaterial = style.fontSharedMaterial;
+        }
+
+        // The body is already run through Tr line by line; the scene-wide
+        // auto-localiser must not capture it as a key and stamp over it.
+        if (text.GetComponent<NoAutoLocalize>() == null) text.gameObject.AddComponent<NoAutoLocalize>();
+
+        scrollContent = content;
+        creditsText = text;
+    }
+
     // Kept compile-time so a stray designer edit doesn't ship the game
     // with missing legally-required attributions. All strings pass
     // through Tr so translators can localise section headers.
@@ -130,45 +201,48 @@ public class CreditsUI : MonoBehaviour
         // since they aren't registered, but prose lines get localised.
         void L(string line) => sb.Append("<size=28>").Append(LocalizationManager.Tr(line)).Append("</size>\n");
 
+        // Every name here is checked against the licence that came with the
+        // asset (see Docs/legal/THIRD_PARTY_NOTICES.txt). The FMOD line is
+        // REQUIRED by the FMOD licence, word for word: it must contain "FMOD"
+        // and "Firelight Technologies Pty Ltd." — do not shorten it.
         H("CREDITS_HEADER_STUDIO");
-        L("Horizont Studio");
-        L("Hollow Siege / Aethelgard");
+        L("Horizon Games");
+        L("Hollow Siege");
 
         H("CREDITS_HEADER_DESIGN");
-        L("Game Design, Programming, Level Design");
-        L("");
-
-        H("CREDITS_HEADER_ART");
-        L("3D Models & Environment");
-        L("");
+        L("Horizon Games");
 
         H("CREDITS_HEADER_ENGINE");
-        L("Unity 6");
-        L("Universal Render Pipeline");
-        L("Cinemachine");
-        L("Timeline");
+        L("Unity 6 · Universal Render Pipeline");
+        L("Cinemachine · Timeline");
 
         H("CREDITS_HEADER_AUDIO");
-        L("FMOD Studio by Firelight Technologies");
-        L("");
+        L("Made with FMOD Studio by Firelight Technologies Pty Ltd.");
 
         H("CREDITS_HEADER_ASSETS");
+        L("Facepunch.Steamworks © Garry Newman (MIT License)");
+        L("KayKit by Kay Lousberg — kaylousberg.com");
+        L("Stylized Nature MegaKit by Quaternius — quaternius.com");
         L("Dreamscape by Polyart Studio");
-        L("BITGEM assets");
-        L("Vegetation MultiColor");
-        L("SG_FlowingFog");
-        L("");
+        L("Pure Volumetric Fog by BK");
+        L("Additional models, textures and effects from the Unity Asset Store");
+        L("Emoji artwork by EmojiOne — emojione.com (CC BY 4.0)");
+
+        H("CREDITS_HEADER_FONTS");
+        L("Cinzel © The Cinzel Project Authors");
+        L("Montserrat © The Montserrat Project Authors");
+        L("Liberation Sans © Red Hat, Inc. & Google");
+        L("SIL Open Font License 1.1");
 
         H("CREDITS_HEADER_LOCALISATION");
-        L("English · Ukrainian");
-        L("");
+        L("English · Українська · Русский · Español · Deutsch · Français · Polski");
 
         H("CREDITS_HEADER_THANKS");
         L(LocalizationManager.Tr("CREDITS_THANKS_LINE"));
-        L("");
 
         H("CREDITS_HEADER_COPYRIGHT");
-        L("© 2026 Horizont Studio. All rights reserved.");
+        L("© 2026 Horizon Games. All rights reserved.");
+        L("Third-party licences: THIRD_PARTY_NOTICES.txt in the game folder.");
         L("");
         L(LocalizationManager.Tr("CREDITS_END_TAGLINE"));
 

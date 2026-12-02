@@ -126,6 +126,23 @@ public class MainMenuManager : MonoBehaviour
 
     private void OnCreditsClicked()
     {
+        // A credits button is enough: when no panel is wired, one is made on
+        // the button's own canvas. CreditsUI builds its text and backdrop
+        // itself, the same way the ending's credits do.
+        if (creditsUI == null && creditsButton != null)
+        {
+            var canvas = creditsButton.GetComponentInParent<Canvas>();
+            if (canvas != null)
+            {
+                var go = new GameObject("Credits", typeof(RectTransform), typeof(CanvasGroup));
+                go.transform.SetParent(canvas.rootCanvas.transform, false);
+                var rt = (RectTransform)go.transform;
+                rt.anchorMin = Vector2.zero; rt.anchorMax = Vector2.one;
+                rt.offsetMin = Vector2.zero; rt.offsetMax = Vector2.zero;
+                go.transform.SetAsLastSibling();
+                creditsUI = go.AddComponent<CreditsUI>();
+            }
+        }
         if (creditsUI != null) creditsUI.Open();
     }
 

@@ -3799,6 +3799,7 @@ public static class LocalizationManager
         Add("CREDITS_HEADER_LOCALISATION", "LOCALISATION",       "ЛОКАЛІЗАЦІЯ");
         Add("CREDITS_HEADER_THANKS",       "SPECIAL THANKS",     "ОСОБЛИВА ПОДЯКА");
         Add("CREDITS_HEADER_COPYRIGHT",    "COPYRIGHT",          "АВТОРСЬКІ ПРАВА");
+        Add7("CREDITS_HEADER_FONTS", "FONTS", "ШРИФТИ", "ШРИФТЫ", "FUENTES", "SCHRIFTARTEN", "POLICES", "CZCIONKI");
         Add("CREDITS_THANKS_LINE",         "To everyone who tested, played, and believed.",
             "Всім, хто тестував, грав і вірив.");
         Add("CREDITS_END_TAGLINE",         "Aethelgard remembers.",
