@@ -95,7 +95,8 @@ public class CampNPC_Elias : MonoBehaviour
         int conqueredCount = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
 
         if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0) return true;
-        if (lodgeLvl == 2 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0) return true;
+        if (lodgeLvl == 2 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0
+            && PlayerPrefs.GetInt("MapOpenedOnce", 0) == 0) return true;
         if (PlayerPrefs.GetInt("MapOpenedOnce", 0) == 1 && PlayerPrefs.GetInt("Elias_Helmet", 0) == 0) return true;
         if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_WarChest", 0) == 0) return true;
         if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0) return true;
@@ -151,6 +152,18 @@ public class CampNPC_Elias : MonoBehaviour
 
         int lodgeLvl = PlayerPrefs.GetInt("SaveBld_ScoutsLodge", 1);
         int conqueredCount = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
+
+        // ==== "TALK TO ELIAS" GOT THE WRONG CONVERSATION FIRST ====
+        //
+        // The "new table is perfect, go use it" beat is only meaningful before
+        // the player has used the table. Someone who built the lodge and went
+        // straight to the table never heard it, so it was still queued — and it
+        // sits ahead of the helmet beat the guide was sending them for. They
+        // walked up to Elias as told, got told to go to a table they had just
+        // used, and had to come back a second time for the real reason.
+        // Once the map has been opened, that beat is spent.
+        if (PlayerPrefs.GetInt("MapOpenedOnce", 0) == 1 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0)
+            PlayerPrefs.SetInt("Elias_TableBuilt", 1);
 
         if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0)
         {

@@ -201,11 +201,16 @@ public class CampGuideDirector : MonoBehaviour
         steps = new List<GuideStep>();
 
         Transform eliasT = null;
-        var elias = FindFirstObjectByType<CampNPC_Elias>();
+        var elias = FindFirstObjectByType<CampNPC_Elias>(FindObjectsInactive.Include);
         if (elias != null) eliasT = elias.transform;
 
         Transform mapT = null;
-        var mapTable = FindFirstObjectByType<MapTableInteract>();
+        // Include inactive: Elias keeps the table switched off until the lodge
+        // reaches level 2, and this runs when the camp loads — usually before
+        // that. An active-only search found nothing, the "use the map table"
+        // step was left with no target for the rest of the session, and the
+        // trail to the table never appeared after the lodge was built.
+        var mapTable = FindFirstObjectByType<MapTableInteract>(FindObjectsInactive.Include);
         if (mapTable != null) mapT = mapTable.transform;
 
         Transform barracksT = null;
@@ -552,6 +557,13 @@ public class CampGuideDirector : MonoBehaviour
     public float trailArrivalRadius = 14f;
     private Vector3 _lastUnreachableAim = new Vector3(float.NaN, 0f, 0f);
 
+    // A target that exists but is switched off — the map table before the
+    // lodge is built — counts as "not here yet": no beacon, no arrow, no
+    // trail, and no aim point measured from a model that is not drawn. It is
+    // picked up the frame it is switched on.
+    private static Transform LiveTarget(GuideStep s) =>
+        s != null && s.target != null && s.target.gameObject.activeInHierarchy ? s.target : null;
+
     private Vector3 GetAimPoint(Transform target)
     {
         if (target == null) return Vector3.zero;
@@ -624,7 +636,7 @@ public class CampGuideDirector : MonoBehaviour
         {
             if (currentStepIndex >= 0 && currentStepIndex < steps.Count)
             {
-                var t = steps[currentStepIndex].target;
+                var t = LiveTarget(steps[currentStepIndex]);
                 if (t != null) OffscreenWaypointIndicator.Instance.SetTarget(t);
                 else OffscreenWaypointIndicator.Instance.ClearTarget();
             }
@@ -635,7 +647,7 @@ public class CampGuideDirector : MonoBehaviour
         // bob + spin so the beacon reads as a live objective, not debris.
         if (waypointMarker != null && currentStepIndex >= 0 && currentStepIndex < steps.Count)
         {
-            var t = steps[currentStepIndex].target;
+            var t = LiveTarget(steps[currentStepIndex]);
             if (t != null)
             {
                 // Aim at the visual centre, not the pivot — many building
@@ -663,7 +675,7 @@ public class CampGuideDirector : MonoBehaviour
             && currentStepIndex >= 0 && currentStepIndex < steps.Count)
         {
             var step = steps[currentStepIndex];
-            if (step.target != null && Time.frameCount % 30 == 0)
+            if (LiveTarget(step) != null && Time.frameCount % 30 == 0)
             {
                 float dist = Vector3.Distance(player.position, GetAimPoint(step.target));
                 promptText.text = $"{LocalizationManager.Tr(step.promptKey)}  <color=#B0A080>· {Mathf.RoundToInt(dist)}m</color>";
@@ -679,7 +691,7 @@ public class CampGuideDirector : MonoBehaviour
             && currentStepIndex >= 0 && currentStepIndex < steps.Count)
         {
             trailTimer = 0f;
-            var target = steps[currentStepIndex].target;
+            var target = LiveTarget(steps[currentStepIndex]);
             if (target != null && TryPathTo(GetAimPoint(target)))
             {
                 RebuildSmoothTrail(scratchPath.corners);
