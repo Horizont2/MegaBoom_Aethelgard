@@ -12,25 +12,35 @@ using UnityEngine;
 // ─────────────────────────────────────────────────────────────────
 //  App ID
 // ─────────────────────────────────────────────────────────────────
-// ==== ONE SOURCE OF TRUTH, AND IT IS THE FILE ====
+// ==== THE NUMBER PASSED TO Init IS THE APP THE GAME IS ====
 //
-// The App ID used to be a constant here AND a number in steam_appid.txt, which
-// is two places to change and therefore one place to forget. Steam itself reads
-// steam_appid.txt when the game is launched outside the client, so that file has
-// to be right regardless; the code now reads the same file and falls back to the
-// constant only when it is missing.
+// This used to say the shipped build "gets its App ID injected by the Steam
+// client". That is true of the raw Steam API and FALSE for Facepunch:
+// SteamClient.Init(appid) writes the id it is given into the SteamAppId and
+// SteamGameId environment variables before it initialises, overwriting
+// whatever the client set. So the id passed here wins, every time, however the
+// game was launched.
 //
-// Fallback480 is Valve's "Spacewar" test app. It lets Steamworks initialise and
-// exercise the whole achievement / rich-presence / cloud pipeline before the game
-// is registered — and it is WRONG to ship: achievements land in Valve's test app,
-// the ownership check means nothing, and the overlay belongs to another product.
-// So a release build that resolves to 480 says so, loudly, every launch.
+// With no steam_appid.txt beside the executable - and there is none in a
+// build, the file lives in the project root and is not copied - the old code
+// passed 480. A shipped game would have run as Valve's Spacewar test app:
+// friends see "playing Spacewar", the overlay belongs to another product, and
+// every achievement lands in Valve's app instead of this one. A reviewer
+// launching the build sees exactly that.
 //
-// When the app is registered: put the real number in steam_appid.txt and nowhere
-// else. The shipped build gets its App ID injected by the Steam client, so the
-// file is a development convenience — do NOT ship it in the final depot.
+// So the real id is compiled in, as ReleaseAppId. steam_appid.txt is still
+// read first, as a development override, which is what it is for.
+// Fallback480 is now only reachable in the editor or a development build: a
+// release build with ReleaseAppId unset refuses to build at all (see
+// Assets/Editor/SteamAppIdBuildGuard.cs), because shipping as Spacewar is worse
+// than not shipping today.
 public static class SteamManager
 {
+    // ==== PUT THE REAL APP ID HERE ====
+    // Steamworks partner site -> your app -> the number in the page title.
+    // 0 means not set yet; a release build will refuse to build until it is.
+    public const uint ReleaseAppId = 0;
+
     private const uint Fallback480 = 480;
 
     private static uint ResolveAppId()
@@ -52,7 +62,7 @@ public static class SteamManager
         {
             Debug.LogWarning("[SteamManager] Could not read steam_appid.txt: " + e.Message);
         }
-        return Fallback480;
+        return ReleaseAppId != 0 ? ReleaseAppId : Fallback480;
     }
 
     private static bool s_initialised;
@@ -74,8 +84,7 @@ public static class SteamManager
             string where = Application.isEditor ? "in the editor" : "IN A BUILD";
             Debug.LogWarning($"[SteamManager] Running on Valve's Spacewar test App ID (480) {where}. " +
                              "Achievements go to Valve's test app, the ownership check means nothing and the " +
-                             "overlay belongs to another product. Put the real App ID in steam_appid.txt " +
-                             "before shipping.");
+                             "overlay belongs to another product. Set SteamManager.ReleaseAppId to the real App ID.");
         }
 
         try
