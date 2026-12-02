@@ -139,7 +139,7 @@ public static class NPCGait
     // Nobody stands on a tree, a coin or the water plane. Keep the layers that
     // can genuinely be ground (Default, IgnorePlayer, PlayerPhysics, Obstacles,
     // InvisibleWall and anything unnamed) and drop the rest.
-    private const int GROUND_MASK = ~((1 << 1)  | // TransparentFX
+    public const int GROUND_MASK = ~((1 << 1)  | // TransparentFX
                                       (1 << 2)  | // Ignore Raycast
                                       (1 << 4)  | // Water
                                       (1 << 5)  | // UI

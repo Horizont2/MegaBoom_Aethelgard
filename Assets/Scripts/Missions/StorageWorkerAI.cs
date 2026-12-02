@@ -109,8 +109,17 @@ public class StorageWorkerAI : MonoBehaviour
     private void Update()
     {
         NPCGait.Sync(agent, anim, agent != null ? agent.speed : NPCGait.DEFAULT_SPEED);
+        // ==== HE SAT DOWN AT WORK ====
+        //
+        // ShouldSit with no night point answers "deep night and standing
+        // still" — which is also true of a porter loading a crate at midnight,
+        // or idling between loads in the middle of the camp. Without a night
+        // point he never goes to rest at all (the shift works through the
+        // night), so he sat on the bare ground wherever he paused. He sits only
+        // when resting at the place he was sent to rest.
         if (anim != null && !string.IsNullOrEmpty(sittingAnimBool))
-            anim.SetBoolSafe(sittingAnimBool, NPCGait.ShouldSit(agent, sittingArriveRadius, nightGatherPoint));
+            anim.SetBoolSafe(sittingAnimBool, state == State.Resting
+                                              && NPCGait.ShouldSit(agent, sittingArriveRadius, nightGatherPoint));
     }
 
     // Never fight the agent for the transform - that was the "turns on the spot
@@ -145,6 +154,20 @@ public class StorageWorkerAI : MonoBehaviour
             if (source == null)
             {
                 if (state != State.Idle) Enter(State.Idle);
+                // ==== BETWEEN LOADS HE WALKS HIS ROUND ====
+                //
+                // Buildings produce once a minute, so after a delivery there
+                // is usually nothing to fetch for a while — and he used to
+                // spend that time frozen on the spot where the last load
+                // ended, which reads exactly as "the porter is broken". He
+                // walks to one of the buildings he serves and waits there
+                // instead, so he is already on his way when it produces.
+                CampBuilding stop = PickRoundStop();
+                if (stop != null)
+                {
+                    yield return Walk(stop.transform.position, stop.buildingName + " (on his round)", quiet: true);
+                    if (arrivedOk) yield return TurnTo(stop.transform.position);
+                }
                 yield return new WaitForSeconds(idlePollSeconds);
                 continue;
             }
@@ -161,7 +184,7 @@ public class StorageWorkerAI : MonoBehaviour
 
             // ---- load ----
             Enter(State.Loading);
-            Face(source.transform.position);
+            yield return TurnTo(source.transform.position);
             if (anim != null && !string.IsNullOrEmpty(pickupTrigger)) anim.SetTriggerSafe(pickupTrigger);
             yield return new WaitForSeconds(pickupSeconds);
 
@@ -211,7 +234,7 @@ public class StorageWorkerAI : MonoBehaviour
 
             // ---- unload ----
             Enter(State.Unloading);
-            Face(dropPoint.position);
+            yield return TurnTo(dropPoint.position);
             if (anim != null && !string.IsNullOrEmpty(pickupTrigger)) anim.SetTriggerSafe(pickupTrigger);
             yield return new WaitForSeconds(depositSeconds);
 
@@ -222,7 +245,7 @@ public class StorageWorkerAI : MonoBehaviour
     // ===================== the legs =====================
 
     // Walks to a point and leaves the answer in arrivedOk.
-    private IEnumerator Walk(Vector3 target, string what)
+    private IEnumerator Walk(Vector3 target, string what, bool quiet = false)
     {
         arrivedOk = false;
 
@@ -241,13 +264,13 @@ public class StorageWorkerAI : MonoBehaviour
         // the bug everyone was looking at.
         if (!NavMesh.SamplePosition(target, out NavMeshHit onMesh, 6f, agent.areaMask))
         {
-            Stuck($"cannot walk to {what}: there is no navmesh within six metres of it");
+            if (!quiet) Stuck($"cannot walk to {what}: there is no navmesh within six metres of it");
             yield break;
         }
 
         if ((onMesh.position - transform.position).sqrMagnitude < 0.75f * 0.75f)
         {
-            Log($"already standing at {what}");
+            if (!quiet) Log($"already standing at {what}");
             arrivedOk = true; yield break;
         }
 
@@ -256,7 +279,7 @@ public class StorageWorkerAI : MonoBehaviour
         var path = new NavMeshPath();
         if (!agent.CalculatePath(onMesh.position, path) || path.status != NavMeshPathStatus.PathComplete)
         {
-            Stuck($"cannot walk to {what}: no complete path leads there");
+            if (!quiet) Stuck($"cannot walk to {what}: no complete path leads there");
             yield break;
         }
 
@@ -272,7 +295,7 @@ public class StorageWorkerAI : MonoBehaviour
         }
 
         arrivedOk = spent < walkTimeout;
-        if (!arrivedOk) Stuck($"gave up walking to {what} after {walkTimeout:0}s");
+        if (!arrivedOk && !quiet) Stuck($"gave up walking to {what} after {walkTimeout:0}s");
 
         agent.isStopped = true;
     }
@@ -374,8 +397,11 @@ public class StorageWorkerAI : MonoBehaviour
         if (agent == null) yield break;
 
         agent.updatePosition = true;
-        agent.updateRotation = true;
         NPCGait.Configure(agent, stoppingDistance: 0.6f);
+        // Eased walking, arcing turns, and the model kept on the real ground —
+        // the navmesh can sit under a sloped terrain, which is the porter
+        // sinking into it. NPCMotion owns the rotation from here.
+        NPCMotion.Attach(agent);
 
         // The nearest point ON the mesh, not the exact spawn. Spawned a hair off
         // it - on a foundation, on a slope - isOnNavMesh stays false and every
@@ -395,10 +421,36 @@ public class StorageWorkerAI : MonoBehaviour
         return cycle.timeOfDay >= 22f || cycle.timeOfDay < 5f;
     }
 
-    private void Face(Vector3 target)
+    // Turns to face something over a fraction of a second instead of snapping
+    // to it in one frame.
+    private IEnumerator TurnTo(Vector3 target)
     {
         Vector3 flat = target - transform.position; flat.y = 0f;
-        if (flat.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(flat);
+        if (flat.sqrMagnitude < 0.01f) yield break;
+        Quaternion want = Quaternion.LookRotation(flat.normalized, Vector3.up);
+        float t = 0f;
+        while (t < 0.6f && Quaternion.Angle(transform.rotation, want) > 2f)
+        {
+            t += Time.deltaTime;
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, want, 300f * Time.deltaTime);
+            yield return null;
+        }
+    }
+
+    // Somewhere worth standing between loads: a working building other than
+    // the one he is already at, picked at random so the round varies.
+    private CampBuilding PickRoundStop()
+    {
+        var options = new List<CampBuilding>();
+        foreach (var b in FindObjectsByType<CampBuilding>(FindObjectsSortMode.None))
+        {
+            if (b == null || b == vault || b.isStorageVault || !b.producesResource) continue;
+            if (b.currentLevel <= 0) continue;
+            Vector3 d = b.transform.position - transform.position; d.y = 0f;
+            if (d.sqrMagnitude < 4f * 4f) continue;
+            options.Add(b);
+        }
+        return options.Count > 0 ? options[Random.Range(0, options.Count)] : null;
     }
 
     private void Carry(bool on)

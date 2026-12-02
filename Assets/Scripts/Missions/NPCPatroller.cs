@@ -75,7 +75,10 @@ public class NPCPatroller : MonoBehaviour
         if (agent != null)
         {
             NPCGait.Configure(agent, speed: agentSpeed, angularSpeed: agentAngularSpeed);
-            agent.updateRotation = true;
+            // Eased starts and stops, turns along an arc, feet on the real
+            // ground, and a glance at the player who stops close by. This is
+            // what Elias walks with — the pivot-and-glide was the "bot".
+            NPCMotion.Attach(agent, noticePlayer: true);
             NavMeshHit hit;
             if (NavMesh.SamplePosition(transform.position, out hit, 4f, NavMesh.AllAreas))
                 agent.Warp(hit.position);
@@ -108,7 +111,8 @@ public class NPCPatroller : MonoBehaviour
         StartCoroutine(ScheduleLoop());
     }
 
-    private void LateUpdate() => NPCGait.GroundSnap(transform);
+    // Agent-aware: the plain overload fought the agent for the Y every frame.
+    private void LateUpdate() => NPCGait.GroundSnap(transform, agent);
 
     private void Update()
     {

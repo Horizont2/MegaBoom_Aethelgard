@@ -71,7 +71,8 @@ public class CampHunterAI : MonoBehaviour
             anim.SetBoolSafe(sittingAnimBool, NPCGait.ShouldSit(agent, sittingArriveRadius, nightGatherPoint));
     }
 
-    private void LateUpdate() => NPCGait.GroundSnap(transform);
+    // Agent-aware: the plain overload fought the agent for the Y every frame.
+    private void LateUpdate() => NPCGait.GroundSnap(transform, agent);
 
     private IEnumerator InitAndStartRoutine()
     {
@@ -105,6 +106,7 @@ public class CampHunterAI : MonoBehaviour
         {
             agent.enabled = true;
             NPCGait.Configure(agent, stoppingDistance: 0.5f);
+            NPCMotion.Attach(agent);   // eased starts/stops, arcing turns, feet on the ground
             yield return null;
 
             NavMeshHit hit;

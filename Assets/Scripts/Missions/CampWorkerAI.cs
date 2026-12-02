@@ -68,7 +68,9 @@ public class CampWorkerAI : MonoBehaviour
             anim.SetBoolSafe(sittingAnimBool, NPCGait.ShouldSit(agent, sittingArriveRadius, nightGatherPoint));
     }
 
-    private void LateUpdate() => NPCGait.GroundSnap(transform);
+    // Agent-aware: the plain overload rewrote the Y the agent was driving every
+    // frame, and the two fought — the jitter in the walk.
+    private void LateUpdate() => NPCGait.GroundSnap(transform, agent);
 
     private IEnumerator InitAndStartRoutine()
     {
@@ -93,6 +95,7 @@ public class CampWorkerAI : MonoBehaviour
         {
             agent.enabled = true;
             NPCGait.Configure(agent);
+            NPCMotion.Attach(agent);   // eased starts/stops, arcing turns, feet on the ground
             yield return null;
 
             NavMeshHit hit;
