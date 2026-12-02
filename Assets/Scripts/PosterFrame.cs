@@ -110,7 +110,7 @@ public static class PosterFrame
         int ss = Mathf.Clamp(supersample, 1, 4);
         int bigW = width * ss, bigH = height * ss;
 
-        RenderTexture big = null, small = null;
+        RenderTexture big = null;
         RenderTexture wasActive = RenderTexture.active;
         RenderTexture wasTarget = cam.targetTexture;
         float wasAspect = cam.aspect;
@@ -118,7 +118,6 @@ public static class PosterFrame
         try
         {
             big = new RenderTexture(bigW, bigH, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            big.filterMode = FilterMode.Bilinear;     // the blit below depends on it
             big.Create();
 
             // Without this the camera keeps the game view's aspect and the
@@ -127,19 +126,17 @@ public static class PosterFrame
             cam.targetTexture = big;
             cam.Render();
 
-            // A bilinear blit from exactly twice the size samples each
-            // destination pixel at the meeting point of four source pixels, so
-            // it averages all four. That is a box filter, which is what a
-            // downscale should be — and why the supersample has to be a whole
-            // number.
-            small = RenderTexture.GetTemporary(width, height, 0,
-                                               RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            small.filterMode = FilterMode.Bilinear;
-            Graphics.Blit(big, small);
+            // Read the rendered pixels straight back and shrink them here. See
+            // Downscale for why this is not a GPU blit any more.
+            RenderTexture.active = big;
+            var full = new Texture2D(bigW, bigH, TextureFormat.RGBA32, false);
+            full.ReadPixels(new Rect(0, 0, bigW, bigH), 0, 0);
+            full.Apply(false);
+            Color32[] px = Downscale(full.GetPixels32(), bigW, bigH, width, height);
+            Object.Destroy(full);
 
-            RenderTexture.active = small;
             var shot = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            shot.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            shot.SetPixels32(px);
             shot.Apply(false);
 
             Write(shot.EncodeToPNG(), "clean", bigW, bigH);
@@ -150,7 +147,6 @@ public static class PosterFrame
             cam.targetTexture = wasTarget;
             cam.aspect = wasAspect;
             RenderTexture.active = wasActive;
-            if (small != null) RenderTexture.ReleaseTemporary(small);
             // ==== Destroy, NOT DestroyImmediate ====
             //
             // DestroyImmediate frees the memory on the spot. The GPU may still
@@ -200,20 +196,29 @@ public static class PosterFrame
         }
 
         int bigW = raw.width, bigH = raw.height;
-        RenderTexture wasActive = RenderTexture.active;
-        RenderTexture small = null;
-
         try
         {
-            small = RenderTexture.GetTemporary(width, height, 0,
-                                               RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            small.filterMode = FilterMode.Bilinear;
-            raw.filterMode = FilterMode.Bilinear;
-            Graphics.Blit(raw, small);
-
-            RenderTexture.active = small;
+            // ==== THIS IS WHERE THE STORE SHOTS CAME OUT WHITE ====
+            //
+            // This used to Graphics.Blit `raw` into an sRGB RenderTexture to
+            // shrink it, and in a Linear-colour-space project that encodes the
+            // picture twice. CaptureScreenshotAsTexture hands back bytes that are
+            // already sRGB-encoded, but the texture is not flagged as sRGB, so
+            // the GPU samples those gamma values as if they were linear light -
+            // and then writing into an sRGB target gamma-encodes them again.
+            //
+            // Black stays black and white stays white, so nothing looks broken
+            // in an obvious way. Everything in between is lifted: a mid grey of
+            // 128 lands at 188. The whole frame goes milky and bright, as if lit
+            // from the camera, which is exactly what every HUD screenshot for the
+            // store page looked like - the totem, the camp, the horde, the boss.
+            //
+            // The bytes coming back are correct. They are now never handed to the
+            // GPU colour path at all: read as they are, shrunk on the CPU, written
+            // as they are.
+            Color32[] px = Downscale(raw.GetPixels32(), bigW, bigH, width, height);
             var shot = new Texture2D(width, height, TextureFormat.RGBA32, false);
-            shot.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            shot.SetPixels32(px);
             shot.Apply(false);
 
             Write(shot.EncodeToPNG(), "framed", bigW, bigH);
@@ -221,10 +226,88 @@ public static class PosterFrame
         }
         finally
         {
-            RenderTexture.active = wasActive;
-            if (small != null) RenderTexture.ReleaseTemporary(small);
             Object.Destroy(raw);
         }
+    }
+
+    // ===================== the shrink =====================
+
+    // ==== WHY THE DOWNSCALE IS ARITHMETIC AND NOT A BLIT ====
+    //
+    // Both grabs used to shrink the frame by blitting between RenderTextures.
+    // That puts the pixels through the GPU's colour conversion twice - once on
+    // read, once on write - and whether those two conversions cancel depends on
+    // how each texture happens to be flagged. For the clean grab they did; for
+    // the framed grab they did not, and every HUD shot came out washed out.
+    //
+    // Doing it here takes the question away. The pixels are the bytes that were
+    // on screen; they go out as bytes.
+    //
+    // The averaging itself is done in LINEAR light: decode each byte, average,
+    // encode once. Averaging the gamma bytes directly is what most tools do, but
+    // it darkens thin bright detail against dark ground - and this game is
+    // lightning, ember cracks and torchlight against night. A one-pixel ember
+    // line keeps its brightness this way instead of being dulled by its
+    // neighbours.
+    private static float[] s_decode;   // sRGB byte -> linear light
+    private static byte[] s_encode;    // linear light, 4096 steps -> sRGB byte
+    private const int EncodeSteps = 4095;
+
+    private static void EnsureLuts()
+    {
+        if (s_decode != null) return;
+        s_decode = new float[256];
+        for (int i = 0; i < 256; i++)
+        {
+            float c = i / 255f;
+            s_decode[i] = c <= 0.04045f ? c / 12.92f : Mathf.Pow((c + 0.055f) / 1.055f, 2.4f);
+        }
+        s_encode = new byte[EncodeSteps + 1];
+        for (int i = 0; i <= EncodeSteps; i++)
+        {
+            float l = i / (float)EncodeSteps;
+            float c = l <= 0.0031308f ? l * 12.92f : 1.055f * Mathf.Pow(l, 1f / 2.4f) - 0.055f;
+            s_encode[i] = (byte)Mathf.Clamp(Mathf.RoundToInt(c * 255f), 0, 255);
+        }
+    }
+
+    private static byte Enc(float linear)
+    {
+        int i = (int)(linear * EncodeSteps + 0.5f);
+        return s_encode[i < 0 ? 0 : (i > EncodeSteps ? EncodeSteps : i)];
+    }
+
+    /// <summary>Area-average from sw x sh to dw x dh, in linear light, on the CPU.</summary>
+    private static Color32[] Downscale(Color32[] src, int sw, int sh, int dw, int dh)
+    {
+        EnsureLuts();
+        var dst = new Color32[dw * dh];
+        for (int y = 0; y < dh; y++)
+        {
+            int y0 = y * sh / dh;
+            int y1 = Mathf.Max(y0 + 1, (y + 1) * sh / dh);
+            for (int x = 0; x < dw; x++)
+            {
+                int x0 = x * sw / dw;
+                int x1 = Mathf.Max(x0 + 1, (x + 1) * sw / dw);
+
+                float r = 0f, g = 0f, b = 0f, a = 0f;
+                int n = 0;
+                for (int sy = y0; sy < y1; sy++)
+                {
+                    int row = sy * sw;
+                    for (int sx = x0; sx < x1; sx++)
+                    {
+                        Color32 c = src[row + sx];
+                        r += s_decode[c.r]; g += s_decode[c.g]; b += s_decode[c.b]; a += c.a;
+                        n++;
+                    }
+                }
+                float inv = 1f / n;
+                dst[y * dw + x] = new Color32(Enc(r * inv), Enc(g * inv), Enc(b * inv), (byte)(a * inv + 0.5f));
+            }
+        }
+        return dst;
     }
 
     // ===================== plumbing =====================
