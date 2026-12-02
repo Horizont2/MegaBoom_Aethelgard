@@ -1,0 +1,21 @@
+﻿"api_name (обязательное, уникальное; название, которое ваша игра передаёт в API)",setid (необязательный; ID уже существующего набора),"permission (одно из: Client, GameServer, OfficialGameServer)",spoiler (true или false),archived (true или false),"progress_stat_name (необязательное; название уже существующей статистики; пустое, если нет индикатора прогресса)","progress_stat_min (число, не ниже минимального значения статистики)","progress_stat_max (число, больше минимального и не больше максимального значения статистики)"
+FIRST_STEPS,,Client,false,false,,0,0
+HOMESTEAD,,Client,false,false,,0,0
+SCOUTS_MAP,,Client,false,false,,0,0
+FIRST_BLOOD,,Client,false,false,,0,0
+SUPPLY_LINES,,Client,false,false,,0,0
+FOR_HIRE,,Client,false,false,,0,0
+MARCH_OF_WAR,,Client,false,false,,0,0
+VETERANS,,Client,false,false,,0,0
+STRATEGIST,,Client,false,false,,0,0
+HALFWAY,,Client,false,false,,0,0
+ALTAR_HUNTER,,Client,false,false,,0,0
+EXECUTIONER,,Client,false,false,,0,0
+SHOPKEEPER_FRIEND,,Client,false,false,,0,0
+PERFECT_DODGE,,Client,false,false,,0,0
+STACK_15,,Client,false,false,,0,0
+CITY_SIEGE,,Client,false,false,,0,0
+THRONE_TAKEN,,Client,false,false,,0,0
+FULL_MAP,,Client,false,false,,0,0
+LORE_MASTER,,Client,false,false,,0,0
+DEEP_POCKETS,,Client,false,false,,0,0
