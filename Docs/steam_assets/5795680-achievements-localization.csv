@@ -1,0 +1,41 @@
+﻿api_name (обязательно; должно совпадать с api_name из CSV-файла с определениями),field (название или описание),english,french,german,polish,russian,spanish,ukrainian
+FIRST_STEPS,name,First Steps,Premiers pas,Erste Schritte,Pierwsze kroki,Первые шаги,Primeros pasos,Перші кроки
+FIRST_STEPS,description,Complete the tutorial.,Termine le tutoriel.,Absolviere das Tutorial.,Ukończ samouczek.,Пройди обучение.,Completa el tutorial.,Пройди навчання.
+HOMESTEAD,name,Homestead,Foyer,Heimstatt,Osada,Дом,Hogar,Домівка
+HOMESTEAD,description,Return to the camp for the first time.,Reviens au camp pour la première fois.,Kehre erstmals ins Lager zurück.,Wróć do obozu po raz pierwszy.,Впервые вернись в лагерь.,Vuelve al campamento por primera vez.,Вперше повернись до табору.
+SCOUTS_MAP,name,Scout's Map,Carte de l'Éclaireur,Karte des Spähers,Mapa Zwiadowcy,Карта Разведчика,Mapa del Explorador,Мапа Розвідника
+SCOUTS_MAP,description,Upgrade the Scout's Lodge to level 2.,Améliore la Cabane de l'Éclaireur au niveau 2.,Verbessere die Späherhütte auf Stufe 2.,Ulepsz Chatę Zwiadowcy do poziomu 2.,Улучши Хижину Разведчика до 2-го уровня.,Mejora la Cabaña del Explorador al nivel 2.,Покращ Хижу Розвідника до 2 рівня.
+FIRST_BLOOD,name,First Blood,Premier Sang,Erstes Blut,Pierwsza krew,Первая кровь,Primera sangre,Перша кров
+FIRST_BLOOD,description,Conquer your first region.,Conquiers ta première région.,Erobere deine erste Region.,Zdobądź swój pierwszy region.,Захвати свой первый регион.,Conquista tu primera región.,Захопи свій перший регіон.
+SUPPLY_LINES,name,Supply Lines,Ravitaillement,Nachschub,Zaopatrzenie,Снабжение,Suministros,Постачання
+SUPPLY_LINES,description,Build the Storage Vault.,Construis l'Entrepôt.,Baue das Lagergewölbe.,Zbuduj Skarbiec.,Построй Хранилище.,Construye el Almacén.,Збудуй Сховище.
+FOR_HIRE,name,For Hire,À gages,Anwerbung,Na żołdzie,На службу,A sueldo,На службу
+FOR_HIRE,description,Hire your first mercenary.,Engage ton premier mercenaire.,Heuere deinen ersten Söldner an.,Wynajmij pierwszego najemnika.,Найми первого наёмника.,Contrata a tu primer mercenario.,Найми першого найманця.
+MARCH_OF_WAR,name,March of War,Marche de guerre,Marsch des Krieges,Marsz wojny,Марш войны,Marcha de guerra,Марш війни
+MARCH_OF_WAR,description,Send your first army on a campaign.,Envoie ta première armée en campagne.,Sende dein erstes Heer auf Feldzug.,Wyślij pierwszą armię na wyprawę.,Отправь первую армию в поход.,Envía a tu primer ejército en campaña.,Відправ першу армію в похід.
+VETERANS,name,Veterans,Vétérans,Veteranen,Weterani,Ветераны,Veteranos,Ветерани
+VETERANS,description,Fill your entire mercenary roster (5 units).,Complète toute ta liste de mercenaires (5 unités).,Fülle deine gesamte Söldnerliste (5 Einheiten).,Uzupełnij pełną listę najemników (5 jednostek).,Заполни весь состав наёмников (5 юнитов).,Llena toda tu lista de mercenarios (5 unidades).,Наповни весь склад найманців (5 юнітів).
+STRATEGIST,name,Strategist,Stratège,Stratege,Strateg,Стратег,Estratega,Стратег
+STRATEGIST,description,Win an auto-battle with a Siege tactic.,Gagne un combat auto avec la tactique de Siège.,Gewinne einen Auto-Kampf mit der Belagerungstaktik.,Wygraj auto-bitwę z taktyką Oblężenia.,Выиграй авто-бой с тактикой Осада.,Gana un combate automático con la táctica de Asedio.,Виграй авто-бій з тактикою Облога.
+HALFWAY,name,Halfway,À mi-chemin,Auf halbem Weg,W połowie drogi,На полпути,A mitad de camino,На півдорозі
+HALFWAY,description,Conquer 12 regions.,Conquiers 12 régions.,Erobere 12 Regionen.,Zdobądź 12 regionów.,Захвати 12 регионов.,Conquista 12 regiones.,Захопи 12 регіонів.
+ALTAR_HUNTER,name,Altar Hunter,Chasseur d'Autels,Altarjäger,Łowca Ołtarzy,Охотник за Алтарями,Cazador de Altares,Мисливець на Вівтарі
+ALTAR_HUNTER,description,Purify a roadside altar.,Purifie un autel au bord de la route.,Reinige einen Wegaltar.,Oczyść przydrożny ołtarz.,Очисти придорожный алтарь.,Purifica un altar al borde del camino.,Очисти придорожній вівтар.
+EXECUTIONER,name,Executioner,Bourreau,Henker,Kat,Палач,Verdugo,Кат
+EXECUTIONER,description,Perform a Glory Kill on a boss.,Exécute une Frappe de Gloire sur un boss.,Führe eine Ruhmestötung an einem Boss aus.,Wykonaj Chwalebne Zabójstwo na bossie.,Соверши Славное Убийство над боссом.,Realiza una Muerte Gloriosa a un jefe.,Виконай Славне Вбивство над босом.
+SHOPKEEPER_FRIEND,name,The Shopkeeper's Friend,Ami du Marchand,Freund des Ladenbesitzers,Przyjaciel Kupca,Друг Торговца,Amigo del Tendero,Друг Крамаря
+SHOPKEEPER_FRIEND,description,Spend 500 diamonds in the Shop.,Dépense 500 diamants dans la Boutique.,Gib 500 Diamanten im Laden aus.,Wydaj 500 diamentów w Sklepie.,Потрать 500 алмазов в Магазине.,Gasta 500 diamantes en la Tienda.,Витрать 500 діамантів у Крамниці.
+PERFECT_DODGE,name,Untouchable,Intouchable,Unantastbar,Nietykalny,Неуловимый,Intocable,Невразливий
+PERFECT_DODGE,description,Land a Perfect Dodge.,Réalise une Esquive Parfaite.,Führe ein perfektes Ausweichmanöver aus.,Wykonaj Idealny Unik.,Соверши Идеальный Уклон.,Realiza una Esquiva Perfecta.,Виконай Ідеальний Ухил.
+STACK_15,name,Blood in the Air,Sang dans l'air,Blut in der Luft,Krew w powietrzu,Кровь в воздухе,Sangre en el aire,Кров у повітрі
+STACK_15,description,Reach a 15-enemy Stack.,Atteins une pile de 15 ennemis.,Erreiche einen 15-Feind-Stapel.,Osiągnij stos 15 wrogów.,Достигни стека из 15 врагов.,Alcanza una pila de 15 enemigos.,Досягни стеку з 15 ворогів.
+CITY_SIEGE,name,City Siege,Siège de la ville,Stadtbelagerung,Oblężenie miasta,Осада города,Asedio a la ciudad,Облога міста
+CITY_SIEGE,description,Conquer the Citadel Outskirts.,Conquiers les Faubourgs de la Citadelle.,Erobere die Zitadellen-Vororte.,Zdobądź Przedmieścia Cytadeli.,Захвати Окраины Цитадели.,Conquista las Afueras de la Ciudadela.,Захопи Околиці Цитаделі.
+THRONE_TAKEN,name,The Throne Taken,Trône pris,Der Thron erobert,Zdobyty Tron,Трон захвачен,Trono tomado,Трон здобуто
+THRONE_TAKEN,description,Defeat the Overlord in the Throne Room.,Vaincs le Suzerain dans la Salle du Trône.,Besiege den Oberherrn im Thronsaal.,Pokonaj Władcę w Sali Tronowej.,Победи Владыку в Тронном зале.,Derrota al Señor Supremo en la Sala del Trono.,Перемож Володаря в Тронній залі.
+FULL_MAP,name,Kingdom Restored,Royaume restauré,Königreich wiederhergestellt,Królestwo przywrócone,Королевство восстановлено,Reino restaurado,Королівство відроджено
+FULL_MAP,description,Conquer every region in Aethelgard.,Conquiers chaque région d'Aethelgard.,Erobere jede Region Aethelgards.,Zdobądź każdy region Aethelgardu.,Захвати каждый регион Этельгарда.,Conquista todas las regiones de Aethelgard.,Захопи кожен регіон Етельгарду.
+LORE_MASTER,name,Lore Master,Maître du Savoir,Legendenmeister,Znawca Legend,Знаток Легенд,Maestro del Saber,Знавець Легенд
+LORE_MASTER,description,Recover 5 lore scrolls.,Récupère 5 parchemins de savoir.,Sammle 5 Legendenrollen.,Odnajdź 5 zwojów legend.,Найди 5 свитков легенд.,Recupera 5 pergaminos de saber.,Відшукай 5 свитків легенд.
+DEEP_POCKETS,name,Deep Pockets,Poches profondes,Tiefe Taschen,Głębokie kieszenie,Глубокие карманы,Bolsillos profundos,Глибокі кишені
+DEEP_POCKETS,description,Hoard 2000 diamonds at once.,Accumule 2000 diamants d'un coup.,Horte 2000 Diamanten auf einmal.,Nazbieraj 2000 diamentów naraz.,Накопи 2000 алмазов разом.,Acumula 2000 diamantes a la vez.,Накопич 2000 діамантів одночасно.
