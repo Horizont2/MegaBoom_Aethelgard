@@ -96,7 +96,16 @@ public static class SteamManager
             Steamworks.SteamClient.Init(appId, asyncCallbacks: false);
             s_running = Steamworks.SteamClient.IsValid;
             if (s_running)
+            {
                 GameLog.Info($"[SteamManager] Steam initialised (AppID {appId}, user '{Steamworks.SteamClient.Name}').");
+                // Achievements can only be set once this user's stats have
+                // arrived from Steam; on older SDK builds SetAchievement fails
+                // silently before that. Ask now, and resync shortly after.
+                try { Steamworks.SteamUserStats.RequestCurrentStats(); }
+                catch (System.Exception e) { Debug.LogWarning("[SteamManager] RequestCurrentStats failed: " + e.Message); }
+                s_resyncAt = Time.realtimeSinceStartup + 3f;
+                s_resyncPasses = 0;
+            }
             else
                 GameLog.Info("[SteamManager] SteamClient.Init returned invalid — running standalone.");
 #elif STEAMWORKS_NET && (UNITY_STANDALONE || UNITY_EDITOR)
@@ -141,6 +150,45 @@ public static class SteamManager
         }
     }
 
+    // ==== ACHIEVEMENTS EARNED BEFORE STEAM KNEW ABOUT THEM ====
+    //
+    // AchievementSystem forwards an unlock to Steam exactly once — the first
+    // time it is earned — and records it in the save. Anything earned while
+    // the game was not talking to this app (the editor, a build on the
+    // Spacewar test id, Steam offline, stats not loaded yet) is marked done
+    // in the save and never sent again, so Steam never hears of it. That is
+    // "the game saves, but I got no achievements".
+    //
+    // So on every launch, once Steam has had a moment to deliver the user's
+    // stats, every achievement the save says is earned is pushed again.
+    // Trigger() is skipped for ones Steam already has, so this costs nothing
+    // when everything is in step. Two passes: the first can land before the
+    // stats arrive on a slow connection.
+    private static float s_resyncAt = -1f;
+    private static int s_resyncPasses;
+
+    private static void ResyncAchievements()
+    {
+        s_resyncPasses++;
+        s_resyncAt = s_resyncPasses < 2 ? Time.realtimeSinceStartup + 15f : -1f;
+        int pushed = 0;
+        try
+        {
+            foreach (var def in AchievementSystem.All())
+            {
+                if (!AchievementSystem.IsUnlocked(def.key)) continue;
+                UnlockAchievement(def.key);
+                pushed++;
+            }
+        }
+        catch (System.Exception e)
+        {
+            Debug.LogWarning("[SteamManager] Achievement resync failed: " + e.Message);
+        }
+        if (pushed > 0 && s_resyncPasses == 1)
+            GameLog.Info($"[SteamManager] Re-sent {pushed} achievement(s) the save already had to Steam.");
+    }
+
     // -------------------------------------------------------------
     //  Cloud save hook (no-op stub — Steam Auto-Cloud picks the
     //  save_v1.json file automatically once configured in the web
@@ -169,6 +217,7 @@ public static class SteamManager
     public static void RunCallbacks()
     {
         if (!s_running) return;
+        if (s_resyncAt > 0f && Time.realtimeSinceStartup >= s_resyncAt) ResyncAchievements();
 #if FACEPUNCH_STEAMWORKS && (UNITY_STANDALONE || UNITY_EDITOR)
         try { Steamworks.SteamClient.RunCallbacks(); }
         catch (System.Exception e) { Debug.LogWarning($"[SteamManager] RunCallbacks failed: {e.Message}"); }
