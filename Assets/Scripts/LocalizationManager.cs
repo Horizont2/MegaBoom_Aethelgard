@@ -3513,7 +3513,7 @@ public static class LocalizationManager
         AddSelf("Land a Perfect Dodge.",                             "Виконай Ідеальний Ухил.");
         AddSelf("Reach a 15-enemy Stack.",                           "Досягни стеку з 15 ворогів.");
         AddSelf("Conquer the Citadel Outskirts.",                    "Захопи Околиці Цитаделі.");
-        AddSelf("Defeat the Overlord in the Throne Room.",           "Перемогти Володаря в Тронній залі.");
+        AddSelf("Defeat the Overlord in the Throne Room.",           "Перемож Володаря в Тронній залі.");
         AddSelf("Conquer every region in Aethelgard.",               "Захопи кожен регіон Етельгарду.");
         AddSelf("Recover 5 lore scrolls.",                           "Відшукай 5 свитків легенд.");
         AddSelf("Hoard 2000 diamonds at once.",                      "Накопич 2000 діамантів одночасно.");
