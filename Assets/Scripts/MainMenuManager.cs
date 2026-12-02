@@ -203,14 +203,74 @@ public class MainMenuManager : MonoBehaviour
         foreach (var k in intKeys) if (PlayerPrefs.HasKey(k)) settingsInts[k] = PlayerPrefs.GetInt(k);
         foreach (var k in floatKeys) if (PlayerPrefs.HasKey(k)) settingsFloats[k] = PlayerPrefs.GetFloat(k);
 
+        // ==== THE SHOP'S UPGRADES WERE PROMISED TO SURVIVE THIS ====
+        //
+        // The confirmation says "settings and shop unlocks are kept", and the
+        // camp's first speech calls the shop "permanent meta-upgrades for your
+        // future runs". DeleteAll took them anyway: weapon and armour
+        // ownership, their levels and what was equipped all live in
+        // PlayerPrefs. They are carried over now, so the promise is true.
+        // Diamonds, the camp, regions and mercenaries reset as stated.
+        var gear = SnapshotGear();
+
         PlayerPrefs.DeleteAll();
 
         foreach (var kv in settingsInts) PlayerPrefs.SetInt(kv.Key, kv.Value);
         foreach (var kv in settingsFloats) PlayerPrefs.SetFloat(kv.Key, kv.Value);
+        RestoreGear(gear);
         PlayerPrefs.Save();
 
         // Go to the tutorial scene — the very first-launch entry point.
         SceneLoader.LoadScene("Lvl_1");
+    }
+
+    // Every PlayerPrefs key the shop writes for owned and equipped gear.
+    // PlayerPrefs cannot list its keys, so the per-item ones are probed by id
+    // (ids are small integers) and the per-slot ones by armour category.
+    private static List<string> GearKeys()
+    {
+        var keys = new List<string>
+        {
+            "SelectedWeaponID", "EquippedWeaponCategory", "EquippedWeaponDamage", "EquippedWeaponCrit",
+            "EquippedWeaponAttackSpeed", "EquippedArmorHealth", "EquippedArmorReduction", "PlayerTotalPower_Gear",
+        };
+        for (int id = 0; id < 512; id++)
+        {
+            keys.Add("WeaponUnlocked_" + id); keys.Add("WeaponLevel_" + id);
+            keys.Add("ArmorUnlocked_" + id);  keys.Add("ArmorLevel_" + id);
+        }
+        foreach (var cat in System.Enum.GetNames(typeof(ArmorCategory))) keys.Add("EquippedArmor_" + cat);
+        return keys;
+    }
+
+    private struct SavedPref { public string key; public int type; public int i; public float f; public string s; }
+
+    // PlayerPrefs has no "what type is this key" call, but each getter
+    // returns its default for a key of another type — so a sentinel default
+    // tells int, float and string apart.
+    private static List<SavedPref> SnapshotGear()
+    {
+        var list = new List<SavedPref>();
+        foreach (var k in GearKeys())
+        {
+            if (!PlayerPrefs.HasKey(k)) continue;
+            int i = PlayerPrefs.GetInt(k, int.MinValue);
+            if (i != int.MinValue) { list.Add(new SavedPref { key = k, type = 0, i = i }); continue; }
+            float f = PlayerPrefs.GetFloat(k, float.NaN);
+            if (!float.IsNaN(f)) { list.Add(new SavedPref { key = k, type = 1, f = f }); continue; }
+            list.Add(new SavedPref { key = k, type = 2, s = PlayerPrefs.GetString(k, "") });
+        }
+        return list;
+    }
+
+    private static void RestoreGear(List<SavedPref> list)
+    {
+        foreach (var p in list)
+        {
+            if (p.type == 0) PlayerPrefs.SetInt(p.key, p.i);
+            else if (p.type == 1) PlayerPrefs.SetFloat(p.key, p.f);
+            else PlayerPrefs.SetString(p.key, p.s);
+        }
     }
 
     private System.Collections.IEnumerator AnimateCrystals()
@@ -307,6 +367,19 @@ public class MainMenuManager : MonoBehaviour
             continueButton.onClick.RemoveAllListeners();
             if (showContinue) continueButton.onClick.AddListener(ContinueGame);
             else continueButton.onClick.AddListener(StartNewRun);
+        }
+
+        // New Game sits under Continue and only appears when there is a
+        // journey to throw away — the same test OnNewGameClicked uses for its
+        // confirmation. With nothing saved, the main button already reads
+        // "Start new journey!" and a second button saying the same would only
+        // be noise.
+        if (newGameButton != null)
+        {
+            bool hasProgress = PlayerPrefs.GetInt("TutorialCompleted", 0) == 1
+                            || PlayerPrefs.GetInt("HasCampSave", 0) == 1
+                            || PlayerPrefs.GetInt("TotalConqueredRegions", 0) > 0;
+            newGameButton.gameObject.SetActive(hasProgress);
         }
     }
 

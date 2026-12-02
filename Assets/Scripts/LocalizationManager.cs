@@ -3802,6 +3802,8 @@ public static class LocalizationManager
         Add7("CREDITS_HEADER_FONTS", "FONTS", "ШРИФТИ", "ШРИФТЫ", "FUENTES", "SCHRIFTARTEN", "POLICES", "CZCIONKI");
         // The main menu's Credits button label (title case, like "Settings" and "Quit").
         Add7("Credits", "Credits", "Автори", "Авторы", "Créditos", "Mitwirkende", "Crédits", "Twórcy");
+        // The main menu's New Game button (title case, like the other menu buttons).
+        Add7("New Game", "New Game", "Нова гра", "Новая игра", "Nueva partida", "Neues Spiel", "Nouvelle partie", "Nowa gra");
         Add("CREDITS_THANKS_LINE",         "To everyone who tested, played, and believed.",
             "Всім, хто тестував, грав і вірив.");
         Add("CREDITS_END_TAGLINE",         "Aethelgard remembers.",
