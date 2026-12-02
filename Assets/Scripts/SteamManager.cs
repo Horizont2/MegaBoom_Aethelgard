@@ -36,10 +36,9 @@ using UnityEngine;
 // than not shipping today.
 public static class SteamManager
 {
-    // ==== PUT THE REAL APP ID HERE ====
-    // Steamworks partner site -> your app -> the number in the page title.
-    // 0 means not set yet; a release build will refuse to build until it is.
-    public const uint ReleaseAppId = 0;
+    // Hollow Siege's App ID on the Steamworks partner site.
+    // (0 would mean "not set": a release build refuses to build with it.)
+    public const uint ReleaseAppId = 5795680;
 
     private const uint Fallback480 = 480;
 
