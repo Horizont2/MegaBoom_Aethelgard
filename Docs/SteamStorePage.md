@@ -54,52 +54,31 @@ Steam's long description. BBCode is supported: `[h2]`, `[b]`, `[list]`, `[img]`.
 ```
 [h2]A kingdom of twenty-four regions, and every one of them is lost[/h2]
 
-Aethelgard has fallen. From the Old Lumberyard to the Throne Room, twenty-four
-regions stand under the dead, each one held by a totem that has to be broken by
-hand. Take them back in whatever order you dare — the map does not care where
-you start, only whether you survive what you walked into.
+Aethelgard has fallen. From the Old Lumberyard to the Throne Room, twenty-four regions stand under the dead, each one held by a totem that has to be broken by hand. Take them back in whatever order you dare — the map does not care where you start, only whether you survive what you walked into.
 
 [h2]The land is built for you, and never twice the same[/h2]
 
-Every region generates from a seed the moment you enter it: terrain, roads,
-rivers, forests, ruins and the places worth finding. Three biomes — forest,
-desert and winter — decide what grows there and what hunts you in it. A region
-you have conquered keeps its seed, so the land you fought over stays the land
-you come back to.
+Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, desert and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
 
 [h2]Fight close, and fight honestly[/h2]
 
-No cover, no waiting. You block, you parry on a timing cue, you dodge through
-what you cannot answer, and you finish what you have broken. Kill fast enough
-and the Stack builds — fifteen enemies in the air at once and everything is
-worth double. Fifteen upgrade lines wait at every level: crit, lifesteal,
-thorns, dodge, greed, and the plain ones that just keep you alive.
+No cover, no waiting. You block, you parry on a timing cue, you dodge through what you cannot answer, and you finish what you have broken. Kill fast enough and the Stack builds — fifteen enemies in the air at once and everything is worth double. Fifteen upgrade lines wait at every level: crit, lifesteal, thorns, dodge, greed, and the plain ones that just keep you alive.
 
 [h2]Bring it home[/h2]
 
-Wood, stone, food and diamonds come out of the field and go into a camp of six
-buildings: the Lumberjack's Hut and the Hunter's Cabin to feed it, the Storage
-Vault to hold what your workers carry in, the Blacksmith's Forge, the Scout's
-Lodge, and the Barracks. Every region you hold pays tribute while you play.
+Wood, stone, food and diamonds come out of the field and go into a camp of six buildings: the Lumberjack's Hut and the Hunter's Cabin to feed it, the Storage Vault to hold what your workers carry in, the Blacksmith's Forge, the Scout's Lodge, and the Barracks. Every region you hold pays tribute while you play.
 
 [h2]Send someone else[/h2]
 
-Some ground is not worth your own blood. Hire mercenaries, fill a roster of
-five, choose a tactic — ambush, assault or siege — and read the risk before you
-commit. They march, they fight without you, and they come back fewer than they
-left.
+Some ground is not worth your own blood. Hire mercenaries, fill a roster of five, choose a tactic — ambush, assault or siege — and read the risk before you commit. They march, they fight without you, and they come back fewer than they left.
 
 [h2]A world that keeps moving[/h2]
 
-Day turns to night and the dead get faster in it. Weather runs from clear to
-storm. Six seasons cycle over the whole campaign. Reliquaries, altars of fate,
-ritual monoliths and caged allies are out there to be found, and five lore
-scrolls tell you what happened here — if you care to look.
+Day turns to night and the dead get faster in it. Weather runs from clear to storm. Six seasons cycle over the whole campaign. Reliquaries, altars of fate, ritual monoliths and caged allies are out there to be found, and five lore scrolls tell you what happened here — if you care to look.
 
 [h2]At the end of it[/h2]
 
-The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord
-sitting in it. Twenty achievements mark the road.
+The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord sitting in it. Twenty achievements mark the road.
 ```
 
 ### Ukrainian
@@ -107,54 +86,36 @@ sitting in it. Twenty achievements mark the road.
 ```
 [h2]Королівство з двадцяти чотирьох регіонів, і всі втрачені[/h2]
 
-Етельгард упав. Від Старої лісопилки до Тронної зали двадцять чотири регіони
-під владою мертвих, і кожен тримає тотем, який доведеться зламати власноруч.
-Відвойовуй у будь-якому порядку — мапі байдуже, звідки ти почав, важливо лише,
-чи виживеш там, куди зайшов.
+Етельгард упав. Від Старої лісопилки до Тронної зали двадцять чотири регіони під владою мертвих, і кожен тримає тотем, який доведеться зламати власноруч. Відвойовуй їх у будь-якому порядку — мапі байдуже, звідки ти почав, важливо лише, чи виживеш там, куди зайшов.
 
 [h2]Земля будується під тебе і ніколи не повторюється[/h2]
 
-Кожен регіон генерується із сіда в мить, коли ти в нього заходиш: рельєф,
-дороги, річки, ліси, руїни і те, що варто знайти. Три біоми — ліс, пустеля і
-зима — вирішують, що там росте і хто на тебе полює. Захоплений регіон зберігає
-свій сід, тож земля, за яку ти бився, лишається тією самою.
+Кожен регіон генерується із сіда в мить, коли ти в нього заходиш: рельєф, дороги, річки, ліси, руїни і те, що варто знайти. Три біоми — ліс, пустеля і зима — вирішують, що там росте і хто на тебе полює. Захоплений регіон зберігає свій сід, тож земля, за яку ти бився, лишається тією самою.
 
 [h2]Бий зблизька і чесно[/h2]
 
-Ніяких укриттів і очікування. Блок, парирування за індикатором таймінгу, ухил
-від того, на що немає відповіді, і добивання того, що вже зламав. Убивай
-швидко — і росте Стак: п'ятнадцять ворогів одночасно, і все коштує вдвічі
-більше. На кожному рівні чекає п'ятнадцять ліній прокачки: крит, вампіризм,
-шипи, ухил, жадібність — і прості, які просто тримають тебе живим.
+Ніяких укриттів і очікування. Блок, парирування за індикатором таймінгу, ухил від того, на що немає відповіді, і добивання того, що вже зламав. Убивай швидко — і росте Стек: п'ятнадцять ворогів довкола одночасно, і все коштує вдвічі більше. На кожному рівні чекає п'ятнадцять ліній прокачки: крит, вампіризм, шипи, ухил, жадібність — і прості, які просто тримають тебе живим.
 
 [h2]Неси додому[/h2]
 
-Дерево, камінь, їжа і діаманти йдуть з поля в табір із шести будівель: хатина
-лісоруба і хижа мисливця годують його, сховище тримає те, що зносять
-робітники, далі кузня, дім розвідника і казарми. Кожен утриманий регіон платить
-данину, поки ти граєш.
+Дерево, камінь, їжа і діаманти йдуть з поля в табір із шести будівель: Хата лісоруба і Хатина мисливця годують його, Сховище тримає те, що зносять робітники, а ще Кузня коваля, Хижа розвідника і Казарма. Кожен утриманий регіон платить данину, поки ти граєш.
 
 [h2]Відправ когось іншого[/h2]
 
-За деяку землю не варто платити власною кров'ю. Наймай найманців, збирай загін
-із п'ятьох, обирай тактику — засідка, штурм або облога — і зважуй ризик, перш
-ніж підписатися. Вони йдуть, б'ються без тебе і повертаються не всі.
+За деяку землю не варто платити власною кров'ю. Наймай найманців, збирай загін із п'ятьох, обирай тактику — засідка, штурм або облога — і зважуй ризик, перш ніж підписатися. Вони йдуть, б'ються без тебе і повертаються не всі.
 
-[h2]Світ, який не стоїть[/h2]
+[h2]Світ, який не стоїть на місці[/h2]
 
-День змінюється ніччю, і вночі мертві швидші. Погода йде від ясної до грози.
-Шість сезонів проходять за кампанію. Реліквії, вівтарі долі, ритуальні моноліти
-й полонені союзники чекають, щоб їх знайшли, а п'ять сувоїв розкажуть, що тут
-сталося — якщо тобі цікаво.
+День змінюється ніччю, і вночі мертві швидші. Погода йде від ясної до грози. Шість сезонів змінюються за кампанію. Реліквіарії, вівтарі долі, ритуальні моноліти й полонені союзники чекають, щоб їх знайшли, а п'ять сувоїв легенд розкажуть, що тут сталося — якщо тобі цікаво.
 
 [h2]А в кінці[/h2]
 
-Передмістя цитаделі. Брама руїн. Тронна зала і Володар у ній. Двадцять
-досягнень позначають дорогу.
+Околиці цитаделі. Ворота Руїни. Тронна зала і Володар у ній. Двадцять досягнень позначають дорогу.
 ```
 
-**The other five languages** (RU, ES, DE, FR, PL) translate from the English
-once you are happy with it. No point translating copy that is still moving.
+**All seven languages**, ready to paste one by one, are in `Docs/store_descriptions/` —
+one file per language with the short description and the BBCode body. Game
+terms (Stack, buildings, regions, tactics) use the game's own translations.
 
 ---
 
