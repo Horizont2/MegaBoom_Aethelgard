@@ -3800,6 +3800,8 @@ public static class LocalizationManager
         Add("CREDITS_HEADER_THANKS",       "SPECIAL THANKS",     "ОСОБЛИВА ПОДЯКА");
         Add("CREDITS_HEADER_COPYRIGHT",    "COPYRIGHT",          "АВТОРСЬКІ ПРАВА");
         Add7("CREDITS_HEADER_FONTS", "FONTS", "ШРИФТИ", "ШРИФТЫ", "FUENTES", "SCHRIFTARTEN", "POLICES", "CZCIONKI");
+        // The main menu's Credits button label (title case, like "Settings" and "Quit").
+        Add7("Credits", "Credits", "Автори", "Авторы", "Créditos", "Mitwirkende", "Crédits", "Twórcy");
         Add("CREDITS_THANKS_LINE",         "To everyone who tested, played, and believed.",
             "Всім, хто тестував, грав і вірив.");
         Add("CREDITS_END_TAGLINE",         "Aethelgard remembers.",
