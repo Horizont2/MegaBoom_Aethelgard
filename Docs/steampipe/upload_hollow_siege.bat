@@ -7,8 +7,8 @@ rem (a Cyrillic Windows user name, for example). Keep the SDK somewhere like
 rem C:\SteamSDK\ instead of inside Downloads or Desktop.
 cd /d "%~dp0"
 
-echo %CD%| findstr /R "[^ -~]" >nul
-if not errorlevel 1 (
+powershell -NoProfile -Command "if ($PWD.Path -match '[^\x20-\x7E]') { exit 1 } else { exit 0 }"
+if errorlevel 1 (
     echo.
     echo  This folder path contains non-Latin characters:
     echo    %CD%
