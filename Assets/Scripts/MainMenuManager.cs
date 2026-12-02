@@ -63,6 +63,10 @@ public class MainMenuManager : MonoBehaviour
 
         StartCoroutine(AnimateCrystals());
         CheckContinueStatus();
+        // The primary action — start or continue the journey — gets a warm
+        // glow so it stands apart from the other menu buttons.
+        if (continueButton != null && continueButton.GetComponent<PrimaryButtonGlow>() == null)
+            continueButton.gameObject.AddComponent<PrimaryButtonGlow>();
         SpawnSelectedHero();
         WireExtendedMenu();
 
