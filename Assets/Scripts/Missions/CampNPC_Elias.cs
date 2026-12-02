@@ -165,8 +165,12 @@ public class CampNPC_Elias : MonoBehaviour
         if (PlayerPrefs.GetInt("MapOpenedOnce", 0) == 1 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0)
             PlayerPrefs.SetInt("Elias_TableBuilt", 1);
 
+        // Every story beat below is staged as a conversation (camera, letterbox,
+        // looks and nods — see ConversationStage). The idle one-liner at the
+        // end is not: a passing remark should not take the camera away.
         if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: Listen closely. This camp won't survive on scraps forever.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The skeletons you fought? They are the cursed remains of Aethelgard's royal guard.", 4.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: Centuries ago, the Ashen Blight ruined this kingdom. We must reclaim the 24 lost provinces.", 5f));
@@ -175,6 +179,7 @@ public class CampNPC_Elias : MonoBehaviour
         }
         else if (lodgeLvl >= 2 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: The new table is perfect. I've charted the first 8 regions on the map behind me.", 4f));
             yield return StartCoroutine(ShowSubtitle("Elias: Interact with the table to plan your assaults. We need those territories back.", 4.5f));
             PlayerPrefs.SetInt("Elias_TableBuilt", 1);
@@ -190,6 +195,7 @@ public class CampNPC_Elias : MonoBehaviour
         // prize for surviving.
         else if (PlayerPrefs.GetInt("MapOpenedOnce", 0) == 1 && PlayerPrefs.GetInt("Elias_Helmet", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             // Covers the first temper (80) with a little to spare. Not a purse —
             // enough to act on, not enough to skip the shop's economy entirely.
             const int purse = 120;
@@ -212,6 +218,7 @@ public class CampNPC_Elias : MonoBehaviour
         // would read as the quest lying.
         else if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_WarChest", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             int purse = WarChestAmount();
             yield return StartCoroutine(ShowSubtitle("Elias: One province back. That changes what we can attempt next.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The Whispering Thicket is next on my charts, and it is no place to walk into alone.", 4.5f));
@@ -225,6 +232,7 @@ public class CampNPC_Elias : MonoBehaviour
         }
         else if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You survived your first conquest. I knew you had the spark.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: Did you notice the black ash falling in the woods? That is the physical form of the Blight.", 4.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: It corrupts the land and the minds of those who fall in battle. Stay vigilant.", 4.5f));
@@ -232,6 +240,7 @@ public class CampNPC_Elias : MonoBehaviour
         }
         else if (conqueredCount >= 4 && PlayerPrefs.GetInt("Elias_Lore2", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You fight like a demon. It reminds me of the old days...", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: I wasn't always a ragged scout. I was the Chief Cartographer of Aethelgard.", 4f));
             yield return StartCoroutine(ShowSubtitle("Elias: I drew the very borders you now bleed to reclaim. It breaks my heart to see them ruined.", 4.5f));
@@ -239,24 +248,28 @@ public class CampNPC_Elias : MonoBehaviour
         }
         else if (lodgeLvl >= 3 && PlayerPrefs.GetInt("Elias_DesertBuilt", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: The alchemical lab is complete. The reagents cleared the faded ink on the parchments.", 4.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The Southern Wastes are now open to you. But beware, the heat is the least of your worries there.", 4.5f));
             PlayerPrefs.SetInt("Elias_DesertBuilt", 1);
         }
         else if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: We are pushing them back. The Blight recedes where you walk.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: But the deeper you go into the Wastes, the older the magic gets. Do not underestimate them.", 4.5f));
             PlayerPrefs.SetInt("Elias_Lore3", 1);
         }
         else if (lodgeLvl >= 4 && PlayerPrefs.GetInt("Elias_WinterBuilt", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: The astrolabe is calibrated. I can finally chart a path through the magical blizzards.", 4.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The Northern Peaks are unlocked. The entire map of Aethelgard is restored.", 4f));
             PlayerPrefs.SetInt("Elias_WinterBuilt", 1);
         }
         else if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0)
         {
+            ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You are so close. Only the harshest lands remain.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The King's personal guard fell in those mountains. They are ruthless. Prepare yourself.", 4.5f));
             PlayerPrefs.SetInt("Elias_Lore4", 1);
@@ -276,6 +289,7 @@ public class CampNPC_Elias : MonoBehaviour
             subtitleText.ForceMeshUpdate();
         }
         isTalking = false;
+        ConversationStage.End();
         UpdateNPCState();
 
         MissionBoardMarker board = FindFirstObjectByType<MissionBoardMarker>();
@@ -319,6 +333,7 @@ public class CampNPC_Elias : MonoBehaviour
         // can be translated by the LocalizationManager. Untranslated keys
         // fall back to the passed English verbatim.
         string full = LocalizationManager.Tr(text);
+        ConversationStage.Line();   // he nods into each new line
         subtitleText.richText = true;
         subtitleText.maxVisibleCharacters = 99999;
         subtitleText.text = ""; subtitleText.ForceMeshUpdate(); // no residue from a prior line
@@ -385,6 +400,7 @@ public class CampNPC_Elias : MonoBehaviour
         }
 
         isTalking = false;
+        ConversationStage.End();
         UpdateNPCState();
     }
 }

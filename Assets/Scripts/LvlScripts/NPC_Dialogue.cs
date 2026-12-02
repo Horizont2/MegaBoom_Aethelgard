@@ -55,8 +55,10 @@ public class NPC_Dialogue : MonoBehaviour
             {
                 Vector3 lookPos = playerObj.transform.position - transform.position;
                 lookPos.y = 0;
+                // Turn round to the player over a moment instead of snapping
+                // (a snap reads as a puppet being yanked).
                 if (lookPos.sqrMagnitude > 0.001f)
-                    transform.rotation = Quaternion.LookRotation(lookPos);
+                    StartCoroutine(TurnTo(Quaternion.LookRotation(lookPos)));
             }
 
             // ���������� Ĳ����
@@ -65,5 +67,16 @@ public class NPC_Dialogue : MonoBehaviour
                 Level1_QuestManager.Instance.StartIntroDialogue();
             }
         }
+    }
+
+    private System.Collections.IEnumerator TurnTo(Quaternion target)
+    {
+        while (Quaternion.Angle(transform.rotation, target) > 0.5f)
+        {
+            float k = Mathf.Clamp01(Quaternion.Angle(transform.rotation, target) / 90f);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, target, Mathf.Lerp(90f, 300f, k) * Time.deltaTime);
+            yield return null;
+        }
+        transform.rotation = target;
     }
 }

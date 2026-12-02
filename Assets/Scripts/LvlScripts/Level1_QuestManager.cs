@@ -343,11 +343,18 @@ public class Level1_QuestManager : MonoBehaviour
 
     private IEnumerator IntroDialogueRoutine()
     {
+        // Staged as a conversation, not text over two statues: the camera
+        // frames the Stranger over the player's shoulder, letterbox, looks
+        // and nods (ConversationStage). Released before the quest moves on.
+        Transform speaker = strangerTransform;
+        if (speaker == null) { var npc = FindFirstObjectByType<NPC_Dialogue>(); if (npc != null) speaker = npc.transform; }
+        ConversationStage.Begin(speaker);
         // dialogueId maps to AudioManager.dialogue6..10 FMOD slots (1-5
         // are owned by the camp tutorial in CampDirector).
         yield return StartCoroutine(ShowSubtitleTypewriter("Stranger: Thank the heavens you're here! My cart is busted and this forest is cursed.", 2.5f, 6));
         yield return StartCoroutine(ShowSubtitleTypewriter("Stranger: I need wood to fix the wheels. Gather 12 pieces, or we're not getting out of here alive!", 3f, 7));
 
+        ConversationStage.End();
         AdvanceQuest();
         Hint("LVL1_GATHER", "Walk up to a tree and press Left Mouse Button to attack and gather wood.");
     }
@@ -776,6 +783,7 @@ public class Level1_QuestManager : MonoBehaviour
         if (subtitleText == null) yield break;
 
         text = LocalizationManager.Tr(text);
+        ConversationStage.Line();   // no-op outside a staged conversation
 
         // Duck the score during the line so the reader isn't competing with
         // battle music. Released once the subtitle clears below.
