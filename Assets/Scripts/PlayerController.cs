@@ -2759,10 +2759,13 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private IEnumerator HitStopRoutine(float duration)
     {
-        if (isBulletTime) yield break;
+        if (isBulletTime || !GameplaySettings.HitStop) yield break;
         Time.timeScale = 0.05f;
         yield return new WaitForSecondsRealtime(duration);
-        Time.timeScale = 1f;
+        // Only hand time back if it is still ours: a pause or the level-up
+        // menu opened during the freeze set it to 0, and snapping it to 1 here
+        // un-paused the game underneath them.
+        if (Time.timeScale <= 0.06f && Time.timeScale > 0f) Time.timeScale = 1f;
     }
 
     private void Die()

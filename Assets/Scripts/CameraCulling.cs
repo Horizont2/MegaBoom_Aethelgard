@@ -52,9 +52,7 @@ public class CameraCulling : MonoBehaviour
         // Same fallback as SettingsApplier.ApplyFoliageDetail: nothing in the
         // project writes Settings_FoliageDetail yet, so follow the quality level
         // the player can actually move until a control exists for it.
-        int q = PlayerPrefs.HasKey("Settings_FoliageDetail")
-              ? Mathf.Clamp(PlayerPrefs.GetInt("Settings_FoliageDetail"), 0, 3)
-              : Mathf.Clamp(PlayerPrefs.GetInt("Settings_QualityLevel", 1), 0, 3);
+        int q = SettingsApplier.DetailTier;
         // ==== THE CAMP'S TREES ARE ON THIS LAYER TOO ====
         //
         // The comment at the top of this file says only tiny props are on

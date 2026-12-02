@@ -173,22 +173,12 @@ public class MainMenuManager : MonoBehaviour
         // DeleteAll, then rewrite them.
         var settingsInts = new Dictionary<string, int>();
         var settingsFloats = new Dictionary<string, float>();
-        string[] intKeys = {
-            "Settings_QualityLevel", "Settings_AntiAliasing", "Settings_TextureQuality",
-            "Settings_ShadowQuality", "Settings_Bloom", "Settings_AO", "Settings_Volumetrics",
-            "Settings_MotionBlur", "Settings_DepthOfField", "Settings_VSync", "Settings_FPSLimit",
-            "Settings_FpsCapIndex", "Settings_WindowMode", "Settings_ResolutionIndex",
-            "Settings_RefreshRateIndex", "Settings_Monitor", "Settings_MuteWhenUnfocused",
-            "Settings_TutorialHints", "Settings_Colorblind", "Settings_AutoConfigured",
-            "Settings_AutoTier", "Settings_Language", "Settings_SubtitlesEnabled",
-            "Settings_SubtitleSize",
-        };
-        string[] floatKeys = {
-            "Settings_MasterVol", "Settings_MusicVol", "Settings_SFXVol", "Settings_VoiceVol",
-            "Settings_UIVol", "Settings_AmbientVol", "Settings_ShadowDistance",
-            "Settings_RenderScale", "Settings_FOV", "Settings_Brightness", "Settings_Gamma",
-            "Settings_UIScale", "Settings_Sensitivity",
-        };
+        // The full list lives beside the code that reads the keys. This one
+        // was a hand-copied subset that had drifted: mouse sensitivity (saved
+        // under a different name), photosensitivity, subtitles, aim assist,
+        // difficulty and a dozen more were silently reset by every new game.
+        string[] intKeys = SettingsApplier.IntKeys;
+        string[] floatKeys = SettingsApplier.FloatKeys;
         foreach (var k in intKeys) if (PlayerPrefs.HasKey(k)) settingsInts[k] = PlayerPrefs.GetInt(k);
         foreach (var k in floatKeys) if (PlayerPrefs.HasKey(k)) settingsFloats[k] = PlayerPrefs.GetFloat(k);
 

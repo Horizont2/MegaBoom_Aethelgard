@@ -155,6 +155,19 @@ public class SettingsUI : MonoBehaviour
 
     private Coroutine panelAnimCoroutine;
 
+    // True while the panel is copying saved values INTO its controls. Those
+    // assignments fire the controls' change events exactly as a click would;
+    // listeners that mean "the player changed something" (flipping the preset
+    // to Custom) must not treat a load as a change.
+    public bool IsPopulating { get; private set; }
+
+    // What every setting held when the panel opened, so Discard can put it
+    // back. Every control applies live, so without this there was nothing to
+    // discard TO and the button did exactly what Apply did.
+    private readonly Dictionary<string, int> openedInts = new Dictionary<string, int>();
+    private readonly Dictionary<string, float> openedFloats = new Dictionary<string, float>();
+    private readonly HashSet<string> openedMissing = new HashSet<string>();
+
     private void Awake()
     {
         if (Instance == null) Instance = this;
@@ -173,25 +186,25 @@ public class SettingsUI : MonoBehaviour
         {
             masterSlider.minValue = 0f;
             masterSlider.maxValue = 100f;
-            masterSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_MasterVol", 100f));
+            masterSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_MasterVol", 80f));
         }
         if (musicSlider)
         {
             musicSlider.minValue = 0f;
             musicSlider.maxValue = 100f;
-            musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_MusicVol", 100f));
+            musicSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_MusicVol", 65f));
         }
         if (sfxSlider)
         {
             sfxSlider.minValue = 0f;
             sfxSlider.maxValue = 100f;
-            sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_SFXVol", 100f));
+            sfxSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_SFXVol", 90f));
         }
 
         // Ініціалізація додаткових повзунків звуку
         if (voiceSlider) voiceSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_VoiceVol", 100f));
-        if (uiSlider) uiSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_UIVol", 100f));
-        if (ambientSlider) ambientSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_AmbientVol", 100f));
+        if (uiSlider) uiSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_UIVol", 70f));
+        if (ambientSlider) ambientSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_AmbientVol", 75f));
 
         if (masterInput && masterSlider) masterInput.text = masterSlider.value.ToString("0");
         if (musicInput && musicSlider) musicInput.text = musicSlider.value.ToString("0");
@@ -223,18 +236,18 @@ public class SettingsUI : MonoBehaviour
             if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Hover);
         });
 
-        if (subtitlesToggle) subtitlesToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_Subtitles", v ? 1 : 0); });
-        if (subtitleSizeDropdown) subtitleSizeDropdown.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_SubtitleSize", Mathf.Clamp(v, 0, 2)); });
+        // Through SubtitleSettings, not straight into PlayerPrefs: its setters
+        // raise OnChanged, which is what makes a subtitle already on screen
+        // resize or hide. Written directly, nothing changed until that label
+        // happened to be re-enabled.
+        if (subtitlesToggle) subtitlesToggle.onValueChanged.AddListener(v => SubtitleSettings.Enabled = v);
+        if (subtitleSizeDropdown) subtitleSizeDropdown.onValueChanged.AddListener(v => SubtitleSettings.CurrentSize = (SubtitleSettings.Size)Mathf.Clamp(v, 0, 2));
 
         if (colorblindToggle) colorblindToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_Colorblind", v ? 1 : 0); });
         if (lowHpVignetteToggle) lowHpVignetteToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_LowHpVignette", v ? 1 : 0); });
         if (hitStopToggle) hitStopToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_HitStop", v ? 1 : 0); });
 
-        if (qualityDropdown) qualityDropdown.onValueChanged.AddListener(v =>
-        {
-            QualitySettings.SetQualityLevel(Mathf.Clamp(v, 0, QualitySettings.names.Length - 1), true);
-            PlayerPrefs.SetInt("Settings_QualityLevel", v);
-        });
+        if (qualityDropdown) qualityDropdown.onValueChanged.AddListener(OnPresetChosen);
         if (renderScaleSlider)
         {
             renderScaleSlider.minValue = 70f;
@@ -242,8 +255,9 @@ public class SettingsUI : MonoBehaviour
             renderScaleSlider.onValueChanged.AddListener(OnRenderScaleSliderChanged);
         }
         if (renderScaleInput) renderScaleInput.onEndEdit.AddListener(OnRenderScaleInputChanged);
-        if (postFXToggle) postFXToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_PostFX", v ? 1 : 0); });
-        if (dynamicShadowsToggle) dynamicShadowsToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_DynamicShadows", v ? 1 : 0); });
+        // Both used to only save, so the picture changed on the next restart.
+        WireToggle(postFXToggle, "Settings_PostFX", SettingsApplier.ApplyPostFX);
+        WireToggle(dynamicShadowsToggle, "Settings_DynamicShadows", SettingsApplier.ApplyShadowQuality);
 
         if (languageDropdown) languageDropdown.onValueChanged.AddListener(v =>
         {
@@ -254,10 +268,19 @@ public class SettingsUI : MonoBehaviour
             StartCoroutine(RebuildSettingsLayout());
         });
 
-        if (voiceLanguageDropdown) voiceLanguageDropdown.onValueChanged.AddListener(v =>
-        {
-            PlayerPrefs.SetInt("Settings_VoiceLanguage", Mathf.Clamp(v, 0, 1));
-        });
+        // ==== A VOICE LANGUAGE FOR A GAME WITH NO VOICE ACTING ====
+        //
+        // Nothing reads Settings_VoiceLanguage, and nothing could: there are
+        // no recorded lines in any language to choose between. A control that
+        // cannot do anything is worse than no control, so the row is hidden
+        // until there is something for it to switch.
+        HideSettingRow(voiceLanguageDropdown ? voiceLanguageDropdown.transform : null);
+
+        // Same for Depth of Field: no profile any playable scene uses carries a
+        // Depth of Field override (only the trailer scenes do), and the
+        // project's default profile has it set to Off. The switch had nothing
+        // to switch, and adding a blur nobody authored is not a fix.
+        HideSettingRow(depthOfFieldToggle ? depthOfFieldToggle.transform : null);
 
         PopulateResolutionDropdown();
         PopulateRefreshRateDropdown();
@@ -268,19 +291,20 @@ public class SettingsUI : MonoBehaviour
         if (resolutionDropdown) resolutionDropdown.onValueChanged.AddListener(idx => { PlayerPrefs.SetInt("Settings_ResolutionIndex", idx); SettingsApplier.ApplyResolution(); });
         if (windowModeDropdown) windowModeDropdown.onValueChanged.AddListener(idx => { PlayerPrefs.SetInt("Settings_WindowMode", Mathf.Clamp(idx, 0, 2)); SettingsApplier.ApplyResolution(); });
         if (refreshRateDropdown) refreshRateDropdown.onValueChanged.AddListener(idx => { PlayerPrefs.SetInt("Settings_RefreshRateIndex", idx); SettingsApplier.ApplyResolution(); });
-        if (monitorDropdown) monitorDropdown.onValueChanged.AddListener(idx => { PlayerPrefs.SetInt("Settings_Monitor", idx); SettingsApplier.ApplyMonitor(); });
-        if (vsyncToggle) vsyncToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_VSync", v ? 1 : 0); QualitySettings.vSyncCount = v ? 1 : 0; });
+        if (vsyncToggle) vsyncToggle.onValueChanged.AddListener(v => { PlayerPrefs.SetInt("Settings_VSync", v ? 1 : 0); SettingsApplier.ApplyVSync(); });
         if (fpsCapDropdown) fpsCapDropdown.onValueChanged.AddListener(idx => { PlayerPrefs.SetInt("Settings_FpsCapIndex", idx); SettingsApplier.ApplyFpsCap(); });
 
         if (fovSlider)
         {
-            fovSlider.minValue = 60f;
-            fovSlider.maxValue = 110f;
+            // 60 is what every scene's camera is authored at, so it has to be
+            // reachable; the old range started there and could only widen.
+            // CameraFollow reads the value itself a few times a second.
+            fovSlider.minValue = SettingsApplier.MinFieldOfView;
+            fovSlider.maxValue = SettingsApplier.MaxFieldOfView;
             fovSlider.onValueChanged.AddListener(v =>
             {
                 if (fovInput) fovInput.text = Mathf.RoundToInt(v).ToString();
-                PlayerPrefs.SetFloat("Settings_FOV", v);
-                SettingsApplier.ApplyFOV();
+                PlayerPrefs.SetFloat("Settings_FieldOfView", v);
             });
         }
         if (fovInput) fovInput.onEndEdit.AddListener(t => SyncSliderFromInput(t, fovSlider, fovInput));
@@ -319,7 +343,9 @@ public class SettingsUI : MonoBehaviour
         {
             shadowDistanceSlider.minValue = 10f;
             shadowDistanceSlider.maxValue = 150f;
-            shadowDistanceSlider.onValueChanged.AddListener(v => { PlayerPrefs.SetFloat("Settings_ShadowDistance", v); QualitySettings.shadowDistance = v; });
+            // QualitySettings.shadowDistance is not read under URP — the
+            // distance lives on the pipeline asset, which the applier writes.
+            shadowDistanceSlider.onValueChanged.AddListener(v => { PlayerPrefs.SetFloat("Settings_ShadowDistance", v); SettingsApplier.ApplyShadowDistance(); });
         }
 
         WireToggle(motionBlurToggle, "Settings_MotionBlur", SettingsApplier.ApplyMotionBlur);
@@ -350,7 +376,7 @@ public class SettingsUI : MonoBehaviour
             });
         }
         if (uiScaleInput) uiScaleInput.onEndEdit.AddListener(t => SyncSliderFromInput(t, uiScaleSlider, uiScaleInput));
-        WireToggle(subtitleBackgroundToggle, "Settings_SubtitleBg", null);
+        if (subtitleBackgroundToggle) subtitleBackgroundToggle.onValueChanged.AddListener(v => SubtitleSettings.BackgroundEnabled = v);
         WireToggle(highContrastToggle, "Settings_HighContrast", null);
         WireToggle(reduceMotionToggle, "Settings_ReduceMotion", null);
         WireToggle(photosensitivityToggle, "Settings_Photosensitivity", null);
@@ -496,131 +522,8 @@ public class SettingsUI : MonoBehaviour
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
 
-        if (masterSlider) masterSlider.value = PlayerPrefs.GetFloat("Settings_MasterVol", 100f);
-        if (musicSlider) musicSlider.value = PlayerPrefs.GetFloat("Settings_MusicVol", 100f);
-        if (sfxSlider) sfxSlider.value = PlayerPrefs.GetFloat("Settings_SFXVol", 100f);
-
-        if (masterInput && masterSlider) masterInput.text = masterSlider.value.ToString("0");
-        if (musicInput && musicSlider) musicInput.text = musicSlider.value.ToString("0");
-        if (sfxInput && sfxSlider) sfxInput.text = sfxSlider.value.ToString("0");
-
-        if (damagePopupsToggle) damagePopupsToggle.isOn = PlayerPrefs.GetInt("Settings_DamagePopups", 1) == 1;
-        if (screenShakeToggle) screenShakeToggle.isOn = PlayerPrefs.GetInt("Settings_ScreenShake", 1) == 1;
-        if (limitFPSToggle) limitFPSToggle.isOn = PlayerPrefs.GetInt("Settings_FPSLimit", 0) == 1;
-        if (showFPSToggle) showFPSToggle.isOn = PlayerPrefs.GetInt("Settings_ShowFPS", 0) == 1;
-
-        ForceCheckmarkState(damageCheckmark, damagePopupsToggle.isOn);
-        ForceCheckmarkState(screenShakeCheckmark, screenShakeToggle.isOn);
-        ForceCheckmarkState(fpsLimitCheckmark, limitFPSToggle.isOn);
-        ForceCheckmarkState(showFPSCheckmark, showFPSToggle.isOn);
-
-        if (sensitivitySlider) sensitivitySlider.value = PlayerPrefs.GetFloat("Settings_MouseSensitivity", 1f) * 100f;
-        if (sensitivityInput && sensitivitySlider) sensitivityInput.text = Mathf.RoundToInt(sensitivitySlider.value).ToString();
-        if (invertYToggle) invertYToggle.isOn = PlayerPrefs.GetInt("Settings_InvertYAxis", 0) == 1;
-        ForceCheckmarkState(invertYCheckmark, invertYToggle != null && invertYToggle.isOn);
-
-        if (subtitlesToggle) subtitlesToggle.isOn = PlayerPrefs.GetInt("Settings_Subtitles", 1) == 1;
-        ForceCheckmarkState(subtitlesCheckmark, subtitlesToggle != null && subtitlesToggle.isOn);
-        if (subtitleSizeDropdown) subtitleSizeDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_SubtitleSize", 1), 0, 2);
-
-        if (colorblindToggle) colorblindToggle.isOn = PlayerPrefs.GetInt("Settings_Colorblind", 0) == 1;
-        ForceCheckmarkState(colorblindCheckmark, colorblindToggle != null && colorblindToggle.isOn);
-        if (lowHpVignetteToggle) lowHpVignetteToggle.isOn = PlayerPrefs.GetInt("Settings_LowHpVignette", 1) == 1;
-        ForceCheckmarkState(lowHpVignetteCheckmark, lowHpVignetteToggle != null && lowHpVignetteToggle.isOn);
-        if (hitStopToggle) hitStopToggle.isOn = PlayerPrefs.GetInt("Settings_HitStop", 1) == 1;
-        ForceCheckmarkState(hitStopCheckmark, hitStopToggle != null && hitStopToggle.isOn);
-
-        if (qualityDropdown)
-        {
-            int saved = PlayerPrefs.GetInt("Settings_QualityLevel", Mathf.Clamp(QualitySettings.GetQualityLevel(), 0, qualityDropdown.options.Count - 1));
-            qualityDropdown.value = Mathf.Clamp(saved, 0, qualityDropdown.options.Count - 1);
-        }
-        if (renderScaleSlider) renderScaleSlider.value = PlayerPrefs.GetFloat("Settings_RenderScale", 1f) * 100f;
-        if (renderScaleInput && renderScaleSlider) renderScaleInput.text = Mathf.RoundToInt(renderScaleSlider.value).ToString();
-        if (postFXToggle) postFXToggle.isOn = PlayerPrefs.GetInt("Settings_PostFX", 1) == 1;
-        ForceCheckmarkState(postFXCheckmark, postFXToggle != null && postFXToggle.isOn);
-        if (dynamicShadowsToggle) dynamicShadowsToggle.isOn = PlayerPrefs.GetInt("Settings_DynamicShadows", 1) == 1;
-        ForceCheckmarkState(dynamicShadowsCheckmark, dynamicShadowsToggle != null && dynamicShadowsToggle.isOn);
-
-        EnsureFullLanguageOptions(languageDropdown);
-        EnsureFullLanguageOptions(voiceLanguageDropdown);
-        if (languageDropdown) languageDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Language", 0), 0, languageDropdown.options.Count - 1);
-        if (voiceLanguageDropdown) voiceLanguageDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_VoiceLanguage", 0), 0, voiceLanguageDropdown.options.Count - 1);
-
-        if (resolutionDropdown && resolutionDropdown.options.Count > 0)
-            resolutionDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_ResolutionIndex", DefaultResolutionIndex()), 0, resolutionDropdown.options.Count - 1);
-        if (windowModeDropdown)
-            // Borderless, matching SettingsApplier — see the note there on alt-tab.
-            windowModeDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_WindowMode", 1), 0, 2);
-        if (refreshRateDropdown && refreshRateDropdown.options.Count > 0)
-            refreshRateDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_RefreshRateIndex", 0), 0, refreshRateDropdown.options.Count - 1);
-        if (monitorDropdown && monitorDropdown.options.Count > 0)
-            monitorDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Monitor", 0), 0, monitorDropdown.options.Count - 1);
-        if (vsyncToggle) vsyncToggle.isOn = PlayerPrefs.GetInt("Settings_VSync", 0) == 1;
-        ForceCheckmarkState(vsyncCheckmark, vsyncToggle != null && vsyncToggle.isOn);
-        if (fpsCapDropdown && fpsCapDropdown.options.Count > 0)
-            fpsCapDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_FpsCapIndex", 2), 0, fpsCapDropdown.options.Count - 1);
-
-        if (fovSlider) fovSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_FOV", 75f));
-        if (fovInput && fovSlider) fovInput.text = Mathf.RoundToInt(fovSlider.value).ToString();
-
-        if (brightnessSlider) brightnessSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_Brightness", 1f) * 100f);
-        if (brightnessInput && brightnessSlider) brightnessInput.text = Mathf.RoundToInt(brightnessSlider.value).ToString();
-
-        if (gammaSlider) gammaSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_Gamma", 1f) * 100f);
-        if (gammaInput && gammaSlider) gammaInput.text = Mathf.RoundToInt(gammaSlider.value).ToString();
-
-        if (antiAliasingDropdown && antiAliasingDropdown.options.Count > 0)
-            antiAliasingDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_AntiAliasing", 1), 0, antiAliasingDropdown.options.Count - 1);
-        if (textureQualityDropdown && textureQualityDropdown.options.Count > 0)
-            textureQualityDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_TextureQuality", 2), 0, textureQualityDropdown.options.Count - 1);
-        if (shadowQualityDropdown && shadowQualityDropdown.options.Count > 0)
-            shadowQualityDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_ShadowQuality", 2), 0, shadowQualityDropdown.options.Count - 1);
-        if (shadowDistanceSlider) shadowDistanceSlider.value = PlayerPrefs.GetFloat("Settings_ShadowDistance", 50f);
-        if (motionBlurToggle) motionBlurToggle.isOn = PlayerPrefs.GetInt("Settings_MotionBlur", 0) == 1;
-        ForceCheckmarkState(motionBlurCheckmark, motionBlurToggle != null && motionBlurToggle.isOn);
-        if (depthOfFieldToggle) depthOfFieldToggle.isOn = PlayerPrefs.GetInt("Settings_DepthOfField", 0) == 1;
-        ForceCheckmarkState(depthOfFieldCheckmark, depthOfFieldToggle != null && depthOfFieldToggle.isOn);
-        if (bloomToggle) bloomToggle.isOn = PlayerPrefs.GetInt("Settings_Bloom", 1) == 1;
-        ForceCheckmarkState(bloomCheckmark, bloomToggle != null && bloomToggle.isOn);
-        if (ambientOcclusionToggle) ambientOcclusionToggle.isOn = PlayerPrefs.GetInt("Settings_AO", 1) == 1;
-        ForceCheckmarkState(ambientOcclusionCheckmark, ambientOcclusionToggle != null && ambientOcclusionToggle.isOn);
-        if (volumetricsToggle) volumetricsToggle.isOn = PlayerPrefs.GetInt("Settings_Volumetrics", 0) == 1;
-        ForceCheckmarkState(volumetricsCheckmark, volumetricsToggle != null && volumetricsToggle.isOn);
-
-        if (voiceSlider) voiceSlider.value = PlayerPrefs.GetFloat("Settings_VoiceVol", 100f);
-        if (voiceInput && voiceSlider) voiceInput.text = Mathf.RoundToInt(voiceSlider.value).ToString();
-        if (uiSlider) uiSlider.value = PlayerPrefs.GetFloat("Settings_UIVol", 100f);
-        if (uiInput && uiSlider) uiInput.text = Mathf.RoundToInt(uiSlider.value).ToString();
-        if (ambientSlider) ambientSlider.value = PlayerPrefs.GetFloat("Settings_AmbientVol", 100f);
-        if (ambientInput && ambientSlider) ambientInput.text = Mathf.RoundToInt(ambientSlider.value).ToString();
-        if (muteWhenUnfocusedToggle) muteWhenUnfocusedToggle.isOn = PlayerPrefs.GetInt("Settings_MuteWhenUnfocused", 1) == 1;
-        ForceCheckmarkState(muteWhenUnfocusedCheckmark, muteWhenUnfocusedToggle != null && muteWhenUnfocusedToggle.isOn);
-
-        if (difficultyDropdown && difficultyDropdown.options.Count > 0)
-            difficultyDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Difficulty", 1), 0, difficultyDropdown.options.Count - 1);
-        if (tutorialHintsToggle) tutorialHintsToggle.isOn = PlayerPrefs.GetInt("Settings_TutorialHints", 1) == 1;
-        ForceCheckmarkState(tutorialHintsCheckmark, tutorialHintsToggle != null && tutorialHintsToggle.isOn);
-        if (holdToggleSprintToggle) holdToggleSprintToggle.isOn = PlayerPrefs.GetInt("Settings_HoldToggleSprint", 0) == 1;
-        ForceCheckmarkState(holdToggleSprintCheckmark, holdToggleSprintToggle != null && holdToggleSprintToggle.isOn);
-        if (autoSaveToggle) autoSaveToggle.isOn = PlayerPrefs.GetInt("Settings_AutoSave", 1) == 1;
-        ForceCheckmarkState(autoSaveCheckmark, autoSaveToggle != null && autoSaveToggle.isOn);
-
-        if (uiScaleSlider) uiScaleSlider.value = PlayerPrefs.GetFloat("Settings_UIScale", 1f) * 100f;
-        if (uiScaleInput && uiScaleSlider) uiScaleInput.text = Mathf.RoundToInt(uiScaleSlider.value).ToString();
-        if (subtitleBackgroundToggle) subtitleBackgroundToggle.isOn = PlayerPrefs.GetInt("Settings_SubtitleBg", 1) == 1;
-        ForceCheckmarkState(subtitleBackgroundCheckmark, subtitleBackgroundToggle != null && subtitleBackgroundToggle.isOn);
-        if (highContrastToggle) highContrastToggle.isOn = PlayerPrefs.GetInt("Settings_HighContrast", 0) == 1;
-        ForceCheckmarkState(highContrastCheckmark, highContrastToggle != null && highContrastToggle.isOn);
-        if (reduceMotionToggle) reduceMotionToggle.isOn = PlayerPrefs.GetInt("Settings_ReduceMotion", 0) == 1;
-        ForceCheckmarkState(reduceMotionCheckmark, reduceMotionToggle != null && reduceMotionToggle.isOn);
-        if (photosensitivityToggle) photosensitivityToggle.isOn = PlayerPrefs.GetInt("Settings_Photosensitivity", 0) == 1;
-        ForceCheckmarkState(photosensitivityCheckmark, photosensitivityToggle != null && photosensitivityToggle.isOn);
-
-        if (controllerVibrationToggle) controllerVibrationToggle.isOn = PlayerPrefs.GetInt("Settings_ControllerVibration", 1) == 1;
-        ForceCheckmarkState(controllerVibrationCheckmark, controllerVibrationToggle != null && controllerVibrationToggle.isOn);
-        if (aimAssistSlider) aimAssistSlider.value = PlayerPrefs.GetFloat("Settings_AimAssist", 0.4f) * 100f;
-        if (aimAssistInput && aimAssistSlider) aimAssistInput.text = Mathf.RoundToInt(aimAssistSlider.value).ToString();
+        SnapshotSettings();
+        LoadControlsFromPrefs();
 
         if (saveButton != null)
         {
@@ -630,6 +533,195 @@ public class SettingsUI : MonoBehaviour
 
         if (panelAnimCoroutine != null) StopCoroutine(panelAnimCoroutine);
         panelAnimCoroutine = StartCoroutine(AnimatePanelIn());
+    }
+
+    // Copies every saved value into its control. Public so the panel's Reset
+    // can re-show the defaults it wrote without going through CloseSettings,
+    // which would save the controls' OLD values over them.
+    public void LoadControlsFromPrefs()
+    {
+        IsPopulating = true;
+        try
+        {
+            if (masterSlider) masterSlider.value = PlayerPrefs.GetFloat("Settings_MasterVol", 80f);
+            if (musicSlider) musicSlider.value = PlayerPrefs.GetFloat("Settings_MusicVol", 65f);
+            if (sfxSlider) sfxSlider.value = PlayerPrefs.GetFloat("Settings_SFXVol", 90f);
+
+            if (masterInput && masterSlider) masterInput.text = masterSlider.value.ToString("0");
+            if (musicInput && musicSlider) musicInput.text = musicSlider.value.ToString("0");
+            if (sfxInput && sfxSlider) sfxInput.text = sfxSlider.value.ToString("0");
+
+            if (damagePopupsToggle) damagePopupsToggle.isOn = PlayerPrefs.GetInt("Settings_DamagePopups", 1) == 1;
+            if (screenShakeToggle) screenShakeToggle.isOn = PlayerPrefs.GetInt("Settings_ScreenShake", 1) == 1;
+            if (limitFPSToggle) limitFPSToggle.isOn = PlayerPrefs.GetInt("Settings_FPSLimit", 0) == 1;
+            if (showFPSToggle) showFPSToggle.isOn = PlayerPrefs.GetInt("Settings_ShowFPS", 0) == 1;
+
+            ForceCheckmarkState(damageCheckmark, damagePopupsToggle != null && damagePopupsToggle.isOn);
+            ForceCheckmarkState(screenShakeCheckmark, screenShakeToggle != null && screenShakeToggle.isOn);
+            ForceCheckmarkState(fpsLimitCheckmark, limitFPSToggle != null && limitFPSToggle.isOn);
+            ForceCheckmarkState(showFPSCheckmark, showFPSToggle != null && showFPSToggle.isOn);
+
+            if (sensitivitySlider) sensitivitySlider.value = PlayerPrefs.GetFloat("Settings_MouseSensitivity", 1f) * 100f;
+            if (sensitivityInput && sensitivitySlider) sensitivityInput.text = Mathf.RoundToInt(sensitivitySlider.value).ToString();
+            if (invertYToggle) invertYToggle.isOn = PlayerPrefs.GetInt("Settings_InvertYAxis", 0) == 1;
+            ForceCheckmarkState(invertYCheckmark, invertYToggle != null && invertYToggle.isOn);
+
+            if (subtitlesToggle) subtitlesToggle.isOn = PlayerPrefs.GetInt("Settings_Subtitles", 1) == 1;
+            ForceCheckmarkState(subtitlesCheckmark, subtitlesToggle != null && subtitlesToggle.isOn);
+            if (subtitleSizeDropdown) subtitleSizeDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_SubtitleSize", 1), 0, 2);
+
+            if (colorblindToggle) colorblindToggle.isOn = PlayerPrefs.GetInt("Settings_Colorblind", 0) == 1;
+            ForceCheckmarkState(colorblindCheckmark, colorblindToggle != null && colorblindToggle.isOn);
+            if (lowHpVignetteToggle) lowHpVignetteToggle.isOn = PlayerPrefs.GetInt("Settings_LowHpVignette", 1) == 1;
+            ForceCheckmarkState(lowHpVignetteCheckmark, lowHpVignetteToggle != null && lowHpVignetteToggle.isOn);
+            if (hitStopToggle) hitStopToggle.isOn = PlayerPrefs.GetInt("Settings_HitStop", 1) == 1;
+            ForceCheckmarkState(hitStopCheckmark, hitStopToggle != null && hitStopToggle.isOn);
+
+            if (qualityDropdown)
+            {
+                // Without notify: assigning .value runs the preset listener, and a
+                // preset listener rewrites every graphics option — opening the
+                // panel must not do that.
+                int saved = PlayerPrefs.GetInt("Settings_QualityLevel", SettingsApplier.PresetUltra);
+                qualityDropdown.SetValueWithoutNotify(Mathf.Clamp(saved, 0, qualityDropdown.options.Count - 1));
+                qualityDropdown.RefreshShownValue();
+            }
+            if (renderScaleSlider) renderScaleSlider.value = PlayerPrefs.GetFloat("Settings_RenderScale", 1f) * 100f;
+            if (renderScaleInput && renderScaleSlider) renderScaleInput.text = Mathf.RoundToInt(renderScaleSlider.value).ToString();
+            if (postFXToggle) postFXToggle.isOn = PlayerPrefs.GetInt("Settings_PostFX", 1) == 1;
+            ForceCheckmarkState(postFXCheckmark, postFXToggle != null && postFXToggle.isOn);
+            if (dynamicShadowsToggle) dynamicShadowsToggle.isOn = PlayerPrefs.GetInt("Settings_DynamicShadows", 1) == 1;
+            ForceCheckmarkState(dynamicShadowsCheckmark, dynamicShadowsToggle != null && dynamicShadowsToggle.isOn);
+
+            EnsureFullLanguageOptions(languageDropdown);
+            EnsureFullLanguageOptions(voiceLanguageDropdown);
+            if (languageDropdown) languageDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Language", 0), 0, languageDropdown.options.Count - 1);
+            if (voiceLanguageDropdown) voiceLanguageDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_VoiceLanguage", 0), 0, voiceLanguageDropdown.options.Count - 1);
+
+            if (resolutionDropdown && resolutionDropdown.options.Count > 0)
+                resolutionDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_ResolutionIndex", DefaultResolutionIndex()), 0, resolutionDropdown.options.Count - 1);
+            if (windowModeDropdown)
+                // Borderless, matching SettingsApplier — see the note there on alt-tab.
+                windowModeDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_WindowMode", 1), 0, 2);
+            if (refreshRateDropdown && refreshRateDropdown.options.Count > 0)
+                refreshRateDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_RefreshRateIndex", 0), 0, refreshRateDropdown.options.Count - 1);
+            if (monitorDropdown && monitorDropdown.options.Count > 0)
+                monitorDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Monitor", SettingsApplier.CurrentMonitorIndex()), 0, monitorDropdown.options.Count - 1);
+            if (vsyncToggle) vsyncToggle.isOn = PlayerPrefs.GetInt("Settings_VSync", 0) == 1;
+            ForceCheckmarkState(vsyncCheckmark, vsyncToggle != null && vsyncToggle.isOn);
+            if (fpsCapDropdown && fpsCapDropdown.options.Count > 0)
+                fpsCapDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_FpsCapIndex", 2), 0, fpsCapDropdown.options.Count - 1);
+
+            if (fovSlider) fovSlider.SetValueWithoutNotify(SettingsApplier.FieldOfView);
+            if (fovInput && fovSlider) fovInput.text = Mathf.RoundToInt(fovSlider.value).ToString();
+
+            if (brightnessSlider) brightnessSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_Brightness", 1f) * 100f);
+            if (brightnessInput && brightnessSlider) brightnessInput.text = Mathf.RoundToInt(brightnessSlider.value).ToString();
+
+            if (gammaSlider) gammaSlider.SetValueWithoutNotify(PlayerPrefs.GetFloat("Settings_Gamma", 1f) * 100f);
+            if (gammaInput && gammaSlider) gammaInput.text = Mathf.RoundToInt(gammaSlider.value).ToString();
+
+            if (antiAliasingDropdown && antiAliasingDropdown.options.Count > 0)
+                antiAliasingDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_AntiAliasing", 1), 0, antiAliasingDropdown.options.Count - 1);
+            if (textureQualityDropdown && textureQualityDropdown.options.Count > 0)
+                textureQualityDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_TextureQuality", 3), 0, textureQualityDropdown.options.Count - 1);
+            if (shadowQualityDropdown && shadowQualityDropdown.options.Count > 0)
+                shadowQualityDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_ShadowQuality", 3), 0, shadowQualityDropdown.options.Count - 1);
+            if (shadowDistanceSlider) shadowDistanceSlider.value = PlayerPrefs.GetFloat("Settings_ShadowDistance", 100f);
+            if (motionBlurToggle) motionBlurToggle.isOn = PlayerPrefs.GetInt("Settings_MotionBlur", 0) == 1;
+            ForceCheckmarkState(motionBlurCheckmark, motionBlurToggle != null && motionBlurToggle.isOn);
+            if (depthOfFieldToggle) depthOfFieldToggle.isOn = PlayerPrefs.GetInt("Settings_DepthOfField", 0) == 1;
+            ForceCheckmarkState(depthOfFieldCheckmark, depthOfFieldToggle != null && depthOfFieldToggle.isOn);
+            if (bloomToggle) bloomToggle.isOn = PlayerPrefs.GetInt("Settings_Bloom", 1) == 1;
+            ForceCheckmarkState(bloomCheckmark, bloomToggle != null && bloomToggle.isOn);
+            if (ambientOcclusionToggle) ambientOcclusionToggle.isOn = PlayerPrefs.GetInt("Settings_AO", 1) == 1;
+            ForceCheckmarkState(ambientOcclusionCheckmark, ambientOcclusionToggle != null && ambientOcclusionToggle.isOn);
+            if (volumetricsToggle) volumetricsToggle.isOn = PlayerPrefs.GetInt("Settings_Volumetrics", 1) == 1;
+            ForceCheckmarkState(volumetricsCheckmark, volumetricsToggle != null && volumetricsToggle.isOn);
+
+            if (voiceSlider) voiceSlider.value = PlayerPrefs.GetFloat("Settings_VoiceVol", 100f);
+            if (voiceInput && voiceSlider) voiceInput.text = Mathf.RoundToInt(voiceSlider.value).ToString();
+            if (uiSlider) uiSlider.value = PlayerPrefs.GetFloat("Settings_UIVol", 70f);
+            if (uiInput && uiSlider) uiInput.text = Mathf.RoundToInt(uiSlider.value).ToString();
+            if (ambientSlider) ambientSlider.value = PlayerPrefs.GetFloat("Settings_AmbientVol", 75f);
+            if (ambientInput && ambientSlider) ambientInput.text = Mathf.RoundToInt(ambientSlider.value).ToString();
+            if (muteWhenUnfocusedToggle) muteWhenUnfocusedToggle.isOn = PlayerPrefs.GetInt("Settings_MuteWhenUnfocused", 1) == 1;
+            ForceCheckmarkState(muteWhenUnfocusedCheckmark, muteWhenUnfocusedToggle != null && muteWhenUnfocusedToggle.isOn);
+
+            if (difficultyDropdown && difficultyDropdown.options.Count > 0)
+                difficultyDropdown.value = Mathf.Clamp(PlayerPrefs.GetInt("Settings_Difficulty", 1), 0, difficultyDropdown.options.Count - 1);
+            if (tutorialHintsToggle) tutorialHintsToggle.isOn = PlayerPrefs.GetInt("Settings_TutorialHints", 1) == 1;
+            ForceCheckmarkState(tutorialHintsCheckmark, tutorialHintsToggle != null && tutorialHintsToggle.isOn);
+            if (holdToggleSprintToggle) holdToggleSprintToggle.isOn = PlayerPrefs.GetInt("Settings_HoldToggleSprint", 0) == 1;
+            ForceCheckmarkState(holdToggleSprintCheckmark, holdToggleSprintToggle != null && holdToggleSprintToggle.isOn);
+            if (autoSaveToggle) autoSaveToggle.isOn = PlayerPrefs.GetInt("Settings_AutoSave", 1) == 1;
+            ForceCheckmarkState(autoSaveCheckmark, autoSaveToggle != null && autoSaveToggle.isOn);
+
+            if (uiScaleSlider) uiScaleSlider.value = PlayerPrefs.GetFloat("Settings_UIScale", 1f) * 100f;
+            if (uiScaleInput && uiScaleSlider) uiScaleInput.text = Mathf.RoundToInt(uiScaleSlider.value).ToString();
+            if (subtitleBackgroundToggle) subtitleBackgroundToggle.isOn = PlayerPrefs.GetInt("Settings_SubtitleBg", 1) == 1;
+            ForceCheckmarkState(subtitleBackgroundCheckmark, subtitleBackgroundToggle != null && subtitleBackgroundToggle.isOn);
+            if (highContrastToggle) highContrastToggle.isOn = PlayerPrefs.GetInt("Settings_HighContrast", 0) == 1;
+            ForceCheckmarkState(highContrastCheckmark, highContrastToggle != null && highContrastToggle.isOn);
+            if (reduceMotionToggle) reduceMotionToggle.isOn = PlayerPrefs.GetInt("Settings_ReduceMotion", 0) == 1;
+            ForceCheckmarkState(reduceMotionCheckmark, reduceMotionToggle != null && reduceMotionToggle.isOn);
+            if (photosensitivityToggle) photosensitivityToggle.isOn = PlayerPrefs.GetInt("Settings_Photosensitivity", 0) == 1;
+            ForceCheckmarkState(photosensitivityCheckmark, photosensitivityToggle != null && photosensitivityToggle.isOn);
+
+            if (controllerVibrationToggle) controllerVibrationToggle.isOn = PlayerPrefs.GetInt("Settings_ControllerVibration", 1) == 1;
+            ForceCheckmarkState(controllerVibrationCheckmark, controllerVibrationToggle != null && controllerVibrationToggle.isOn);
+            if (aimAssistSlider) aimAssistSlider.value = PlayerPrefs.GetFloat("Settings_AimAssist", 0.4f) * 100f;
+            if (aimAssistInput && aimAssistSlider) aimAssistInput.text = Mathf.RoundToInt(aimAssistSlider.value).ToString();
+        }
+        finally
+        {
+            IsPopulating = false;
+        }
+    }
+
+    private void SnapshotSettings()
+    {
+        openedInts.Clear();
+        openedFloats.Clear();
+        openedMissing.Clear();
+        foreach (var k in SettingsApplier.IntKeys)
+        {
+            if (PlayerPrefs.HasKey(k)) openedInts[k] = PlayerPrefs.GetInt(k);
+            else openedMissing.Add(k);
+        }
+        foreach (var k in SettingsApplier.FloatKeys)
+        {
+            if (PlayerPrefs.HasKey(k)) openedFloats[k] = PlayerPrefs.GetFloat(k);
+            else openedMissing.Add(k);
+        }
+    }
+
+    // ==== DISCARD SAVED EVERYTHING, EXACTLY LIKE APPLY ====
+    //
+    // Every control applies and saves the moment it moves, and Discard called
+    // CloseSettings, which saves every control once more. So there was nothing
+    // it could discard. It now restores what each setting held when the panel
+    // opened, re-applies that, and closes without saving the controls.
+    public void DiscardChanges()
+    {
+        if (openedInts.Count == 0 && openedFloats.Count == 0) { CloseSettings(); return; }
+
+        foreach (var kv in openedInts) PlayerPrefs.SetInt(kv.Key, kv.Value);
+        foreach (var kv in openedFloats) PlayerPrefs.SetFloat(kv.Key, kv.Value);
+        foreach (var k in openedMissing) PlayerPrefs.DeleteKey(k);
+        PlayerPrefs.Save();
+        if (openedInts.TryGetValue("Settings_Language", out int lang) && lang != LocalizationManager.CurrentLanguage)
+            LocalizationManager.CurrentLanguage = lang;
+
+        LoadControlsFromPrefs();
+        SubtitleSettings.NotifyChanged();
+        SettingsApplier.Instance?.ApplyAll();
+        SettingsApplier.ApplyVolumes();
+        if (FPSDisplay.Instance != null) FPSDisplay.Instance.UpdateVisibility();
+
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Back);
+        if (panelAnimCoroutine != null) StopCoroutine(panelAnimCoroutine);
+        panelAnimCoroutine = StartCoroutine(AnimatePanelOut());
     }
 
     public void CloseSettings()
@@ -662,11 +754,13 @@ public class SettingsUI : MonoBehaviour
         if (resolutionDropdown) PlayerPrefs.SetInt("Settings_ResolutionIndex", resolutionDropdown.value);
         if (windowModeDropdown) PlayerPrefs.SetInt("Settings_WindowMode", windowModeDropdown.value);
         if (refreshRateDropdown) PlayerPrefs.SetInt("Settings_RefreshRateIndex", refreshRateDropdown.value);
-        if (monitorDropdown) PlayerPrefs.SetInt("Settings_Monitor", monitorDropdown.value);
+        // Monitor is saved by its own listener, only when the player picks
+        // one — saving the displayed value here would pin the game to
+        // whichever screen it happened to open on.
         if (vsyncToggle) PlayerPrefs.SetInt("Settings_VSync", vsyncToggle.isOn ? 1 : 0);
         if (fpsCapDropdown) PlayerPrefs.SetInt("Settings_FpsCapIndex", fpsCapDropdown.value);
 
-        if (fovSlider) PlayerPrefs.SetFloat("Settings_FOV", fovSlider.value);
+        if (fovSlider) PlayerPrefs.SetFloat("Settings_FieldOfView", fovSlider.value);
         if (brightnessSlider) PlayerPrefs.SetFloat("Settings_Brightness", brightnessSlider.value / 100f);
         if (gammaSlider) PlayerPrefs.SetFloat("Settings_Gamma", gammaSlider.value / 100f);
 
@@ -703,6 +797,16 @@ public class SettingsUI : MonoBehaviour
 
         bool isLimited = limitFPSToggle != null && limitFPSToggle.isOn;
         ApplyFpsLimit(isLimited);
+
+        // Everything saved above is applied, not just stored. Several options
+        // used to take effect only on the next launch because closing the
+        // panel saved them and nothing ever read them back. ApplyAll skips
+        // the resolution and monitor when they are already right, so this
+        // does not flash the screen.
+        SettingsApplier.Instance?.ApplyAll();
+        openedInts.Clear();
+        openedFloats.Clear();
+        openedMissing.Clear();
 
         if (FPSDisplay.Instance != null)
         {
@@ -840,8 +944,18 @@ public class SettingsUI : MonoBehaviour
         else { if (sfxInput) sfxInput.text = sfxSlider.value.ToString("0"); }
     }
 
-    private void OnDamagePopupsChanged(bool isOn) { if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle); }
-    private void OnScreenShakeChanged(bool isOn) { if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle); }
+    // Saved on the click, like every other toggle, rather than only when the
+    // panel closed — so a pause-menu change is live the moment it is made.
+    private void OnDamagePopupsChanged(bool isOn)
+    {
+        PlayerPrefs.SetInt("Settings_DamagePopups", isOn ? 1 : 0);
+        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
+    }
+    private void OnScreenShakeChanged(bool isOn)
+    {
+        PlayerPrefs.SetInt("Settings_ScreenShake", isOn ? 1 : 0);
+        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
+    }
 
     private void OnFPSLimitChanged(bool isOn)
     {
@@ -849,22 +963,14 @@ public class SettingsUI : MonoBehaviour
         ApplyFpsLimit(isOn);
     }
 
+    // Kept for GlobalHUD, which calls it on start. It used to zero vSyncCount
+    // on both branches, so every HUD start switched the player's VSync off;
+    // the cap and VSync are applied separately now (see SettingsApplier).
     public static void ApplyFpsLimit(bool isOn)
     {
         PlayerPrefs.SetInt("Settings_FPSLimit", isOn ? 1 : 0);
-        if (isOn)
-        {
-            QualitySettings.vSyncCount = 0;
-            int idx = PlayerPrefs.GetInt("Settings_FpsCapIndex", 2);
-            int[] caps = { -1, 30, 60, 90, 120, 144, 240 };
-            if (idx < 0 || idx >= caps.Length) idx = 2;
-            Application.targetFrameRate = caps[idx];
-        }
-        else
-        {
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-        }
+        SettingsApplier.ApplyFpsCap();
+        SettingsApplier.ApplyVSync();
     }
 
     private void OnShowFPSChanged(bool isOn)
@@ -894,6 +1000,9 @@ public class SettingsUI : MonoBehaviour
     {
         if (renderScaleInput) renderScaleInput.text = Mathf.RoundToInt(value).ToString();
         PlayerPrefs.SetFloat("Settings_RenderScale", value / 100f);
+        // Saved and never applied before: the resolution only changed on the
+        // next launch.
+        SettingsApplier.ApplyRenderScale();
     }
 
     private void OnRenderScaleInputChanged(string text)
@@ -904,6 +1013,49 @@ public class SettingsUI : MonoBehaviour
             renderScaleSlider.value = result;
         }
         else if (renderScaleInput) renderScaleInput.text = Mathf.RoundToInt(renderScaleSlider.value).ToString();
+    }
+
+    // ==== A PRESET NOW SETS, SHOWS AND APPLIES ONE TABLE ====
+    //
+    // Two listeners used to answer this dropdown: this one switched the Unity
+    // quality level, and the panel runtime snapped the controls to its own
+    // table — which then applied themselves one by one onto whichever pipeline
+    // asset was active BEFORE the level switched. Post FX and the shadow
+    // master switch only saved. Closing with the X left the new asset running
+    // on stale values until the next launch.
+    //
+    // Now: write the preset from GraphicsAutoConfig's single table, show it in
+    // the controls, and apply everything once, quality level first.
+    private void OnPresetChosen(int v)
+    {
+        if (IsPopulating) return;
+        if (v < SettingsApplier.PresetLow || v > SettingsApplier.PresetUltra)
+        {
+            // "Custom" picked by hand: keep every option exactly as it is.
+            PlayerPrefs.SetInt("Settings_QualityLevel", SettingsApplier.PresetCustom);
+            return;
+        }
+        GraphicsAutoConfig.WritePreset(v);
+        PlayerPrefs.Save();
+        LoadControlsFromPrefs();
+        SettingsApplier.Instance?.ApplyAll();
+    }
+
+    // Hides the whole row a control sits in — label, hint and all — rather
+    // than leaving an orphaned label behind an invisible dropdown.
+    private static void HideSettingRow(Transform control)
+    {
+        if (control == null) return;
+        for (Transform t = control; t != null; t = t.parent)
+        {
+            if (t.name.StartsWith("Row_")) { t.gameObject.SetActive(false); return; }
+            if (t.parent != null && t.parent.GetComponent<VerticalLayoutGroup>() != null)
+            {
+                t.gameObject.SetActive(false);
+                return;
+            }
+        }
+        control.gameObject.SetActive(false);
     }
 
     private void WireToggle(Toggle t, string key, System.Action onApply)
@@ -986,10 +1138,22 @@ public class SettingsUI : MonoBehaviour
     {
         if (monitorDropdown == null) return;
         monitorDropdown.ClearOptions();
+        // The same list, in the same order, that SettingsApplier.ApplyMonitor
+        // moves the window across — so index N is the same screen on both
+        // sides — and named, so two monitors can be told apart.
+        var layout = new List<DisplayInfo>();
+        Screen.GetDisplayLayout(layout);
         List<string> labels = new List<string>();
-        int count = Mathf.Max(1, Display.displays.Length);
-        for (int i = 0; i < count; i++) labels.Add($"Display {i + 1}");
+        for (int i = 0; i < layout.Count; i++)
+            labels.Add(string.IsNullOrEmpty(layout[i].name) ? $"Display {i + 1}" : $"{i + 1}. {layout[i].name}");
+        if (labels.Count == 0) labels.Add("Display 1");
         monitorDropdown.AddOptions(labels);
+        monitorDropdown.onValueChanged.AddListener(idx =>
+        {
+            if (IsPopulating) return;   // showing the current screen is not choosing it
+            PlayerPrefs.SetInt("Settings_Monitor", idx);
+            SettingsApplier.ApplyMonitor();
+        });
     }
 
     private void PopulateWindowModeDropdown()

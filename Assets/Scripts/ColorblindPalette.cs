@@ -27,4 +27,18 @@ public static class ColorblindPalette
     // "Yellow / gold" — neutral / caution. Kept the same in both modes
     // since yellow reads correctly under all CVD types.
     public static Color Caution => new Color(1f, 0.85f, 0.30f, 1f);
+
+    // ==== NOTHING ASKED THIS CLASS FOR A COLOUR ====
+    //
+    // It was written, and then no screen used it — the toggle saved its value
+    // and every green "you can afford it" and red "you can't" stayed green and
+    // red. These two are the drop-in for that pattern: hand over the colour a
+    // screen already uses, get it back untouched when the mode is off (the
+    // authored look is not changed by one pixel), or the CVD-safe pair when on.
+    public static Color Good(Color authored) => Enabled ? WithAlpha(SafeCvd, authored.a) : authored;
+    public static Color Bad(Color authored)  => Enabled ? WithAlpha(DangerCvd, authored.a) : authored;
+
+    private static readonly Color SafeCvd   = new Color(0.20f, 0.55f, 1.00f, 1f);   // cyan-blue
+    private static readonly Color DangerCvd = new Color(1.00f, 0.55f, 0.10f, 1f);   // vivid orange
+    private static Color WithAlpha(Color c, float a) { c.a = a; return c; }
 }

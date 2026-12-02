@@ -856,17 +856,17 @@ public class CampBuilding : MonoBehaviour
             if (costWoodTMP != null)
             {
                 costWoodTMP.text = nextLevelData.costWood.ToString();
-                costWoodTMP.color = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? Color.white : Color.red;
+                costWoodTMP.color = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? Color.white : ColorblindPalette.Bad(Color.red);
             }
             if (costStoneTMP != null)
             {
                 costStoneTMP.text = nextLevelData.costStone.ToString();
-                costStoneTMP.color = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? Color.white : Color.red;
+                costStoneTMP.color = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? Color.white : ColorblindPalette.Bad(Color.red);
             }
             if (costFoodTMP != null)
             {
                 costFoodTMP.text = nextLevelData.costFood.ToString();
-                costFoodTMP.color = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? Color.white : Color.red;
+                costFoodTMP.color = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? Color.white : ColorblindPalette.Bad(Color.red);
             }
         }
     }

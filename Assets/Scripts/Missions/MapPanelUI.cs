@@ -296,7 +296,7 @@ public class MapPanelUI : MonoBehaviour
 
         int currentPlayerPower = PlayerPrefs.GetInt("PlayerTotalPower", 70);
 
-        string powerColor = (currentPlayerPower >= currentRegion.recommendedPower) ? ColorToHex(affordableColor) : ColorToHex(unaffordableColor);
+        string powerColor = (currentPlayerPower >= currentRegion.recommendedPower) ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
         if (recommendedPowerText != null) recommendedPowerText.text = $"<size=50%><color=#D4AF37>{LocalizationManager.Tr("RECOMMENDED")}</color></size>\n{currentRegion.recommendedPower}";
         if (playerPowerText != null) playerPowerText.text = $"<size=50%><color=#D4AF37>{LocalizationManager.Tr("YOUR POWER")}</color></size>\n<color={powerColor}>{currentPlayerPower}</color>";
     }
@@ -321,9 +321,9 @@ public class MapPanelUI : MonoBehaviour
 
             if (ResourceManager.Instance != null)
             {
-                string wCol = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? ColorToHex(affordableColor) : ColorToHex(unaffordableColor);
-                string sCol = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? ColorToHex(affordableColor) : ColorToHex(unaffordableColor);
-                string fCol = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? ColorToHex(affordableColor) : ColorToHex(unaffordableColor);
+                string wCol = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
+                string sCol = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
+                string fCol = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
 
                 if (upgWoodCostText) upgWoodCostText.text = $"<color={wCol}>{nextLevelData.costWood}</color>";
                 if (upgStoneCostText) upgStoneCostText.text = $"<color={sCol}>{nextLevelData.costStone}</color>";
@@ -569,7 +569,7 @@ public class MapPanelUI : MonoBehaviour
         RegionLevelData currentData = currentRegion.upgradeLevels[currentLevel - 1];
         RegionLevelData nextData = currentRegion.upgradeLevels[currentLevel];
 
-        string arrowCol = ColorToHex(affordableColor);
+        string arrowCol = ColorToHex(ColorblindPalette.Good(affordableColor));
 
         if (passiveWoodText) passiveWoodText.text = $"{currentData.passiveWood} <color={arrowCol}>→ {nextData.passiveWood}</color>/hr";
         if (passiveStoneText) passiveStoneText.text = $"{currentData.passiveStone} <color={arrowCol}>→ {nextData.passiveStone}</color>/hr";

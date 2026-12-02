@@ -433,7 +433,7 @@ public class PreBattlePanel : MonoBehaviour
             winProbabilityFillImage.fillAmount = winPct;
 
         // Colour both text and ring based on the win band.
-        Color winColor = winPct >= 0.65f ? winColorHigh : (winPct >= 0.4f ? winColorMid : winColorLow);
+        Color winColor = winPct >= 0.65f ? ColorblindPalette.Good(winColorHigh) : (winPct >= 0.4f ? winColorMid : ColorblindPalette.Bad(winColorLow));
         if (winProbabilityText != null) winProbabilityText.color = winColor;
         if (winProbabilityFillImage != null) winProbabilityFillImage.color = winColor;
 

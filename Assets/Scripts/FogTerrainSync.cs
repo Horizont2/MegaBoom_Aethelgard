@@ -99,6 +99,10 @@ public static class FogTerrainSync
 
         var fog = Object.FindFirstObjectByType(t) as Component;
         if (fog == null) return;
+        // Switched off by the Volumetrics setting: baking now would allocate
+        // the fog's textures for a component that draws nothing, and turning
+        // it back on re-bakes against the current terrain in its OnEnable.
+        if (fog is Behaviour b && !b.enabled) return;
 
         try
         {

@@ -13,6 +13,10 @@ public static class SubtitleSettings
 
     public static event System.Action OnChanged;
 
+    // For code that wrote the keys directly (the settings panel's Reset) and
+    // needs the on-screen subtitles to pick the change up now.
+    public static void NotifyChanged() => OnChanged?.Invoke();
+
     public static bool Enabled
     {
         get => PlayerPrefs.GetInt("Settings_Subtitles", 1) == 1;

@@ -106,70 +106,17 @@ public static class GraphicsAutoConfig
     // ------------------------------------------------------------------
     private static void WriteTierPrefs(Tier t)
     {
-        int qualityLevels = QualitySettings.names.Length;
-        int Clamp(int q) => Mathf.Clamp(q, 0, Mathf.Max(0, qualityLevels - 1));
+        WritePreset((int)t);
 
+        // The detected tier also picks a sensible first frame-rate cap. Only
+        // here, on first launch / "Recommended" — choosing a preset in the
+        // menu leaves the player's own cap alone.
         switch (t)
         {
-            case Tier.Low:
-                SetInt("Settings_QualityLevel", Clamp(0));
-                SetInt("Settings_AntiAliasing", 0);   // off
-                SetInt("Settings_TextureQuality", 1); // half-res
-                SetInt("Settings_ShadowQuality", 1);  // hard only, low res
-                SetFloat("Settings_ShadowDistance", 30f);
-                SetFloat("Settings_RenderScale", 0.8f);
-                SetInt("Settings_Bloom", 0);
-                SetInt("Settings_AO", 0);
-                SetInt("Settings_Volumetrics", 0);
-                SetInt("Settings_MotionBlur", 0);
-                SetInt("Settings_DepthOfField", 0);
-                SetFpsCap(2);                          // 60
-                break;
-
-            case Tier.Medium:
-                SetInt("Settings_QualityLevel", Clamp(1));
-                SetInt("Settings_AntiAliasing", 1);   // 2x
-                SetInt("Settings_TextureQuality", 2);
-                SetInt("Settings_ShadowQuality", 2);  // all, medium
-                SetFloat("Settings_ShadowDistance", 60f);
-                SetFloat("Settings_RenderScale", 1.0f);
-                SetInt("Settings_Bloom", 1);
-                SetInt("Settings_AO", 1);
-                SetInt("Settings_Volumetrics", 0);
-                SetInt("Settings_MotionBlur", 0);
-                SetInt("Settings_DepthOfField", 0);
-                SetFpsCap(2);                          // 60
-                break;
-
-            case Tier.High:
-                SetInt("Settings_QualityLevel", Clamp(2));
-                SetInt("Settings_AntiAliasing", 2);   // 4x
-                SetInt("Settings_TextureQuality", 3); // full-res
-                SetInt("Settings_ShadowQuality", 2);  // all, medium
-                SetFloat("Settings_ShadowDistance", 95f);
-                SetFloat("Settings_RenderScale", 1.0f);
-                SetInt("Settings_Bloom", 1);
-                SetInt("Settings_AO", 1);
-                SetInt("Settings_Volumetrics", 1);
-                SetInt("Settings_MotionBlur", 0);
-                SetInt("Settings_DepthOfField", 0);
-                SetFpsCap(4);                          // 120
-                break;
-
-            default: // Ultra
-                SetInt("Settings_QualityLevel", Clamp(qualityLevels - 1));
-                SetInt("Settings_AntiAliasing", 3);   // 8x
-                SetInt("Settings_TextureQuality", 3); // full-res
-                SetInt("Settings_ShadowQuality", 3);  // high res
-                SetFloat("Settings_ShadowDistance", 130f);
-                SetFloat("Settings_RenderScale", 1.0f);
-                SetInt("Settings_Bloom", 1);
-                SetInt("Settings_AO", 1);
-                SetInt("Settings_Volumetrics", 1);
-                SetInt("Settings_MotionBlur", 0);
-                SetInt("Settings_DepthOfField", 0);
-                SetFpsCap(5);                          // 144
-                break;
+            case Tier.Low:    SetFpsCap(2); break;   // 60
+            case Tier.Medium: SetFpsCap(2); break;   // 60
+            case Tier.High:   SetFpsCap(4); break;   // 120
+            default:          SetFpsCap(5); break;   // 144
         }
 
         // Common AAA-correct defaults regardless of tier — only set when
@@ -177,9 +124,50 @@ public static class GraphicsAutoConfig
         DefaultInt("Settings_VSync", 0);              // off — we cap FPS instead
         DefaultInt("Settings_FPSLimit", 1);           // cap enabled
         DefaultInt("Settings_MuteWhenUnfocused", 1);  // pause audio on alt-tab
-        DefaultFloat("Settings_FOV", 75f);
         DefaultInt("Settings_WindowMode", 1);         // borderless fullscreen — safest default
     }
+
+    // ==== ONE PRESET TABLE, NOT TWO ====
+    //
+    // There used to be two: this file wrote one set of values on first
+    // launch, and the settings menu's preset dropdown snapped the controls to
+    // a different set. A machine detected as "High" therefore ran settings no
+    // menu preset produces — and it was labelled wrongly too: the preset index
+    // was clamped to the number of Unity quality levels (two), so High and
+    // Ultra were both saved as 1 and the menu showed them as "Medium", with
+    // Medium's grass and draw distances to match.
+    //
+    // This is the menu's table — the one players actually get when they pick a
+    // preset — and both paths use it now. The preset is stored as the preset
+    // (0 Low .. 3 Ultra); SettingsApplier maps it onto the two Unity levels.
+    public static void WritePreset(int preset)
+    {
+        int i = Mathf.Clamp(preset, 0, 3);
+        SetInt("Settings_QualityLevel", i);
+        SetInt("Settings_PresetBase", i);
+        SetInt("Settings_AntiAliasing", i);           // off / 2x / 4x / 8x
+        SetInt("Settings_TextureQuality", i);
+        SetInt("Settings_ShadowQuality", i);
+        SetFloat("Settings_RenderScale", new[] { 0.75f, 0.9f, 1f, 1f }[i]);
+        SetFloat("Settings_ShadowDistance", new[] { 30f, 50f, 80f, 150f }[i]);
+        SetInt("Settings_PostFX", i >= 1 ? 1 : 0);
+        SetInt("Settings_DynamicShadows", i >= 1 ? 1 : 0);
+        SetInt("Settings_Bloom", i >= 1 ? 1 : 0);
+        SetInt("Settings_AO", i >= 1 ? 1 : 0);
+        SetInt("Settings_Volumetrics", i >= 2 ? 1 : 0);
+        // Motion blur is the player's opt-in, on no preset. The menu's table
+        // had it on for Ultra, but until now it never reached the region's
+        // profile, so Ultra has always been played and judged without it —
+        // and now that the switch works, switching it on by preset would put
+        // a heavy (0.6, high quality) smear over every Ultra fight. Depth of
+        // field has nothing to drive in a playable scene (see SettingsApplier).
+        SetInt("Settings_MotionBlur", 0);
+        SetInt("Settings_DepthOfField", 0);
+    }
+
+    // The tier this machine would be given on a fresh install, without
+    // writing anything — for a "reset graphics to recommended" button.
+    public static Tier Recommended() => DetectTier();
 
     private static void SetFpsCap(int index)
     {

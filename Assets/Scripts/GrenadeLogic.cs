@@ -203,6 +203,7 @@ public class GrenadeLogic : MonoBehaviour
         // (grenade-aim 0.25x, perfect-dodge bullet-time, a level-up menu at 0,
         // or the pause menu) — forcing 0.05 then snapping back to 1 broke those.
         if (LevelUpManager.IsMenuOpen || Time.timeScale < 0.9f) yield break;
+        if (!GameplaySettings.HitStop) yield break;
 
         Time.timeScale = 0.05f;
         // Failsafe: a scene change / object destroy during the realtime wait

@@ -40,9 +40,7 @@ public class DistanceOptimizer : MonoBehaviour
     // which is the whole point of the lever.
     public void ApplyFromSettings()
     {
-        int q = PlayerPrefs.HasKey("Settings_FoliageDetail")
-              ? Mathf.Clamp(PlayerPrefs.GetInt("Settings_FoliageDetail"), 0, 3)
-              : Mathf.Clamp(PlayerPrefs.GetInt("Settings_QualityLevel", 1), 0, 3);
+        int q = SettingsApplier.DetailTier;
 
         enableDistance  = q switch { 0 => 130f, 1 => 190f, 2 => 280f, _ => 600f };
         disableDistance = enableDistance + 25f;   // hysteresis, so nothing flickers on the boundary

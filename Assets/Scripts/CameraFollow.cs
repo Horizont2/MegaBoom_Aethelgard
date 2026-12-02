@@ -98,6 +98,11 @@ public class CameraFollow : MonoBehaviour
     private float _settingsRefresh;
     private float _sensMul = 1f;
     private float _yInvert = 1f;
+    // The player's Field of View setting, as an offset from this camera's
+    // authored idle FOV. Idle sits at the setting; running and combat keep
+    // widening by the same amounts they always have. 0 at the default, so a
+    // player who never touches the slider sees exactly the authored camera.
+    private float _fovShift;
 
     private void LateUpdate()
     {
@@ -128,6 +133,7 @@ public class CameraFollow : MonoBehaviour
             _settingsRefresh = 0.25f;
             _sensMul = PlayerPrefs.GetFloat("Settings_MouseSensitivity", 1f);
             _yInvert = PlayerPrefs.GetInt("Settings_InvertYAxis", 0) == 1 ? -1f : 1f;
+            _fovShift = SettingsApplier.FieldOfView - idleFOV;
         }
         float sensMul = _sensMul;
         float yInvert = _yInvert;
@@ -142,7 +148,7 @@ public class CameraFollow : MonoBehaviour
 
         if (camComponent != null)
         {
-            camComponent.fieldOfView = Mathf.Lerp(camComponent.fieldOfView, targetFOVValue, dt * fovTransitionSpeed);
+            camComponent.fieldOfView = Mathf.Lerp(camComponent.fieldOfView, targetFOVValue + _fovShift, dt * fovTransitionSpeed);
         }
 
         Vector3 dynamicOffset = targetOffset;

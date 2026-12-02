@@ -43,8 +43,16 @@ public static class GameplaySettings
     public static bool GrenadeAimHold => PlayerPrefs.GetInt("Settings_HoldToggleSprint", 0) == 0;
 
     // Aim-assist strength 0..1 for grenade throws (snaps the aim toward
-    // the nearest enemy within a cone). 0 = off. Default 0.
-    public static float AimAssist => Mathf.Clamp01(PlayerPrefs.GetFloat("Settings_AimAssist", 0f));
+    // the nearest enemy within a cone). 0 = off. Default 0.4 — the value the
+    // settings slider shows and Reset writes. It was 0 here, so the first
+    // time anyone merely OPENED the settings, the slider's 40% was saved and
+    // aim assist switched itself on.
+    public static float AimAssist => Mathf.Clamp01(PlayerPrefs.GetFloat("Settings_AimAssist", 0.4f));
+
+    // The brief freeze on a landed hit. Default ON. The toggle used to be
+    // honoured only by the tutorial boss; the player's own sword and the
+    // grenade froze time whatever it said.
+    public static bool HitStop => PlayerPrefs.GetInt("Settings_HitStop", 1) == 1;
 
     // Convenience: a global motion scalar callers can multiply into
     // shake amplitudes etc. 1 = full, 0.2 = reduced.

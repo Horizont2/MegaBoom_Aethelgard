@@ -44,12 +44,12 @@ public class ResourcePopup : MonoBehaviour
         if (accumulatedValue > 0)
         {
             popupText.text = $"+{accumulatedValue}";
-            popupText.color = Color.green;
+            popupText.color = ColorblindPalette.Good(Color.green);
         }
         else if (accumulatedValue < 0)
         {
             popupText.text = $"{accumulatedValue}"; // ̳��� ��� � � ������ ����
-            popupText.color = Color.red;
+            popupText.color = ColorblindPalette.Bad(Color.red);
         }
         else
         {

@@ -746,7 +746,7 @@ public class TutorialBossAI : MonoBehaviour, IDamageable
 
     private IEnumerator HitStopRoutine(float duration)
     {
-        if (PlayerPrefs.GetInt("Settings_HitStop", 1) != 1)
+        if (!GameplaySettings.HitStop)
         {
             yield break;
         }

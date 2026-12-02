@@ -104,9 +104,6 @@ public class SettingsAAARuntime : MonoBehaviour
     // / Ultra / Custom). Other tier dropdowns are looked up via reflection
     // so the runtime stays decoupled from the exact field names.
 
-    private bool suppressTierEcho;
-    private bool suppressPresetEcho;
-
     private void WireGraphicsPresetLogic()
     {
         if (settingsUI == null) return;
@@ -117,11 +114,11 @@ public class SettingsAAARuntime : MonoBehaviour
         {
             preset.ClearOptions();
             preset.AddOptions(new List<string> { "Low", "Medium", "High", "Ultra", "Custom" });
-            int saved = Mathf.Clamp(PlayerPrefs.GetInt("Settings_QualityLevel", 2), 0, 4);
+            int saved = Mathf.Clamp(PlayerPrefs.GetInt("Settings_QualityLevel", 3), 0, 4);
             preset.SetValueWithoutNotify(saved);
             preset.RefreshShownValue();
-            preset.onValueChanged.RemoveListener(OnPresetChanged);
-            preset.onValueChanged.AddListener(OnPresetChanged);
+            // Picking a preset is handled by SettingsUI's own listener on this
+            // dropdown, from the one table in GraphicsAutoConfig.WritePreset.
         }
 
         HookTierDropdown(s.antiAliasingDropdown);
@@ -161,54 +158,24 @@ public class SettingsAAARuntime : MonoBehaviour
     private void OnTierTouchedBool(bool _) { MarkCustomPreset(); }
     private void OnTierTouchedFloat(float _) { MarkCustomPreset(); }
 
+    // ==== OPENING THE PANEL TURNED EVERY PRESET INTO "CUSTOM" ====
+    //
+    // SettingsUI.OpenSettings loads each control from PlayerPrefs, and any
+    // control whose prefab value differed from the saved one fired its change
+    // event — which landed here and flipped the preset to Custom. Closing the
+    // panel then saved Custom, and Custom used to drag the grass and draw
+    // distances to Ultra. Loading a value is not the player touching it.
     private void MarkCustomPreset()
     {
-        if (suppressTierEcho) return;
-        var preset = settingsUI != null ? settingsUI.qualityDropdown : null;
+        if (settingsUI == null || settingsUI.IsPopulating) return;
+        var preset = settingsUI.qualityDropdown;
         if (preset == null) return;
         if (preset.value == 4) return;
-        suppressPresetEcho = true;
         preset.SetValueWithoutNotify(4);
         preset.RefreshShownValue();
-        suppressPresetEcho = false;
-    }
-
-    private void OnPresetChanged(int idx)
-    {
-        if (suppressPresetEcho) return;
-        if (idx < 0 || idx > 3) return;
-        var s = settingsUI;
-        if (s == null) return;
-        suppressTierEcho = true;
-
-        // Tier values per preset (Low=0, Medium=1, High=2, Ultra=3).
-        int aa            = new[] { 0, 1, 2, 3 }[idx];
-        int texture       = new[] { 0, 1, 2, 3 }[idx];
-        int shadow        = new[] { 0, 1, 2, 3 }[idx];
-        float renderScale = new[] { 75f, 90f, 100f, 100f }[idx];
-        float shadowDist  = new[] { 30f, 50f, 80f, 150f }[idx];
-        bool postFX       = idx >= 1;
-        bool dynShadows   = idx >= 1;
-        bool motionBlur   = idx >= 3;
-        bool dof          = idx >= 3;
-        bool bloom        = idx >= 1;
-        bool ao           = idx >= 1;
-        bool volumetrics  = idx >= 2;
-
-        if (s.antiAliasingDropdown   != null) s.antiAliasingDropdown.value   = aa;
-        if (s.textureQualityDropdown != null) s.textureQualityDropdown.value = texture;
-        if (s.shadowQualityDropdown  != null) s.shadowQualityDropdown.value  = shadow;
-        if (s.renderScaleSlider      != null) s.renderScaleSlider.value      = renderScale;
-        if (s.shadowDistanceSlider   != null) s.shadowDistanceSlider.value   = shadowDist;
-        if (s.postFXToggle           != null) s.postFXToggle.isOn            = postFX;
-        if (s.dynamicShadowsToggle   != null) s.dynamicShadowsToggle.isOn    = dynShadows;
-        if (s.motionBlurToggle       != null) s.motionBlurToggle.isOn        = motionBlur;
-        if (s.depthOfFieldToggle     != null) s.depthOfFieldToggle.isOn      = dof;
-        if (s.bloomToggle            != null) s.bloomToggle.isOn             = bloom;
-        if (s.ambientOcclusionToggle != null) s.ambientOcclusionToggle.isOn  = ao;
-        if (s.volumetricsToggle      != null) s.volumetricsToggle.isOn       = volumetrics;
-
-        suppressTierEcho = false;
+        // Saved straight away, so a Custom made from Low keeps Low's grass
+        // and draw distance (SettingsApplier.DetailTier reads PresetBase).
+        PlayerPrefs.SetInt("Settings_QualityLevel", 4);
     }
 
     public void Close()
@@ -313,21 +280,17 @@ public class SettingsAAARuntime : MonoBehaviour
 
     public void Apply()
     {
-        // CloseSettings persists everything to PlayerPrefs (it already
-        // walks every slider/toggle on close). Re-applying here pushes
-        // the new values into the live engine systems.
+        // CloseSettings saves every control and then applies everything.
         if (settingsUI != null) settingsUI.CloseSettings();
-        if (SettingsApplier.Instance != null) SettingsApplier.Instance.ApplyAll();
+        else if (SettingsApplier.Instance != null) SettingsApplier.Instance.ApplyAll();
     }
 
     public void Discard()
     {
-        // Values that weren't committed via slider/onValueChanged callbacks
-        // won't persist beyond CloseSettings. Roll back the runtime engine
-        // state so any live-applied changes (resolution, render scale,
-        // FOV) revert to the saved PlayerPrefs values.
-        if (settingsUI != null) settingsUI.CloseSettings();
-        if (SettingsApplier.Instance != null) SettingsApplier.Instance.ApplyAll();
+        // Restores what every setting held when the panel opened. (It used to
+        // call CloseSettings, which saves the controls — the same as Apply.)
+        if (settingsUI != null) settingsUI.DiscardChanges();
+        else if (SettingsApplier.Instance != null) SettingsApplier.Instance.ApplyAll();
     }
 
     public void ResetDefaults()
@@ -353,40 +316,32 @@ public class SettingsAAARuntime : MonoBehaviour
                 PlayerPrefs.SetInt("Settings_Difficulty", 1);
                 PlayerPrefs.SetInt("Settings_HoldToggleSprint", 0);
                 break;
-            case 2: // Audio
-                PlayerPrefs.SetFloat("Settings_MasterVol", 100f);
-                PlayerPrefs.SetFloat("Settings_MusicVol", 100f);
-                PlayerPrefs.SetFloat("Settings_SFXVol", 100f);
+            case 2: // Audio — the same defaults AudioManager and SettingsApplier boot with
+                PlayerPrefs.SetFloat("Settings_MasterVol", 80f);
+                PlayerPrefs.SetFloat("Settings_MusicVol", 65f);
+                PlayerPrefs.SetFloat("Settings_SFXVol", 90f);
                 PlayerPrefs.SetFloat("Settings_VoiceVol", 100f);
-                PlayerPrefs.SetFloat("Settings_UIVol", 100f);
-                PlayerPrefs.SetFloat("Settings_AmbientVol", 100f);
+                PlayerPrefs.SetFloat("Settings_UIVol", 70f);
+                PlayerPrefs.SetFloat("Settings_AmbientVol", 75f);
                 PlayerPrefs.SetInt("Settings_MuteWhenUnfocused", 1);
                 break;
             case 3: // Video
                 PlayerPrefs.DeleteKey("Settings_ResolutionIndex");
                 PlayerPrefs.DeleteKey("Settings_RefreshRateIndex");
-                PlayerPrefs.SetInt("Settings_WindowMode", 0);
-                PlayerPrefs.SetInt("Settings_Monitor", 0);
+                // Borderless, not exclusive: see SettingsApplier.ApplyResolution
+                // on why exclusive is the alt-tab crash mode.
+                PlayerPrefs.SetInt("Settings_WindowMode", 1);
+                // Forget the monitor rather than force the first one: the
+                // window stays on whichever screen it is on.
+                PlayerPrefs.DeleteKey("Settings_Monitor");
                 PlayerPrefs.SetInt("Settings_VSync", 0);
                 PlayerPrefs.SetInt("Settings_FpsCapIndex", 2);
-                PlayerPrefs.SetFloat("Settings_FOV", 75f);
+                PlayerPrefs.SetFloat("Settings_FieldOfView", SettingsApplier.DefaultFieldOfView);
                 PlayerPrefs.SetFloat("Settings_Brightness", 1f);
                 PlayerPrefs.SetFloat("Settings_Gamma", 1f);
                 break;
-            case 4: // Graphics
-                PlayerPrefs.SetInt("Settings_QualityLevel", QualitySettings.GetQualityLevel());
-                PlayerPrefs.SetFloat("Settings_RenderScale", 1f);
-                PlayerPrefs.SetInt("Settings_AntiAliasing", 1);
-                PlayerPrefs.SetInt("Settings_TextureQuality", 2);
-                PlayerPrefs.SetInt("Settings_ShadowQuality", 2);
-                PlayerPrefs.SetFloat("Settings_ShadowDistance", 50f);
-                PlayerPrefs.SetInt("Settings_PostFX", 1);
-                PlayerPrefs.SetInt("Settings_DynamicShadows", 1);
-                PlayerPrefs.SetInt("Settings_MotionBlur", 0);
-                PlayerPrefs.SetInt("Settings_DepthOfField", 0);
-                PlayerPrefs.SetInt("Settings_Bloom", 1);
-                PlayerPrefs.SetInt("Settings_AO", 1);
-                PlayerPrefs.SetInt("Settings_Volumetrics", 0);
+            case 4: // Graphics — back to what this machine was detected as
+                GraphicsAutoConfig.WritePreset((int)GraphicsAutoConfig.Recommended());
                 break;
             case 5: // Controls
                 PlayerPrefs.SetFloat("Settings_MouseSensitivity", 1f);
@@ -405,19 +360,23 @@ public class SettingsAAARuntime : MonoBehaviour
                 PlayerPrefs.SetFloat("Settings_UIScale", 1f);
                 break;
             case 7: // Language
-                PlayerPrefs.SetInt("Settings_Language", 0);
+                LocalizationManager.CurrentLanguage = 0;   // through the manager, so every label re-translates now
                 PlayerPrefs.SetInt("Settings_VoiceLanguage", 0);
                 break;
         }
         PlayerPrefs.Save();
-        SettingsApplier.Instance?.ApplyAll();
 
-        // Re-trigger SettingsUI population by closing and re-opening.
-        if (settingsUI != null)
-        {
-            settingsUI.CloseSettings();
-            settingsUI.OpenSettings();
-        }
+        // ==== RESET WAS UNDONE BY ITS OWN LAST LINE ====
+        //
+        // It used to re-show the values by calling CloseSettings and then
+        // OpenSettings. CloseSettings SAVES every control — the old values
+        // still sitting in them — over the defaults written just above, so
+        // Reset wrote the defaults, overwrote them with the old settings, and
+        // re-displayed the old settings. The controls are reloaded from the
+        // prefs directly now, and nothing writes the old values back.
+        if (settingsUI != null) settingsUI.LoadControlsFromPrefs();
+        SubtitleSettings.NotifyChanged();
+        SettingsApplier.Instance?.ApplyAll();
     }
 
     private Button FindButtonByName(string name)
