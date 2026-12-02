@@ -1,0 +1,30 @@
+"AppBuild"
+{
+	"AppID" "5795680"
+	"Desc" "Hollow Siege"
+
+	// Paths are relative to this file. Put the game's build (the folder that
+	// holds "Hollow Siege.exe") into ContentBuilder\content\.
+	"ContentRoot" "..\content\"
+	"BuildOutput" "..\output\"
+
+	"Depots"
+	{
+		// The Windows depot. Check the number on the Steamworks site:
+		// SteamPipe -> Depots. It is normally the App ID + 1.
+		"5795681"
+		{
+			"FileMapping"
+			{
+				"LocalPath" "*"
+				"DepotPath" "."
+				"recursive" "1"
+			}
+			// Unity writes these next to every build. They are for debugging
+			// and must not reach players.
+			"FileExclusion" "*_BurstDebugInformation_DoNotShip*"
+			"FileExclusion" "*_BackUpThisFolder_ButDontShipItWithYourGame*"
+			"FileExclusion" "*.pdb"
+		}
+	}
+}
