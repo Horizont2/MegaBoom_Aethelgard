@@ -99,12 +99,12 @@ public class CampNPC_Elias : MonoBehaviour
             && PlayerPrefs.GetInt("MapOpenedOnce", 0) == 0) return true;
         if (PlayerPrefs.GetInt("MapOpenedOnce", 0) == 1 && PlayerPrefs.GetInt("Elias_Helmet", 0) == 0) return true;
         if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_WarChest", 0) == 0) return true;
-        if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0) return true;
-        if (conqueredCount >= 4 && PlayerPrefs.GetInt("Elias_Lore2", 0) == 0) return true;
+        if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0 && !PutOff("Elias_Lore1")) return true;
+        if (conqueredCount >= 4 && PlayerPrefs.GetInt("Elias_Lore2", 0) == 0 && !PutOff("Elias_Lore2")) return true;
         if (lodgeLvl == 3 && PlayerPrefs.GetInt("Elias_DesertBuilt", 0) == 0) return true;
-        if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0) return true;
+        if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0 && !PutOff("Elias_Lore3")) return true;
         if (lodgeLvl == 4 && PlayerPrefs.GetInt("Elias_WinterBuilt", 0) == 0) return true;
-        if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0) return true;
+        if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0 && !PutOff("Elias_Lore4")) return true;
 
         return false;
     }
@@ -125,6 +125,41 @@ public class CampNPC_Elias : MonoBehaviour
             isPlayerInRange = false;
             if (GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
         }
+    }
+
+    // ==== "NOT NOW" ====
+    //
+    // A lore talk can be put off. It is remembered for this visit to the camp
+    // only, so it does not block the next story beat, and it is offered again
+    // the next time the player comes back.
+    private static readonly System.Collections.Generic.HashSet<string> s_putOff = new System.Collections.Generic.HashSet<string>();
+    private static bool PutOff(string beat) => s_putOff.Contains(beat);
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void ForgetPutOffOnSceneChange()
+    {
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += (sc, _) => { if (sc.name == "CampScene") s_putOff.Clear(); };
+    }
+
+    // Shows the player's replies and returns the pick through `picked`.
+    private IEnumerator Ask(System.Action<int> picked, params string[] replies)
+    {
+        var shown = new string[replies.Length];
+        for (int i = 0; i < replies.Length; i++) shown[i] = LocalizationManager.Tr(replies[i]);
+        yield return StartCoroutine(DialogueChoices.Ask(shown, picked));
+    }
+
+    // Offers to hear the rest of a lore talk. Returns through `wantsMore`.
+    private IEnumerator OfferMore(string beat, System.Action<bool> wantsMore)
+    {
+        int pick = 0;
+        yield return StartCoroutine(Ask(i => pick = i, "Tell me more.", "Not now, Elias."));
+        if (pick == 1)
+        {
+            s_putOff.Add(beat);
+            yield return StartCoroutine(ShowSubtitle("Elias: Another time, then.", 2.2f));
+        }
+        wantsMore(pick == 0);
     }
 
     private IEnumerator SmoothFacePlayer()
@@ -174,6 +209,11 @@ public class CampNPC_Elias : MonoBehaviour
             yield return StartCoroutine(ShowSubtitle("Elias: Listen closely. This camp won't survive on scraps forever.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The skeletons you fought? They are the cursed remains of Aethelgard's royal guard.", 4.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: Centuries ago, the Ashen Blight ruined this kingdom. We must reclaim the 24 lost provinces.", 5f));
+            int pick = 0;
+            yield return StartCoroutine(Ask(i => pick = i, "We'll take them back.", "Twenty-four? That's madness."));
+            yield return StartCoroutine(ShowSubtitle(pick == 0
+                ? "Elias: One province at a time. And it starts with this camp."
+                : "Elias: Madness is sitting here and waiting for the Blight to reach us.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: Build me a drafting table here later, and I will chart a safe path to the forests.", 4.5f));
             PlayerPrefs.SetInt("Elias_Intro", 1);
         }
@@ -200,6 +240,11 @@ public class CampNPC_Elias : MonoBehaviour
             // enough to act on, not enough to skip the shop's economy entirely.
             const int purse = 120;
             yield return StartCoroutine(ShowSubtitle("Elias: Before you go. You are planning to walk into that province bare-headed, and I would rather not bury you.", 4.5f));
+            int pick = 0;
+            yield return StartCoroutine(Ask(i => pick = i, "I can handle myself.", "Thank you, Elias."));
+            yield return StartCoroutine(ShowSubtitle(pick == 0
+                ? "Elias: I have buried people who could handle themselves. Humour an old man."
+                : "Elias: Thank me by coming back.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The smith at the market will temper what you already carry. It costs less than you think and it holds between runs.", 4.5f));
             if (ResourceManager.Instance != null) ResourceManager.Instance.AddDiamonds(purse);
             yield return StartCoroutine(ShowSubtitle(
@@ -222,6 +267,11 @@ public class CampNPC_Elias : MonoBehaviour
             int purse = WarChestAmount();
             yield return StartCoroutine(ShowSubtitle("Elias: One province back. That changes what we can attempt next.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: The Whispering Thicket is next on my charts, and it is no place to walk into alone.", 4.5f));
+            int pick = 0;
+            yield return StartCoroutine(Ask(i => pick = i, "I'll raise a company.", "I work better alone."));
+            yield return StartCoroutine(ShowSubtitle(pick == 0
+                ? "Elias: Good. Coin is easier to replace than you are."
+                : "Elias: Then at least let them walk in ahead of you.", 3.5f));
             yield return StartCoroutine(ShowSubtitle("Elias: So don't. Raise the barracks, put coin in willing hands, and send them in your stead.", 4.5f));
             // Grant BEFORE the closing line, so the toast lands while he is
             // still talking about it rather than after he has finished.
@@ -230,21 +280,31 @@ public class CampNPC_Elias : MonoBehaviour
                 LocalizationManager.Tr("ELIAS_WARCHEST_GIVE", purse, MercenaryRoster.GuideSquadSize), 5f));
             PlayerPrefs.SetInt("Elias_WarChest", 1);
         }
-        else if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0)
+        else if (conqueredCount >= 1 && PlayerPrefs.GetInt("Elias_Lore1", 0) == 0 && !PutOff("Elias_Lore1"))
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You survived your first conquest. I knew you had the spark.", 3.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: Did you notice the black ash falling in the woods? That is the physical form of the Blight.", 4.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: It corrupts the land and the minds of those who fall in battle. Stay vigilant.", 4.5f));
-            PlayerPrefs.SetInt("Elias_Lore1", 1);
+            bool more = true;
+            yield return StartCoroutine(OfferMore("Elias_Lore1", m => more = m));
+            if (more)
+            {
+                yield return StartCoroutine(ShowSubtitle("Elias: Did you notice the black ash falling in the woods? That is the physical form of the Blight.", 4.5f));
+                yield return StartCoroutine(ShowSubtitle("Elias: It corrupts the land and the minds of those who fall in battle. Stay vigilant.", 4.5f));
+                PlayerPrefs.SetInt("Elias_Lore1", 1);
+            }
         }
-        else if (conqueredCount >= 4 && PlayerPrefs.GetInt("Elias_Lore2", 0) == 0)
+        else if (conqueredCount >= 4 && PlayerPrefs.GetInt("Elias_Lore2", 0) == 0 && !PutOff("Elias_Lore2"))
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You fight like a demon. It reminds me of the old days...", 3.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: I wasn't always a ragged scout. I was the Chief Cartographer of Aethelgard.", 4f));
-            yield return StartCoroutine(ShowSubtitle("Elias: I drew the very borders you now bleed to reclaim. It breaks my heart to see them ruined.", 4.5f));
-            PlayerPrefs.SetInt("Elias_Lore2", 1);
+            bool more = true;
+            yield return StartCoroutine(OfferMore("Elias_Lore2", m => more = m));
+            if (more)
+            {
+                yield return StartCoroutine(ShowSubtitle("Elias: I wasn't always a ragged scout. I was the Chief Cartographer of Aethelgard.", 4f));
+                yield return StartCoroutine(ShowSubtitle("Elias: I drew the very borders you now bleed to reclaim. It breaks my heart to see them ruined.", 4.5f));
+                PlayerPrefs.SetInt("Elias_Lore2", 1);
+            }
         }
         else if (lodgeLvl >= 3 && PlayerPrefs.GetInt("Elias_DesertBuilt", 0) == 0)
         {
@@ -253,12 +313,17 @@ public class CampNPC_Elias : MonoBehaviour
             yield return StartCoroutine(ShowSubtitle("Elias: The Southern Wastes are now open to you. But beware, the heat is the least of your worries there.", 4.5f));
             PlayerPrefs.SetInt("Elias_DesertBuilt", 1);
         }
-        else if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0)
+        else if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0 && !PutOff("Elias_Lore3"))
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: We are pushing them back. The Blight recedes where you walk.", 3.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: But the deeper you go into the Wastes, the older the magic gets. Do not underestimate them.", 4.5f));
-            PlayerPrefs.SetInt("Elias_Lore3", 1);
+            bool more = true;
+            yield return StartCoroutine(OfferMore("Elias_Lore3", m => more = m));
+            if (more)
+            {
+                yield return StartCoroutine(ShowSubtitle("Elias: But the deeper you go into the Wastes, the older the magic gets. Do not underestimate them.", 4.5f));
+                PlayerPrefs.SetInt("Elias_Lore3", 1);
+            }
         }
         else if (lodgeLvl >= 4 && PlayerPrefs.GetInt("Elias_WinterBuilt", 0) == 0)
         {
@@ -267,12 +332,17 @@ public class CampNPC_Elias : MonoBehaviour
             yield return StartCoroutine(ShowSubtitle("Elias: The Northern Peaks are unlocked. The entire map of Aethelgard is restored.", 4f));
             PlayerPrefs.SetInt("Elias_WinterBuilt", 1);
         }
-        else if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0)
+        else if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0 && !PutOff("Elias_Lore4"))
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: You are so close. Only the harshest lands remain.", 3.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: The King's personal guard fell in those mountains. They are ruthless. Prepare yourself.", 4.5f));
-            PlayerPrefs.SetInt("Elias_Lore4", 1);
+            bool more = true;
+            yield return StartCoroutine(OfferMore("Elias_Lore4", m => more = m));
+            if (more)
+            {
+                yield return StartCoroutine(ShowSubtitle("Elias: The King's personal guard fell in those mountains. They are ruthless. Prepare yourself.", 4.5f));
+                PlayerPrefs.SetInt("Elias_Lore4", 1);
+            }
         }
         else
         {
@@ -397,6 +467,7 @@ public class CampNPC_Elias : MonoBehaviour
     private void InterruptDialogue()
     {
         StopAllCoroutines();
+        DialogueChoices.Close();
 
         if (subtitleText != null)
         {
