@@ -9,6 +9,8 @@ public class DayNightCycle : MonoBehaviour
     [Header("Time Settings")]
     public float dayDurationInSeconds = 300f;
     [Range(0f, 24f)] public float timeOfDay = 12f;
+    [Tooltip("How much faster the clock runs while the sun is down. Night still comes, but the player spends most of a cycle in daylight instead of half of it in the dark.")]
+    [Range(1f, 4f)] public float nightTimeScale = 2.2f;
 
     [Header("AAA Skyboxes")]
     public Material daySkybox;
@@ -403,11 +405,27 @@ public class DayNightCycle : MonoBehaviour
         if (snowVFX != null) { snowVFX.transform.position = pos; snowVFX.transform.rotation = Quaternion.identity; }
     }
 
+    // ==== HOW MUCH DAY IT IS — 0 from sunset to sunrise, 1 at noon ====
+    //
+    // The sun rises at 06:00 and sets at 18:00 here (sunAngle and the sun
+    // intensity curve both say so). The storm dimming and the ambient light
+    // used sin(t * 2pi) instead, which peaks at 06:00 and is zero from NOON
+    // to midnight: every afternoon was lit with the night ambient, and a
+    // storm at noon was treated as a night storm. Half of every day looked
+    // like dusk. This is the same curve shifted onto the real day.
+    private static float DaylightAt(float timePercent)
+    {
+        return Mathf.Clamp01(Mathf.Sin((timePercent - 0.25f) * Mathf.PI * 2f));
+    }
+
     private void Update()
     {
         FollowWeatherToPlayer();
 
-        timeOfDay += (Time.deltaTime / dayDurationInSeconds) * 24f;
+        // Nights run faster than days (see nightTimeScale), easing in and out
+        // around dusk and dawn so the sunset itself is not hurried.
+        float nightness = 1f - Mathf.Clamp01(DaylightAt(timeOfDay / 24f) * 4f);
+        timeOfDay += (Time.deltaTime / dayDurationInSeconds) * 24f * Mathf.Lerp(1f, nightTimeScale, nightness);
         if (timeOfDay >= 24f) timeOfDay = 0f;
 
         float timePercent = timeOfDay / 24f;
@@ -441,7 +459,7 @@ public class DayNightCycle : MonoBehaviour
             // little moonlight there is and leaves the region genuinely
             // unplayable — which is why stormy nights were pitch black. The
             // attenuation is now scaled by how much light there is to take.
-            float dayAmount = Mathf.Clamp01(Mathf.Sin(timePercent * Mathf.PI * 2f));
+            float dayAmount = DaylightAt(timePercent);
             float stormFactor = Mathf.Lerp(stormDimAtNight, stormDimAtDay, dayAmount);
             float lit = Mathf.Lerp(baseIntensity, baseIntensity * stormFactor, weatherBlend);
 
@@ -490,7 +508,7 @@ public class DayNightCycle : MonoBehaviour
             RenderSettings.fogDensity = _baseFogDensity;
         }
 
-        float dayMultiplier = Mathf.Clamp01(Mathf.Sin(timePercent * Mathf.PI * 2f));
+        float dayMultiplier = DaylightAt(timePercent);
         Color skyColorDay = new Color(0.88f, 0.68f, 0.81f);
         Color equatorColorDay = new Color(0.53f, 0.45f, 0.61f);
         Color groundColorDay = new Color(0.12f, 0.18f, 0.13f);
@@ -833,25 +851,32 @@ public class DayNightCycle : MonoBehaviour
     {
         if (isWeatherLocked) return;
 
+        // ==== CLEAR SKIES ARE THE NORM, WEATHER IS THE EVENT ====
+        //
+        // The old odds left a clear sky 65% likely to turn at every change, so
+        // over a session it was raining or storming about 63% of the time and
+        // the game read as permanently grey. Now it is clear roughly two thirds
+        // of the time; rain still comes, and storms are rarer but still linger
+        // long enough for the lightning to land.
         float roll = Random.value;
         if (currentWeather == WeatherState.Clear)
         {
-            if (roll < 0.4f) currentWeather = WeatherState.Precipitation;
-            else if (roll < 0.65f) currentWeather = WeatherState.Storm;
+            if (roll < 0.22f) currentWeather = WeatherState.Precipitation;
+            else if (roll < 0.30f) currentWeather = WeatherState.Storm;
             else currentWeather = WeatherState.Clear;
         }
         else if (currentWeather == WeatherState.Storm)
         {
             // Storms linger and can renew instead of always ending after one
             // interval — otherwise lightning never had time to strike.
-            if (roll < 0.5f) currentWeather = WeatherState.Storm;
-            else if (roll < 0.8f) currentWeather = WeatherState.Precipitation;
+            if (roll < 0.35f) currentWeather = WeatherState.Storm;
+            else if (roll < 0.65f) currentWeather = WeatherState.Precipitation;
             else currentWeather = WeatherState.Clear;
         }
         else // Precipitation
         {
-            if (roll < 0.55f) currentWeather = WeatherState.Clear;
-            else if (roll < 0.85f) currentWeather = WeatherState.Precipitation;
+            if (roll < 0.6f) currentWeather = WeatherState.Clear;
+            else if (roll < 0.9f) currentWeather = WeatherState.Precipitation;
             else currentWeather = WeatherState.Storm;
         }
 
