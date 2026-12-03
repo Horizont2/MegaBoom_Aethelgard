@@ -59,6 +59,40 @@ public class MissionUIElement : MonoBehaviour
         if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
         CacheHome();
         CacheAuthoredLook();
+        // The plate writes its own words; the bulk localiser must not treat
+        // whatever they say at the moment it looks as a key to put back later.
+        if (GetComponent<NoAutoLocalize>() == null) gameObject.AddComponent<NoAutoLocalize>();
+    }
+
+    // ==== THE PLATE OWNS ITS TEXT ====
+    //
+    // During Level 1 the line flickered back to the very first objective,
+    // "Investigate the Outpost", for a frame at a time while the player was
+    // already gathering wood. Something outside this class was writing a stale
+    // string into the label. The plate now remembers exactly what it last
+    // wrote to its title and line, and if either says anything else when the
+    // frame is about to be drawn, puts its own text straight back — so a stale
+    // write can never reach the screen, whoever makes it.
+    private string _shownTitle, _shownDesc;
+
+    private void WriteTitle(string text)
+    {
+        if (titleText == null) return;
+        _shownTitle = text;
+        titleText.text = text;
+    }
+
+    private void WriteDesc(string text)
+    {
+        if (descriptionText == null) return;
+        _shownDesc = text;
+        descriptionText.text = text;
+    }
+
+    private void LateUpdate()
+    {
+        if (titleText != null && _shownTitle != null && titleText.text != _shownTitle) titleText.text = _shownTitle;
+        if (descriptionText != null && _shownDesc != null && descriptionText.text != _shownDesc) descriptionText.text = _shownDesc;
     }
 
     // ==== THE PLATE THAT STAYED WHITE ====
@@ -130,7 +164,7 @@ public class MissionUIElement : MonoBehaviour
     public void Relabel(string title, string description)
     {
         if (isCompleted) return;   // the struck-through card keeps what it has
-        if (titleText != null) titleText.text = title;
+        WriteTitle(title);
         baseDescription = description;
         ApplyDescription();
     }
@@ -152,7 +186,7 @@ public class MissionUIElement : MonoBehaviour
         _completing = false;
         RestoreAuthoredLook();
 
-        if (titleText != null) titleText.text = title;
+        WriteTitle(title);
 
         baseDescription = description;
         _progressCurrent = current;
@@ -201,7 +235,7 @@ public class MissionUIElement : MonoBehaviour
     private void ApplyDescription()
     {
         if (descriptionText == null) return;
-        descriptionText.text = ComposeDescription();
+        WriteDesc(ComposeDescription());
         // While the typewriter is running it owns the reveal; otherwise the
         // whole line is visible.
         if (_typing == null) descriptionText.maxVisibleCharacters = int.MaxValue;
@@ -291,7 +325,7 @@ public class MissionUIElement : MonoBehaviour
         if (isCompleted) return;
         isCompleted = true;
 
-        if (titleText != null) titleText.text = $"<s>{titleText.text}</s>";
+        if (titleText != null) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
 
         // A half-typed line must not be left half-typed by being ticked off.
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
@@ -306,7 +340,7 @@ public class MissionUIElement : MonoBehaviour
         _setupCalled = true;
         CacheHome();
         if (_homeCached) backgroundImage.transform.localPosition = _home;
-        if (titleText != null) titleText.text = $"<s>{titleText.text}</s>";
+        if (titleText != null) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
 
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
         ApplyDescription();
