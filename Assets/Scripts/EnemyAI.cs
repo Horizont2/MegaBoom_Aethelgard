@@ -1048,25 +1048,50 @@ public class EnemyAI : MonoBehaviour, IDamageable
             return;
         }
 
+        // ==== A PLAYER WHO HAS LEFT THE WORLD IS NOT A TARGET ====
+        //
+        // The Level 1 escape switches the player off, puts a rider on the horse
+        // and tells every enemy to chase the horse. The retarget below then put
+        // the target straight back on the (switched-off) player every frame, so
+        // the horde stood at the spot where the hero had mounted and kept
+        // hitting him there - hurt sounds, damage and HUD included - while he
+        // was riding away. With the player gone, whatever a director pointed
+        // the enemy at stays its target, and nothing can be struck.
+        bool playerGone = playerTarget != null && !playerTarget.gameObject.activeInHierarchy;
+        if (playerGone && (target == null || target == playerTarget.transform))
+        {
+            SetMovingAnim(false);   // nothing left to chase
+            return;
+        }
+
         // Retarget: fight the player by default, but if a living ally companion is
         // CLOSER, switch to it — so freed captives/mercenaries actually draw and
         // trade blows with enemies instead of being ignored.
-        if (Time.time >= nextAllyScanTime)
+        if (playerGone)
         {
-            nextAllyScanTime = Time.time + 0.3f;
-            allyTarget = FindNearestAlly(18f);
-        }
-        if (allyTarget != null)
-        {
-            float dPlayer = playerTarget != null ? (playerTarget.transform.position - transform.position).sqrMagnitude : float.MaxValue;
-            float dAlly = (allyTarget.transform.position - transform.position).sqrMagnitude;
-            if (dAlly < dPlayer) { target = allyTarget.transform; currentTargetDamageable = allyTarget; }
-            else { if (playerTarget != null) target = playerTarget.transform; currentTargetDamageable = playerTarget; }
+            // Chase what the director pointed us at (the horse); there is
+            // nothing on it to damage.
+            currentTargetDamageable = null;
         }
         else
         {
-            if (playerTarget != null) target = playerTarget.transform;
-            currentTargetDamageable = playerTarget;
+            if (Time.time >= nextAllyScanTime)
+            {
+                nextAllyScanTime = Time.time + 0.3f;
+                allyTarget = FindNearestAlly(18f);
+            }
+            if (allyTarget != null)
+            {
+                float dPlayer = playerTarget != null ? (playerTarget.transform.position - transform.position).sqrMagnitude : float.MaxValue;
+                float dAlly = (allyTarget.transform.position - transform.position).sqrMagnitude;
+                if (dAlly < dPlayer) { target = allyTarget.transform; currentTargetDamageable = allyTarget; }
+                else { if (playerTarget != null) target = playerTarget.transform; currentTargetDamageable = playerTarget; }
+            }
+            else
+            {
+                if (playerTarget != null) target = playerTarget.transform;
+                currentTargetDamageable = playerTarget;
+            }
         }
 
         CheckNightBuff();
@@ -3089,6 +3114,10 @@ public class EnemyAI : MonoBehaviour, IDamageable
         IDamageable tgt = currentTargetDamageable;
         if (tgt == null) tgt = playerTarget;
         if (tgt == null) return;
+        // Never land a blow on a player who is not in the world (mounted and
+        // riding off in a cutscene) or who is untouchable for one.
+        if (tgt == (IDamageable)playerTarget && playerTarget != null
+            && (!playerTarget.gameObject.activeInHierarchy || playerTarget.isCinematicInvincible)) return;
         // Don't hit a dead player.
         if (tgt == (IDamageable)playerTarget && playerTarget != null && playerTarget.currentHealth <= 0) return;
 

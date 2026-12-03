@@ -2618,6 +2618,10 @@ public class PlayerController : MonoBehaviour, IDamageable
     {
         if (isDead || currentHealth <= 0) return;
         if (isCinematicInvincible) return; // untouchable during the victory flythrough
+        // Switched off (e.g. mounted for the Level 1 escape, a rider stand-in
+        // taking his place): nothing in the world can reach him, so no damage,
+        // no hurt sound and no HUD reaction.
+        if (!gameObject.activeInHierarchy) return;
         if (isCampMode || isBulletTime) return;
         // Dash grants i-frames vs normal hits, but NOT vs hits flagged
         // IgnoresIFrames (the player's own grenade), so you can't dash to

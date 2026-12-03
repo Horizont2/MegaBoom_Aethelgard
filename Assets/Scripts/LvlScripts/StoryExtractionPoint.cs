@@ -94,6 +94,17 @@ public class StoryExtractionPoint : MonoBehaviour
     {
         isEvacuating = true;
 
+        // The moment he grabs the horse he is out of the fight: during the
+        // fade below he is still standing there, and the horde used to land
+        // its blows on him through it (and, once he was switched off, at the
+        // spot where he had mounted for the whole ride).
+        var mounting = GameObject.FindGameObjectWithTag("Player");
+        if (mounting != null)
+        {
+            var mpc = mounting.GetComponent<PlayerController>();
+            if (mpc != null) { mpc.isControlBlocked = true; mpc.isCinematicInvincible = true; }
+        }
+
         var brain = Camera.main.GetComponent<Unity.Cinemachine.CinemachineBrain>();
         if (brain != null) brain.enabled = false;
 
