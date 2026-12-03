@@ -204,9 +204,25 @@ public class MissionUIElement : MonoBehaviour
         // opening step arrived with a flourish and every step after it silently
         // swapped its text — which is the one moment the player most needs to
         // notice, and the one that got the least attention.
+        // A plate hidden by a cutscene cannot run coroutines; the entrance
+        // plays when it is shown again instead of erroring and being skipped.
+        if (!isActiveAndEnabled) { _pendingAppear = true; return; }
+        PlayEntrance();
+    }
+
+    private bool _pendingAppear;
+
+    private void PlayEntrance()
+    {
+        _pendingAppear = false;
         StartCoroutine(AppearRoutine());
         if (typewriter && descriptionText != null)
             _typing = StartCoroutine(TypeRoutine());
+    }
+
+    private void OnEnable()
+    {
+        if (_pendingAppear && !isCompleted) PlayEntrance();
     }
 
     // ==== ONE PLACE BUILDS THE LINE ====
@@ -331,7 +347,8 @@ public class MissionUIElement : MonoBehaviour
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
         ApplyDescription();
 
-        StartCoroutine(CompleteAnimationRoutine());
+        if (isActiveAndEnabled) StartCoroutine(CompleteAnimationRoutine());
+        else if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_QuestComplete);
     }
 
     public void SetCompletedStateInstant()

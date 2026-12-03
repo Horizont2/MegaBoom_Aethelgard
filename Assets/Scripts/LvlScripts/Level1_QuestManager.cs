@@ -323,6 +323,10 @@ public class Level1_QuestManager : MonoBehaviour
     {
         if (isDialogueStarted) return;
         isDialogueStarted = true;
+        // Reaching the Stranger IS investigating the outpost: tick it off now,
+        // while he talks, so the plate is not still announcing it after he has
+        // already handed over the next task.
+        if (objectiveUI != null) objectiveUI.CompleteMission();
         // Player reached the Stranger — hide the "walk here" trail so it
         // doesn't distract during the dialogue and the tree-chopping phase.
         // The trail comes back on for the escape phase.
@@ -373,7 +377,11 @@ public class Level1_QuestManager : MonoBehaviour
 
     private IEnumerator DelayedUIUpdateRoutine()
     {
-        yield return new WaitForSeconds(1.5f);
+        // Real time, not game time. The tutorial hint that opens on the same
+        // frame pauses the game, and a scaled wait kept the finished objective
+        // on the plate for the whole hint and 1.5 s after it - the "old task
+        // flashing up when the new one has already begun".
+        yield return new WaitForSecondsRealtime(currentQuestStep == 1 ? 0.4f : 1.2f);
         UpdateObjectiveUI();
 
         if (currentQuestStep == 1 && ResourceManager.Instance != null && objectiveUI != null)
