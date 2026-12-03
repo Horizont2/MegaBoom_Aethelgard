@@ -784,6 +784,10 @@ public class Level1_QuestManager : MonoBehaviour
 
         text = LocalizationManager.Tr(text);
         ConversationStage.Line();   // no-op outside a staged conversation
+        // The speaker's name goes on its own line above the sentence; only the
+        // sentence is typed out. Every line here is the Stranger's.
+        DialogueLine.Prepare(text, out string namePrefix, out text);
+        if (namePrefix.Length > 0) DialogueLine.Voice(AudioID.Voice_Stranger, strangerTransform);
 
         // Duck the score during the line so the reader isn't competing with
         // battle music. Released once the subtitle clears below.
@@ -803,8 +807,9 @@ public class Level1_QuestManager : MonoBehaviour
         for (int i = 0; i <= text.Length; i++)
         {
             if (!SubtitleGuard.Owns(token)) yield break;
-            subtitleText.text = text.Substring(0, i) + "<alpha=#00>" + text.Substring(i);
+            subtitleText.text = namePrefix + text.Substring(0, i) + "<alpha=#00>" + text.Substring(i);
             subtitleText.ForceMeshUpdate();
+            DialogueLine.Tick(text, i);
             yield return new WaitForSecondsRealtime(typingSpeed);
         }
 

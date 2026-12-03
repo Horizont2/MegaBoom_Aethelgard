@@ -216,6 +216,9 @@ public class CampDirector : MonoBehaviour
         // to the English literal when the active locale doesn't ship
         // this line, so no key is ever "missing".
         text = LocalizationManager.Tr(text);
+        // Name above the sentence; only the sentence types out.
+        DialogueLine.Prepare(text, out string namePrefix, out text);
+        if (namePrefix.Length > 0) DialogueLine.Voice(AudioID.Voice_Stranger, null);
 
         // Dip the score for the line so the reader isn't fighting the
         // music. Ducks in fast, releases when the line finishes typing.
@@ -239,8 +242,9 @@ public class CampDirector : MonoBehaviour
         for (int i = 0; i <= text.Length; i++)
         {
             if (subtitleText == null || !SubtitleGuard.Owns(_subtitleSeq)) yield break;
-            subtitleText.text = text.Substring(0, i) + "<alpha=#00>" + text.Substring(i);
+            subtitleText.text = namePrefix + text.Substring(0, i) + "<alpha=#00>" + text.Substring(i);
             subtitleText.ForceMeshUpdate();
+            DialogueLine.Tick(text, i);
             yield return new WaitForSecondsRealtime(typingSpeed);
         }
 

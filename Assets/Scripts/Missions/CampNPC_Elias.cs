@@ -334,6 +334,10 @@ public class CampNPC_Elias : MonoBehaviour
         // fall back to the passed English verbatim.
         string full = LocalizationManager.Tr(text);
         ConversationStage.Line();   // he nods into each new line
+        // "Elias:" becomes a small gold name line above the sentence; only the
+        // sentence types out. His voice murmur starts the line.
+        DialogueLine.Prepare(full, out string namePrefix, out full);
+        DialogueLine.Voice(AudioID.Voice_Elias, transform);
         subtitleText.richText = true;
         subtitleText.maxVisibleCharacters = 99999;
         subtitleText.text = ""; subtitleText.ForceMeshUpdate(); // no residue from a prior line
@@ -356,12 +360,13 @@ public class CampNPC_Elias : MonoBehaviour
                 skippedTypewriter = true;
                 i = full.Length; // jump to fully visible
             }
-            subtitleText.text = full.Substring(0, i) + "<alpha=#00>" + full.Substring(i);
+            subtitleText.text = namePrefix + full.Substring(0, i) + "<alpha=#00>" + full.Substring(i);
             subtitleText.ForceMeshUpdate();
+            if (!skippedTypewriter) DialogueLine.Tick(full, i);
             yield return new WaitForSeconds(typingSpeed);
         }
         if (!SubtitleGuard.Owns(_subtitleSeq)) yield break;
-        subtitleText.text = full;
+        subtitleText.text = namePrefix + full;
         subtitleText.ForceMeshUpdate();
 
         // Skippable read-hold — same trigger cuts the wait short.
