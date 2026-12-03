@@ -17,6 +17,9 @@ public static class BuildShieldSetTool
 
     // The DoubleL pack ships exactly the two clips this needs: a hold pose and
     // a flinch. Nothing else in the project has them.
+    // The same upper-body mask the attack layer uses: arms, torso and head take
+    // the guard pose, the legs keep the walk from the base layer.
+    private const string UpperBodyMask = "Assets/Animators/UpperBody_Mask.mask";
     private const string BlockIdleClip = "Assets/DoubleL/Demo/Anim/OneHand_Up_Shield_Block_Idle.anim";
     private const string BlockHitClip = "Assets/DoubleL/Demo/Anim/OneHand_Up_Shield_Block_Hit_1.anim";
 
@@ -148,11 +151,23 @@ public static class BuildShieldSetTool
         if (!HasParameter(ctrl, "isBlocking")) ctrl.AddParameter("isBlocking", AnimatorControllerParameterType.Bool);
         if (!HasParameter(ctrl, "BlockHit")) ctrl.AddParameter("BlockHit", AnimatorControllerParameterType.Trigger);
 
-        foreach (var existing in ctrl.layers)
+        var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(UpperBodyMask);
+
+        var layers = ctrl.layers;
+        for (int i = 0; i < layers.Length; i++)
         {
-            if (existing.name != "Block") continue;
-            Debug.Log("[Shields] The Block layer is already on the player's animator — parameters refreshed, " +
-                      "layer left alone so any hand-tuning survives.");
+            if (layers[i].name != "Block") continue;
+            // An unmasked guard froze the legs in the block pose, so walking
+            // with the shield up slid the hero across the ground. Mask it.
+            if (layers[i].avatarMask == null && mask != null)
+            {
+                layers[i].avatarMask = mask;
+                ctrl.layers = layers;
+                Debug.Log("[Shields] The Block layer now uses the upper-body mask - the legs keep walking while guarding.");
+            }
+            else
+                Debug.Log("[Shields] The Block layer is already on the player's animator — parameters refreshed, " +
+                          "layer left alone so any hand-tuning survives.");
             EditorUtility.SetDirty(ctrl);
             AssetDatabase.SaveAssets();
             return;
@@ -163,6 +178,7 @@ public static class BuildShieldSetTool
             name = "Block",
             defaultWeight = 1f,
             blendingMode = AnimatorLayerBlendingMode.Override,
+            avatarMask = mask,
             stateMachine = new AnimatorStateMachine { name = "Block", hideFlags = HideFlags.HideInHierarchy },
         };
         AssetDatabase.AddObjectToAsset(layer.stateMachine, ctrl);
@@ -205,9 +221,9 @@ public static class BuildShieldSetTool
         EditorUtility.SetDirty(ctrl);
         AssetDatabase.SaveAssets();
 
-        Debug.Log("[Shields] Added a 'Block' override layer to the player's animator with isBlocking + BlockHit. " +
-                  "It is unmasked, so it drives the whole body — if the legs should keep running while guarding, " +
-                  "assign an upper-body avatar mask to that layer in the Animator window.");
+        Debug.Log("[Shields] Added a 'Block' override layer to the player's animator with isBlocking + BlockHit, " +
+                  (mask != null ? "masked to the upper body so the legs keep walking while guarding."
+                                : "UNMASKED (no mask at " + UpperBodyMask + ") - the legs will slide while guarding."));
     }
 
     private static bool HasParameter(AnimatorController c, string name)
