@@ -59,6 +59,18 @@ public class NPCMotion : MonoBehaviour
     private Animator _anim;
     private bool _hasSitParam;
 
+    // Sound: footsteps by distance walked, a greeting when the player walks up.
+    // Both stay silent until the AudioManager has a sound in the slot.
+    [Header("Sound")]
+    [Tooltip("Metres per footstep at walking speed.")]
+    public float strideLength = 0.75f;
+    [Tooltip("Footsteps further than this from the camera are not played at all.")]
+    public float footstepHearingRange = 18f;
+    private float _strideAccum;
+    private Vector3 _lastPos;
+    private bool _playerWasNear;
+    private float _greetCooldownUntil;
+
     private static readonly RaycastHit[] s_hits = new RaycastHit[8];
 
     public static NPCMotion Attach(NavMeshAgent agent, bool noticePlayer = false)
@@ -87,12 +99,32 @@ public class NPCMotion : MonoBehaviour
             _visualBaseLocal = visualRoot.localPosition;
             _hasVisual = true;
         }
+        _lastPos = transform.position;
+    }
+
+    private void Footsteps()
+    {
+        Vector3 p = transform.position;
+        Vector3 d = p - _lastPos; d.y = 0f;
+        _lastPos = p;
+        float moved = d.magnitude;
+        if (moved > 2f || moved < 0.0005f) return;   // teleport or standing
+        _strideAccum += moved;
+        if (_strideAccum < strideLength) return;
+        _strideAccum = 0f;
+
+        var am = AudioManager.Instance;
+        if (am == null || !am.HasEvent(AudioID.NPC_Footstep)) return;
+        Camera cam = Camera.main;
+        if (cam != null && (cam.transform.position - p).sqrMagnitude > footstepHearingRange * footstepHearingRange) return;
+        am.PlaySFX3D(AudioID.NPC_Footstep, p);
     }
 
     private void Update()
     {
         if (_agent == null || !_agent.isActiveAndEnabled || !_agent.isOnNavMesh) return;
         float dt = Time.deltaTime;
+        Footsteps();
 
         // Other code configures the agent too (and some of it re-runs later).
         // Keep the gentle acceleration and our own rotation, and treat any
@@ -143,7 +175,17 @@ public class NPCMotion : MonoBehaviour
         }
         Vector3 d = _player.position - transform.position;
         d.y = 0f;
-        if (d.sqrMagnitude > noticeRadius * noticeRadius || d.sqrMagnitude < 0.04f) return;
+        bool near = d.sqrMagnitude <= noticeRadius * noticeRadius;
+        if (near && !_playerWasNear && Time.time >= _greetCooldownUntil)
+        {
+            // The player has just walked up: a nod, a "hm?" — once, then not
+            // again for a while, so standing next to someone is not a loop.
+            _greetCooldownUntil = Time.time + 25f;
+            var am = AudioManager.Instance;
+            if (am != null && am.HasEvent(AudioID.NPC_Greet)) am.PlaySFX3D(AudioID.NPC_Greet, transform.position + Vector3.up * 1.6f);
+        }
+        _playerWasNear = near;
+        if (!near || d.sqrMagnitude < 0.04f) return;
         Quaternion target = Quaternion.LookRotation(d.normalized, Vector3.up);
         transform.rotation = Quaternion.RotateTowards(transform.rotation, target, noticeTurnSpeed * dt);
     }

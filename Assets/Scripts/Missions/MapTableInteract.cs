@@ -158,7 +158,9 @@ public class MapTableInteract : MonoBehaviour
             TutorialHints.Instance.ShowIfNew("Map",
                 "Drag to pan, scroll to zoom. Click an available region to see its rewards and deploy when ready.", 6f);
 
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Click);
+        // The map being unrolled (falls back to the UI open sound until a
+        // dedicated one is put in the Map_Open slot).
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Map_Open);
         if (GlobalHUD.Instance != null)
         {
             GlobalHUD.Instance.HidePrompt();
@@ -235,7 +237,7 @@ public class MapTableInteract : MonoBehaviour
         isTransitioning = true;
         isMapOpen = false;
 
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Click);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Map_Close);
         if (mapPanelUI != null) mapPanelUI.ClosePanel();
 
         Cursor.visible = false;

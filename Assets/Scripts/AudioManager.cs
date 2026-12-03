@@ -178,15 +178,73 @@ public static class AudioID
     public const string Shop_Upgrade = "UI/Upgrade_Success";
     public const string Board_PaperTake = "UI/Paper_Take";            // taking a notice-board mission
     public const string Env_TreeCrush = "Env/Tree_Crush";             // a falling trunk landing on something
+
+    // ==== MOMENTS THAT HAD NO SOUND AT ALL ====
+    // Each is already called from its moment; it stays silent until a sound
+    // (FMOD event or plain audio files) is put in its slot.
+    public const string Voice_Elias = "Voice/Elias_Line";             // a murmur / grunt as Elias starts a line
+    public const string Voice_Stranger = "Voice/Stranger_Line";       // the same for the Stranger
+    public const string Dialogue_Tick = "UI/Dialogue_Tick";           // soft tick while subtitle text types
+    public const string Dialogue_ChoiceShow = "UI/Choice_Show";       // reply options appear
+    public const string Dialogue_ChoiceSelect = "UI/Choice_Select";   // the player picks a reply
+    public const string NPC_Footstep = "NPC/Footstep";                // camp people walking (Elias, workers, porter)
+    public const string NPC_Greet = "NPC/Greet";                      // a villager noticing the player walk up
+    public const string Ambient_CampDay = "AMB/Camp_Day";             // LOOP: camp by day (birds, distant work)
+    public const string Ambient_CampNight = "AMB/Camp_Night";         // LOOP: camp by night (crickets, fire)
+    public const string Ambient_RegionDay = "AMB/Region_Day";         // LOOP: wild regions by day (forest, wind in leaves)
+    public const string Ambient_RegionNight = "AMB/Region_Night";     // LOOP: wild regions by night (insects, owls)
+    public const string Map_Open = "UI/Map_Open";                     // unrolling the region map at the table
+    public const string Map_Close = "UI/Map_Close";
 }
 
 [System.Serializable]
 public class SoundGroup
 {
+    [Tooltip("FMOD Studio event. Leave empty to use the audio files below instead.")]
     public EventReference fmodEvent;
+    [Tooltip("Or just drop audio files here (.wav / .ogg / .mp3) - no FMOD Studio needed. With several, a random one plays each time.")]
+    public AudioClip[] clips;
+    [Tooltip("Loudness of the files above, before the player's volume sliders.")]
+    [Range(0f, 1f)] public float volume = 1f;
+    [Tooltip("Random pitch for each play of the files, so repeats do not sound copied. 1 and 1 = always the same.")]
+    public Vector2 pitch = new Vector2(0.95f, 1.05f);
+    [Tooltip("Files only: keep repeating until stopped (ambience beds, loops). FMOD events decide this themselves.")]
+    public bool loop;
+
+    public bool HasFmod => !fmodEvent.IsNull;
+    public bool HasClips
+    {
+        get
+        {
+            if (clips == null) return false;
+            foreach (var c in clips) if (c != null) return true;
+            return false;
+        }
+    }
+    public bool IsEmpty => !HasFmod && !HasClips;
+    // A slot serialised before these fields existed reads 0 here; treat that as full.
+    public float EffectiveVolume => volume <= 0f ? 1f : volume;
+
+    public AudioClip PickClip()
+    {
+        if (clips == null || clips.Length == 0) return null;
+        for (int tries = 0; tries < 4; tries++)
+        {
+            var c = clips[Random.Range(0, clips.Length)];
+            if (c != null) return c;
+        }
+        foreach (var c in clips) if (c != null) return c;
+        return null;
+    }
+
+    public float RandomPitch()
+    {
+        float a = pitch.x <= 0f ? 1f : pitch.x, b = pitch.y <= 0f ? 1f : pitch.y;
+        return Random.Range(Mathf.Min(a, b), Mathf.Max(a, b));
+    }
 }
 
-public class AudioManager : MonoBehaviour
+public partial class AudioManager : MonoBehaviour
 {
     public static AudioManager Instance;
 
@@ -378,6 +436,36 @@ public class AudioManager : MonoBehaviour
     public SoundGroup dialogue9;
     public SoundGroup dialogue10;
 
+    [Header("=== VOICES, DIALOGUE & CHOICES ===")]
+    [Tooltip("A short murmur, grunt or breath as Elias starts each line. Several files = variety.")]
+    public SoundGroup voiceElias;
+    [Tooltip("The same for the Stranger (Level 1 and the camp introduction).")]
+    public SoundGroup voiceStranger;
+    [Tooltip("A very soft tick while subtitle text types out. Keep it quiet.")]
+    public SoundGroup dialogueTick;
+    [Tooltip("Reply options appear on screen.")]
+    public SoundGroup dialogueChoiceShow;
+    [Tooltip("The player picks a reply.")]
+    public SoundGroup dialogueChoiceSelect;
+
+    [Header("=== CAMP LIFE ===")]
+    [Tooltip("Footsteps of camp NPCs (Elias, workers, the porter). Heard only nearby.")]
+    public SoundGroup npcFootstep;
+    [Tooltip("A villager noticing the player: 'Hm?', a nod, a greeting.")]
+    public SoundGroup npcGreet;
+    public SoundGroup mapOpen;
+    public SoundGroup mapClose;
+
+    [Header("=== AMBIENCE BEDS (loops, tick 'Loop' for files) ===")]
+    [Tooltip("Camp by day: birds, distant chopping and chatter. Crossfades with the night bed.")]
+    public SoundGroup ambientCampDay;
+    [Tooltip("Camp by night: crickets, a quiet fire.")]
+    public SoundGroup ambientCampNight;
+    [Tooltip("Wild regions by day: forest, leaves, wind.")]
+    public SoundGroup ambientRegionDay;
+    [Tooltip("Wild regions by night: insects, owls.")]
+    public SoundGroup ambientRegionNight;
+
     private Dictionary<string, SoundGroup> sfxDictionary;
     private EventInstance currentMusicInstance;
     private string currentMusicName;
@@ -449,10 +537,15 @@ public class AudioManager : MonoBehaviour
         foreach (var kv in otherDict)
         {
             SoundGroup src = kv.Value;
-            if (src == null || src.fmodEvent.IsNull) continue;
+            if (src == null || src.IsEmpty) continue;
             if (!sfxDictionary.TryGetValue(kv.Key, out SoundGroup mine)) continue;
             if (mine == null) { sfxDictionary[kv.Key] = src; adopted++; }
-            else if (mine.fmodEvent.IsNull) { mine.fmodEvent = src.fmodEvent; adopted++; }
+            else if (mine.IsEmpty)
+            {
+                mine.fmodEvent = src.fmodEvent;
+                mine.clips = src.clips; mine.volume = src.volume; mine.pitch = src.pitch; mine.loop = src.loop;
+                adopted++;
+            }
         }
         if (adopted > 0)
         {
@@ -599,8 +692,10 @@ public class AudioManager : MonoBehaviour
         float ambientVol = PlayerPrefs.GetFloat("Settings_AmbientVol", 75f) / 100f;
         float voiceVol = PlayerPrefs.GetFloat("Settings_VoiceVol", 100f) / 100f;
 
+        EnsureClipVolumes();
         masterUserVol = masterVol;
         musicUserVol = musicVol;
+        _sfxUserVol = sfxVol; _uiUserVol = uiVol; _ambientUserVol = ambientVol; _voiceUserVol = voiceVol;
         _musicUserScale = Mathf.Clamp01(musicVol); // apply Music slider to the instance too
 
         masterBus.setVolume(masterVol * masterFadeMultiplier);
@@ -615,9 +710,10 @@ public class AudioManager : MonoBehaviour
     // Persistence is owned by SettingsUI (in 0-100 scale) — we must NOT write
     // back here or we'd corrupt the stored value into a 0-1 float that the
     // slider then reads as ~0% on the next launch.
-    public void SetMasterVolume(float vol) { masterUserVol = vol; masterBus.setVolume(vol * masterFadeMultiplier); }
+    public void SetMasterVolume(float vol) { EnsureClipVolumes(); masterUserVol = vol; masterBus.setVolume(vol * masterFadeMultiplier); }
     public void SetMusicVolume(float vol)
     {
+        EnsureClipVolumes();
         musicUserVol = vol;
         musicBus.setVolume(vol * musicDuckMultiplier);
         // The music FMOD events aren't routed through bus:/Music (they only
@@ -626,10 +722,10 @@ public class AudioManager : MonoBehaviour
         _musicUserScale = Mathf.Clamp01(vol);
         ApplyMusicInstanceVolume();
     }
-    public void SetSFXVolume(float vol) { sfxBus.setVolume(vol); }
-    public void SetUIVolume(float vol) { uiBus.setVolume(vol); }
-    public void SetAmbientVolume(float vol) { ambientBus.setVolume(vol); }
-    public void SetVoiceVolume(float vol) { voiceBus.setVolume(vol); }
+    public void SetSFXVolume(float vol) { EnsureClipVolumes(); _sfxUserVol = vol; sfxBus.setVolume(vol); }
+    public void SetUIVolume(float vol) { EnsureClipVolumes(); _uiUserVol = vol; uiBus.setVolume(vol); }
+    public void SetAmbientVolume(float vol) { EnsureClipVolumes(); _ambientUserVol = vol; ambientBus.setVolume(vol); }
+    public void SetVoiceVolume(float vol) { EnsureClipVolumes(); _voiceUserVol = vol; voiceBus.setVolume(vol); }
 
     // Smoothly ramp the master bus to `targetMultiplier * user volume`.
     // Used by focus loss / recovery so Alt-Tab no longer hard-snaps
@@ -742,6 +838,7 @@ public class AudioManager : MonoBehaviour
 
     private void Update()
     {
+        TickClips();
         if (_inCombatMusic && Time.unscaledTime > _combatUntil)
         {
             _inCombatMusic = false;
@@ -935,6 +1032,20 @@ public class AudioManager : MonoBehaviour
         sfxDictionary.Add("Dialogue/Dialogue9", dialogue9);
         sfxDictionary.Add("Dialogue/Dialogue10", dialogue10);
 
+        sfxDictionary.Add(AudioID.Voice_Elias, voiceElias);
+        sfxDictionary.Add(AudioID.Voice_Stranger, voiceStranger);
+        sfxDictionary.Add(AudioID.Dialogue_Tick, dialogueTick);
+        sfxDictionary.Add(AudioID.Dialogue_ChoiceShow, dialogueChoiceShow);
+        sfxDictionary.Add(AudioID.Dialogue_ChoiceSelect, dialogueChoiceSelect);
+        sfxDictionary.Add(AudioID.NPC_Footstep, npcFootstep);
+        sfxDictionary.Add(AudioID.NPC_Greet, npcGreet);
+        sfxDictionary.Add(AudioID.Map_Open, mapOpen);
+        sfxDictionary.Add(AudioID.Map_Close, mapClose);
+        sfxDictionary.Add(AudioID.Ambient_CampDay, ambientCampDay);
+        sfxDictionary.Add(AudioID.Ambient_CampNight, ambientCampNight);
+        sfxDictionary.Add(AudioID.Ambient_RegionDay, ambientRegionDay);
+        sfxDictionary.Add(AudioID.Ambient_RegionNight, ambientRegionNight);
+
         AuditUnwiredEvents();
     }
 
@@ -960,7 +1071,7 @@ public class AudioManager : MonoBehaviour
 
         foreach (var kv in sfxDictionary)
         {
-            if (kv.Value != null && !kv.Value.fmodEvent.IsNull) continue;
+            if (kv.Value != null && !kv.Value.IsEmpty) continue;
             if (s_sfxFallback.TryGetValue(kv.Key, out string fb)) borrowed.Add($"{kv.Key} -> {fb}");
             else silent.Add(kv.Key);
         }
@@ -1025,6 +1136,11 @@ public class AudioManager : MonoBehaviour
         { AudioID.Enemy_Unblockable,    AudioID.Enemy_Telegraph },
         { AudioID.Env_TreeCrush,        AudioID.Env_StoneBreak },
         { AudioID.Ambient_Blizzard,     AudioID.Ambient_Wind },
+
+        // New moments that replaced a sound which already played there.
+        { AudioID.Map_Open,              AudioID.UI_Open },
+        { AudioID.Map_Close,             AudioID.UI_Close },
+        { AudioID.Dialogue_ChoiceSelect, AudioID.UI_Click },
     };
 
     // Play a sound EXACTLY once, guaranteed to stop after `maxSeconds`, even if
@@ -1035,7 +1151,8 @@ public class AudioManager : MonoBehaviour
     public void PlaySFXOnce(string soundName, float maxSeconds = 5f)
     {
         if (sfxDictionary == null || !sfxDictionary.TryGetValue(soundName, out SoundGroup group)) return;
-        if (group == null || group.fmodEvent.IsNull) return;
+        if (group == null) return;
+        if (!group.HasFmod) { if (group.HasClips) PlayClip(soundName, group, null, null, loop: false); return; }
         FMOD.RESULT r = RuntimeManager.StudioSystem.getEventByID(group.fmodEvent.Guid, out FMOD.Studio.EventDescription desc);
         if (r != FMOD.RESULT.OK || !desc.isValid()) return;
         var inst = RuntimeManager.CreateInstance(group.fmodEvent);
@@ -1081,7 +1198,7 @@ public class AudioManager : MonoBehaviour
     public bool HasEvent(string soundName)
     {
         if (string.IsNullOrEmpty(soundName) || sfxDictionary == null) return false;
-        return sfxDictionary.TryGetValue(soundName, out SoundGroup g) && g != null && !g.fmodEvent.IsNull;
+        return sfxDictionary.TryGetValue(soundName, out SoundGroup g) && g != null && !g.IsEmpty;
     }
 
     public void PlaySFX(string soundName)
@@ -1095,7 +1212,7 @@ public class AudioManager : MonoBehaviour
         {
             // Unwired event → try the nearest wired fallback once, so the
             // action isn't silent while its dedicated event is unauthored.
-            if ((group == null || group.fmodEvent.IsNull) && allowFallback
+            if ((group == null || group.IsEmpty) && allowFallback
                 && s_sfxFallback.TryGetValue(soundName, out string fb))
             {
                 PlaySFX(fb, allowFallback: false);
@@ -1139,7 +1256,13 @@ public class AudioManager : MonoBehaviour
                 RuntimeManager.PlayOneShot(group.fmodEvent);
                 return;
             }
-            WarnMissing(soundName, "SoundGroup fmodEvent is null — assign it in the AudioManager inspector or check the FMOD bank");
+            if (group != null && group.HasClips)
+            {
+                if (group.loop) StartClipBed(soundName, group);
+                else PlayClip(soundName, group, null, null, loop: false);
+                return;
+            }
+            WarnMissing(soundName, "the slot is empty — put an FMOD event or audio files in it in the AudioManager inspector");
         }
         else
         {
@@ -1163,13 +1286,16 @@ public class AudioManager : MonoBehaviour
         if (active)
         {
             if (_lowHealthInst.isValid()) return; // already warning
-            if (sfxDictionary != null && sfxDictionary.TryGetValue(AudioID.Player_LowHealth, out SoundGroup g)
-                && g != null && !g.fmodEvent.IsNull)
+            SoundGroup g = null;
+            if (sfxDictionary != null) sfxDictionary.TryGetValue(AudioID.Player_LowHealth, out g);
+            if (g != null && !g.fmodEvent.IsNull)
             {
                 _lowHealthInst = RuntimeManager.CreateInstance(g.fmodEvent);
                 _lowHealthInst.start();
             }
+            else if (g != null && g.HasClips) StartClipBed(AudioID.Player_LowHealth, g);
         }
+        else if (StopClipBed(AudioID.Player_LowHealth, 0.4f)) { }
         else if (_lowHealthInst.isValid())
         {
             _lowHealthInst.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT);
@@ -1180,9 +1306,10 @@ public class AudioManager : MonoBehaviour
 
     public void PlaySFX3D(string soundName, Vector3 position)
     {
-        if (sfxDictionary.TryGetValue(soundName, out SoundGroup group) && !group.fmodEvent.IsNull)
+        if (sfxDictionary.TryGetValue(soundName, out SoundGroup group) && group != null)
         {
-            RuntimeManager.PlayOneShot(group.fmodEvent, position);
+            if (group.HasFmod) RuntimeManager.PlayOneShot(group.fmodEvent, position);
+            else if (group.HasClips) PlayClip(soundName, group, position, null, loop: false);
         }
     }
 
@@ -1194,7 +1321,8 @@ public class AudioManager : MonoBehaviour
     public void PlaySFX3DAttached(string soundName, Transform source)
     {
         if (source == null) return;
-        if (!sfxDictionary.TryGetValue(soundName, out SoundGroup group) || group == null || group.fmodEvent.IsNull) return;
+        if (!sfxDictionary.TryGetValue(soundName, out SoundGroup group) || group == null) return;
+        if (!group.HasFmod) { if (group.HasClips) PlayClip(soundName, group, null, source, loop: false); return; }
         EventInstance inst = RuntimeManager.CreateInstance(group.fmodEvent);
         if (!inst.isValid()) return;
         RuntimeManager.AttachInstanceToGameObject(inst, source, source.GetComponent<Rigidbody>());
@@ -1210,6 +1338,8 @@ public class AudioManager : MonoBehaviour
     // FMOD event is missing.
     public int PlayLoopingSFX3D(string soundName, Vector3 position)
     {
+        if (sfxDictionary.TryGetValue(soundName, out SoundGroup cg) && cg != null && !cg.HasFmod && cg.HasClips)
+            return StartClipLoop(soundName, cg, position, null);
         if (!sfxDictionary.TryGetValue(soundName, out SoundGroup group) || group == null || group.fmodEvent.IsNull)
         {
             WarnMissing(soundName, "PlayLoopingSFX3D: no valid FMOD event");
@@ -1235,6 +1365,8 @@ public class AudioManager : MonoBehaviour
     public int PlayLoopingSFX3D(string soundName, Transform followTarget)
     {
         if (followTarget == null) return PlayLoopingSFX3D(soundName, Vector3.zero);
+        if (sfxDictionary.TryGetValue(soundName, out SoundGroup cg) && cg != null && !cg.HasFmod && cg.HasClips)
+            return StartClipLoop(soundName, cg, followTarget.position, followTarget);
         int id = PlayLoopingSFX3D(soundName, followTarget.position);
         if (id != -1 && loopedInstances.TryGetValue(id, out EventInstance inst))
         {
@@ -1274,12 +1406,14 @@ public class AudioManager : MonoBehaviour
         _loopingBeds.Clear();
         // Kill the low-health heartbeat too so it can't bleed into a new scene.
         SetLowHealthWarning(false);
+        StopAllClipLoops();
     }
 
     // Stop a looping "one-shot" bed started via PlaySFX (e.g. AMB_Rain) by its
     // AudioID, with a short fade. No-ops if it isn't currently playing.
     public void StopLoopedBed(string soundName, float fadeSeconds = 0.8f)
     {
+        StopClipBed(soundName, fadeSeconds);
         if (_loopingBeds.TryGetValue(soundName, out EventInstance inst) && inst.isValid())
         {
             _loopingBeds.Remove(soundName);
@@ -1291,6 +1425,7 @@ public class AudioManager : MonoBehaviour
     public void StopLoopingSFX(int handle, float fadeSeconds = 0.4f)
     {
         if (handle < 0) return;
+        if (StopClipLoop(handle, fadeSeconds)) return;
         if (!loopedInstances.TryGetValue(handle, out EventInstance inst)) return;
         loopedInstances.Remove(handle);
         if (!inst.isValid()) return;
@@ -1329,7 +1464,7 @@ public class AudioManager : MonoBehaviour
     // scene point at a new (not-yet-authored) track without going silent.
     public void PlayMusicOrFallback(string primary, string fallback)
     {
-        if (sfxDictionary.TryGetValue(primary, out SoundGroup g) && g != null && !g.fmodEvent.IsNull)
+        if (sfxDictionary.TryGetValue(primary, out SoundGroup g) && g != null && !g.IsEmpty)
             PlayMusic(primary);
         else
             PlayMusic(fallback);
@@ -1370,10 +1505,26 @@ public class AudioManager : MonoBehaviour
 
     public void PlayMusic(string soundName)
     {
-        if (currentMusicName == soundName && currentMusicInstance.isValid()) return;
+        if (currentMusicName == soundName && (currentMusicInstance.isValid() || ClipMusicPlaying)) return;
+
+        // A track made of plain files: crossfade on the clip music sources and
+        // fade any FMOD track out, and the other way round.
+        if (sfxDictionary.TryGetValue(soundName, out SoundGroup cg) && cg != null && !cg.HasFmod && cg.HasClips)
+        {
+            if (currentMusicInstance.isValid())
+            {
+                if (musicFadeRoutine != null) StopCoroutine(musicFadeRoutine);
+                StartCoroutine(FadeAndReleaseRoutine(currentMusicInstance, 1.5f));
+                currentMusicInstance = default;
+            }
+            currentMusicName = soundName;
+            PlayClipMusic(soundName, cg);
+            return;
+        }
 
         if (sfxDictionary.TryGetValue(soundName, out SoundGroup group) && !group.fmodEvent.IsNull)
         {
+            StopClipMusic(1.5f);
             if (musicFadeRoutine != null) StopCoroutine(musicFadeRoutine);
             EventInstance oldInstance = currentMusicInstance;
             currentMusicInstance = RuntimeManager.CreateInstance(group.fmodEvent);
@@ -1417,6 +1568,7 @@ public class AudioManager : MonoBehaviour
     // Public helper for scripted stops (death cinematic, credits).
     public void StopMusic(float fadeSeconds = 1.5f)
     {
+        if (ClipMusicPlaying) { StopClipMusic(fadeSeconds); currentMusicName = null; }
         if (!currentMusicInstance.isValid()) return;
         if (musicFadeRoutine != null) StopCoroutine(musicFadeRoutine);
         EventInstance target = currentMusicInstance;
