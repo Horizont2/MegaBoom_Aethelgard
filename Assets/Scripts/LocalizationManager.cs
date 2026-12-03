@@ -3804,6 +3804,7 @@ public static class LocalizationManager
         Add7("Credits", "Credits", "Автори", "Авторы", "Créditos", "Mitwirkende", "Crédits", "Twórcy");
         // The main menu's New Game button (title case, like the other menu buttons).
         Add7("New Game", "New Game", "Нова гра", "Новая игра", "Nueva partida", "Neues Spiel", "Nouvelle partie", "Nowa gra");
+        Add7("MENU_NEW_GAME_YES", "Start Over", "Почати заново", "Начать заново", "Empezar de nuevo", "Neu beginnen", "Recommencer", "Zacznij od nowa");
         Add("CREDITS_THANKS_LINE",         "To everyone who tested, played, and believed.",
             "Всім, хто тестував, грав і вірив.");
         Add("CREDITS_END_TAGLINE",         "Aethelgard remembers.",

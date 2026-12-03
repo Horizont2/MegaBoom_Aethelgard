@@ -26,6 +26,8 @@ public class MainMenuManager : MonoBehaviour
     public TextMeshProUGUI confirmDialogText;
     public Button confirmYesButton;
     public Button confirmNoButton;
+    // Heading of the confirm window (optional).
+    public TextMeshProUGUI confirmDialogTitle;
     // Credits panel — CanvasGroup so it can fade cleanly.
     public CreditsUI creditsUI;
 
@@ -117,7 +119,9 @@ public class MainMenuManager : MonoBehaviour
         if (!hasProgress) { WipeAndStartFresh(); return; }
 
         ShowConfirmDialog(
+            LocalizationManager.Tr("New Game"),
             LocalizationManager.Tr("MENU_CONFIRM_NEW_GAME"),
+            LocalizationManager.Tr("MENU_NEW_GAME_YES"),
             onYes: WipeAndStartFresh);
     }
 
@@ -150,24 +154,34 @@ public class MainMenuManager : MonoBehaviour
         if (creditsUI != null) creditsUI.Open();
     }
 
-    // Universal confirm popup — text + Yes/No callbacks. No is always
-    // "close dialog"; Yes is caller-supplied. Falls back to the runtime
-    // ConfirmDialog utility when the scene doesn't wire an authored
-    // panel, so a pristine menu prefab still gets the confirm step.
-    private void ShowConfirmDialog(string message, System.Action onYes)
+    // Confirm window — the one authored in the menu scene (ConfirmNewGame),
+    // built from the same sprites and fonts as the settings panel and the
+    // menu buttons. The code only fills in the words and hooks the buttons.
+    // Cancel is the default (selected, and what Escape does): the other
+    // answer erases a save.
+    // Falls back to the runtime ConfirmDialog when a scene wires no window.
+    private Coroutine confirmAnim;
+    private bool confirmOpen;
+
+    private void ShowConfirmDialog(string title, string message, string yesLabel, System.Action onYes)
     {
         if (confirmDialog == null)
         {
-            ConfirmDialog.Show(message, onYes);
+            ConfirmDialog.Show(message, onYes, null, yesLabel, LocalizationManager.Tr("Cancel"));
             return;
         }
-        confirmDialog.SetActive(true);
+        if (confirmDialogTitle != null) confirmDialogTitle.text = title.ToUpperInvariant();
         if (confirmDialogText != null) confirmDialogText.text = message;
+        SetButtonLabel(confirmYesButton, yesLabel);
+        SetButtonLabel(confirmNoButton, LocalizationManager.Tr("Cancel"));
+
         if (confirmYesButton != null)
         {
             confirmYesButton.onClick.RemoveAllListeners();
             confirmYesButton.onClick.AddListener(() =>
             {
+                PlayClickSound();
+                confirmOpen = false;
                 confirmDialog.SetActive(false);
                 onYes?.Invoke();
             });
@@ -175,8 +189,55 @@ public class MainMenuManager : MonoBehaviour
         if (confirmNoButton != null)
         {
             confirmNoButton.onClick.RemoveAllListeners();
-            confirmNoButton.onClick.AddListener(() => confirmDialog.SetActive(false));
+            confirmNoButton.onClick.AddListener(() => { PlayClickSound(); CloseConfirmDialog(); });
         }
+
+        confirmDialog.transform.SetAsLastSibling();
+        confirmDialog.SetActive(true);
+        confirmOpen = true;
+        if (EventSystem.current != null && confirmNoButton != null)
+            EventSystem.current.SetSelectedGameObject(confirmNoButton.gameObject);
+        if (confirmAnim != null) StopCoroutine(confirmAnim);
+        confirmAnim = StartCoroutine(AnimateConfirm(true));
+    }
+
+    private void CloseConfirmDialog()
+    {
+        if (confirmDialog == null || !confirmOpen) return;
+        confirmOpen = false;
+        if (confirmAnim != null) StopCoroutine(confirmAnim);
+        confirmAnim = StartCoroutine(AnimateConfirm(false));
+    }
+
+    private static void SetButtonLabel(Button b, string text)
+    {
+        if (b == null || string.IsNullOrEmpty(text)) return;
+        var label = b.GetComponentInChildren<TMP_Text>(true);
+        if (label != null) label.text = text;
+    }
+
+    // Fades the dim in and lets the window settle from slightly smaller —
+    // the same quick, quiet entrance the settings panel makes.
+    private System.Collections.IEnumerator AnimateConfirm(bool open)
+    {
+        var group = confirmDialog.GetComponent<CanvasGroup>();
+        Transform window = confirmDialog.transform.childCount > 0 ? confirmDialog.transform.GetChild(0) : null;
+        float from = group != null ? group.alpha : 1f;
+        if (open) from = 0f;
+        float to = open ? 1f : 0f;
+        float dur = open ? 0.18f : 0.12f;
+        if (group != null) group.interactable = open;
+        for (float t = 0f; t < dur; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, t / dur);
+            if (group != null) group.alpha = Mathf.Lerp(from, to, k);
+            if (window != null) window.localScale = Vector3.one * Mathf.Lerp(open ? 0.95f : 1f, open ? 1f : 0.97f, k);
+            yield return null;
+        }
+        if (group != null) { group.alpha = to; group.interactable = true; }
+        if (window != null) window.localScale = Vector3.one;
+        if (!open) confirmDialog.SetActive(false);
+        confirmAnim = null;
     }
 
     // Wipes both the JSON save + every PlayerPrefs key we know the
@@ -519,6 +580,12 @@ public class MainMenuManager : MonoBehaviour
     // Escape says no, which is what every other dialog in the game does.
     private void Update()
     {
+        if (confirmOpen && Input.GetKeyDown(KeyCode.Escape))
+        {
+            PlayClickSound();
+            CloseConfirmDialog();
+            return;
+        }
         if (!quitConfirming) return;
         if (Input.GetKeyDown(KeyCode.Escape))
         {
