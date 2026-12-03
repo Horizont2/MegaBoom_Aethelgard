@@ -58,6 +58,56 @@ public class MissionUIElement : MonoBehaviour
         // run, despite the RequireComponent above guaranteeing one is present.
         if (canvasGroup == null) canvasGroup = GetComponent<CanvasGroup>();
         CacheHome();
+        CacheAuthoredLook();
+    }
+
+    // ==== THE PLATE THAT STAYED WHITE ====
+    //
+    // The completion effect used to set the background to pure white and fade
+    // it back over half a second, reading "the colour to return to" from the
+    // plate at that moment. Level 1 hides the plate the instant an objective
+    // is ticked off (the horde cutscene starts on the same frame), hiding
+    // stops the coroutine, and the plate was left white. The next completion
+    // then read WHITE as the colour to return to, and the restore in Setup
+    // never ran because the authored colour was never actually cached.
+    //
+    // The authored look is now read once, before any effect can touch it, and
+    // every path — finishing, being interrupted, being hidden, a new objective
+    // arriving — puts exactly that back.
+    private Color _titleColour = Color.white;
+    private bool _titleCached;
+
+    private void CacheAuthoredLook()
+    {
+        if (!originalBgCached && backgroundImage != null)
+        {
+            originalBgColor = backgroundImage.color;
+            originalBgCached = true;
+        }
+        if (!_titleCached && titleText != null)
+        {
+            _titleColour = titleText.color;
+            _titleCached = true;
+        }
+    }
+
+    private void RestoreAuthoredLook()
+    {
+        if (originalBgCached && backgroundImage != null) backgroundImage.color = originalBgColor;
+        if (_titleCached && titleText != null) titleText.color = _titleColour;
+        if (_sweepRoot != null) { Destroy(_sweepRoot.gameObject); _sweepRoot = null; }
+    }
+
+    private void OnDisable()
+    {
+        // Coroutines die with the object; whatever they were half-way through
+        // must not be left on screen when it comes back.
+        if (_completing)
+        {
+            _completing = false;
+            if (_homeCached && backgroundImage != null) backgroundImage.transform.localPosition = _home;
+        }
+        RestoreAuthoredLook();
     }
 
     private void CacheHome()
@@ -97,11 +147,10 @@ public class MissionUIElement : MonoBehaviour
         // belongs at home before the next one starts from it.
         if (_homeCached) backgroundImage.transform.localPosition = _home;
 
-        // Restore the background if a previous CompleteMission flash was
-        // interrupted before its own lerp finished, otherwise the tile shows
-        // the raw white flash sprite instead of the mission background.
-        if (originalBgCached && backgroundImage != null)
-            backgroundImage.color = originalBgColor;
+        // Put the authored look back if a completion effect was cut short.
+        CacheAuthoredLook();
+        _completing = false;
+        RestoreAuthoredLook();
 
         if (titleText != null) titleText.text = title;
 
@@ -265,40 +314,116 @@ public class MissionUIElement : MonoBehaviour
         if (canvasGroup != null) canvasGroup.alpha = 1f;
     }
 
-    // The completion beat: a flash that sweeps back, and a physical nudge.
+    // ==== THE COMPLETION BEAT ====
     //
-    // Deliberately restrained. An earlier pass added a generated tick badge and
-    // an accent stripe on top of this, and it was too much furniture bolted to a
-    // plate that was authored as a clean text card — procedural decoration
-    // rarely sits well next to art somebody designed. The nudge stays because it
-    // costs no new objects: it moves the card that is already there.
+    // Was: the whole plate turned pure white and faded back — a camera flash
+    // on a dark, hand-drawn card, and the one that got stuck. Now the card
+    // warms instead of blanching: the background takes on a little gold, a
+    // soft band of light crosses it once, the title glints gold, and the card
+    // gives a small nudge. Everything is temporary; the card ends exactly as
+    // it was authored. Nothing permanent is added to it.
+    [Header("Completion")]
+    public Color completeGlow = new Color(0.86f, 0.68f, 0.28f, 1f);
+    [Range(0f, 1f)] public float completeGlowAmount = 0.35f;
+    public float completeDuration = 0.9f;
+
+    private bool _completing;
+    private RectTransform _sweepRoot;
+    private static Sprite s_band;
+
     private IEnumerator CompleteAnimationRoutine()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_QuestComplete);
 
+        CacheAuthoredLook();
+        _completing = true;
         Transform visual = backgroundImage != null ? backgroundImage.transform : transform;
         CacheHome();
         Vector3 restPos = _homeCached ? _home : visual.localPosition;
-        Color originalColor = backgroundImage != null ? backgroundImage.color : Color.white;
-        if (backgroundImage != null) backgroundImage.color = Color.white;
+
+        Image band = BuildSweep();
+        float width = _sweepRoot != null ? _sweepRoot.rect.width : 300f;
 
         float t = 0f;
-        const float beat = 0.5f;
-        while (t < beat)
+        float dur = Mathf.Max(0.2f, completeDuration);
+        while (t < dur)
         {
             t += Time.unscaledDeltaTime;
-            float k = Mathf.Clamp01(t / beat);
+            float k = Mathf.Clamp01(t / dur);
+            float swell = Mathf.Sin(k * Mathf.PI);              // 0 -> 1 -> 0
 
-            if (backgroundImage != null)
-                backgroundImage.color = Color.Lerp(Color.white, originalColor, k);
+            if (backgroundImage != null && originalBgCached)
+            {
+                Color warm = Color.Lerp(originalBgColor, completeGlow, completeGlowAmount * swell);
+                warm.a = originalBgColor.a;
+                backgroundImage.color = warm;
+            }
+            if (titleText != null && _titleCached)
+                titleText.color = Color.Lerp(_titleColour, completeGlow, 0.8f * swell);
 
-            // A nudge to the right and back: the plate reacts physically to
-            // being ticked off instead of only changing colour.
-            visual.localPosition = restPos + new Vector3(Mathf.Sin(k * Mathf.PI) * 12f, 0f, 0f);
+            if (band != null)
+            {
+                float s01 = Mathf.SmoothStep(0f, 1f, k);
+                band.rectTransform.anchoredPosition = new Vector2(Mathf.Lerp(-70f, width + 70f, s01), 0f);
+                band.color = new Color(1f, 0.9f, 0.7f, 0.22f * swell);
+            }
+
+            // A small nudge to the right and back: the card reacts to being
+            // ticked off.
+            visual.localPosition = restPos + new Vector3(swell * 8f, 0f, 0f);
             yield return null;
         }
 
         visual.localPosition = restPos;
-        if (backgroundImage != null) backgroundImage.color = originalColor;
+        _completing = false;
+        RestoreAuthoredLook();
+    }
+
+    // A strip of light clipped to the card, under its text. Built for the
+    // beat and destroyed after it.
+    private Image BuildSweep()
+    {
+        if (backgroundImage == null) return null;
+        if (_sweepRoot != null) Destroy(_sweepRoot.gameObject);
+
+        var root = new GameObject("CompleteSweep", typeof(RectTransform), typeof(RectMask2D), typeof(LayoutElement));
+        root.GetComponent<LayoutElement>().ignoreLayout = true;
+        _sweepRoot = (RectTransform)root.transform;
+        _sweepRoot.SetParent(backgroundImage.transform, false);
+        _sweepRoot.SetAsFirstSibling();
+        _sweepRoot.anchorMin = Vector2.zero; _sweepRoot.anchorMax = Vector2.one;
+        _sweepRoot.offsetMin = Vector2.zero; _sweepRoot.offsetMax = Vector2.zero;
+
+        var go = new GameObject("Band", typeof(RectTransform), typeof(Image));
+        var rt = (RectTransform)go.transform;
+        rt.SetParent(_sweepRoot, false);
+        rt.anchorMin = rt.anchorMax = new Vector2(0f, 0.5f);
+        rt.pivot = new Vector2(0.5f, 0.5f);
+        rt.sizeDelta = new Vector2(80f, Mathf.Max(60f, _sweepRoot.rect.height * 2.2f));
+        rt.localRotation = Quaternion.Euler(0f, 0f, -20f);
+        var img = go.GetComponent<Image>();
+        img.sprite = BandSprite();
+        img.raycastTarget = false;
+        img.color = new Color(1f, 0.9f, 0.7f, 0f);
+        return img;
+    }
+
+    private static Sprite BandSprite()
+    {
+        if (s_band != null) return s_band;
+        const int w = 64, h = 4;
+        var tex = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Bilinear };
+        var px = new Color32[w * h];
+        for (int x = 0; x < w; x++)
+        {
+            float u = (x + 0.5f) / w - 0.5f;
+            byte a = (byte)Mathf.RoundToInt(Mathf.Exp(-(u * u) / (2f * 0.16f * 0.16f)) * 255f);
+            for (int y = 0; y < h; y++) px[y * w + x] = new Color32(255, 255, 255, a);
+        }
+        tex.SetPixels32(px);
+        tex.Apply(false, true);
+        s_band = Sprite.Create(tex, new Rect(0, 0, w, h), new Vector2(0.5f, 0.5f), 100f);
+        s_band.name = "MissionCompleteBand";
+        return s_band;
     }
 }
