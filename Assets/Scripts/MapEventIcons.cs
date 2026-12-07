@@ -47,6 +47,11 @@ public class MapEventIcons : ScriptableObject
         Camp,
         Watchtower,
         ResourceNode,
+        // Region events. Added at the END so every kind already serialised in a
+        // scene or prefab keeps its number. No icon yet = no marker; draw one in
+        // the same style as the rest and assign it in MapEventIcons.asset.
+        Merchant,
+        NightHunt,
     }
 
     [System.Serializable]

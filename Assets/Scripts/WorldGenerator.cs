@@ -94,6 +94,12 @@ public class WorldGenerator : MonoBehaviour
     private List<Vector3> roadTargets = new List<Vector3>();
     private List<Vector3> deadEndTargets = new List<Vector3>();
     private List<SplineContainer> roadSplines = new List<SplineContainer>();
+
+    // Read-only views for systems that place things after generation (the
+    // region events put a merchant beside a road, and need to know where the
+    // roads are and where they lead). The lists stay owned by the generator.
+    public IReadOnlyList<SplineContainer> RoadSplines => roadSplines;
+    public IReadOnlyList<Vector3> DeadEnds => deadEndTargets;
     private float[,] roadBlendMap;
 
     // ==========================================

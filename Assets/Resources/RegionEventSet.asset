@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 86136cefcf8e4a1889d6059fe58d5b13, type: 3}
+  m_Name: RegionEventSet
+  m_EditorClassIdentifier: Assembly-CSharp::RegionEventSet
+  merchantChance: 0.45
+  merchantPrefab: {fileID: 2916486913691104272, guid: 3c0b66c1fb55cd34994e034186a852c1, type: 3}
+  wagonPrefab: {fileID: 732758857197802258, guid: d6e46c2136379984abb93f8f94432db0, type: 3}
+  cratePrefab: {fileID: 107330965301280746, guid: 10144f24d9285ac4e95d6e57d64b01e9, type: 3}
+  barrelPrefab: {fileID: 4885867388348757343, guid: 7334adf1919e6a74992b854cd035d745, type: 3}
+  lanternPrefab: {fileID: 9105888542923654724, guid: fbd2e5e94f47a404fa2b4cdcfd1113de, type: 3}
+  bannerPrefab: {fileID: 2954197365772609762, guid: 701bbfe8215af1645865255e9f01423f, type: 3}
+  signPrefab: {fileID: 4023568738264474037, guid: 4b70a786868e3454abd45e3722daf949, type: 3}
+  stoolPrefab: {fileID: 1909275912492490596, guid: 3507044859ce2cc48b9680e03cd62a47, type: 3}
+  scoutCampChance: 0.5
+  treasureAmbushChance: 0.4
+  bedrollPrefab: {fileID: 3374189165119483625, guid: 76c56d2ece18e3f4e9ff262f7ba21b61, type: 3}
+  backpackPrefab: {fileID: 4491154335116048309, guid: 0ae46db1792e7114389f5a40a747a647, type: 3}
+  campfirePrefab: {fileID: 4331521055192881963, guid: dfe678baaa2592a468d246f84fcb0012, type: 3}
+  chestPrefab: {fileID: 775842495299661133, guid: 2eb10133a4a914749813cddea3013665, type: 3}
+  digEffectPrefab: {fileID: 9136076963120838541, guid: f276865553c461c47b8986863dd5d668, type: 3}
+  digMarkerPrefab: {fileID: 2954197365772609762, guid: 701bbfe8215af1645865255e9f01423f, type: 3}
+  treasureGuardPrefabs:
+  - {fileID: 4104418599950814217, guid: c38876e7e4e1a354eaebb6048da8bf8c, type: 3}
+  - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
+  - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
+  nightHuntChance: 0.6
+  huntLeaderPrefab: {fileID: 4104418599950814217, guid: c38876e7e4e1a354eaebb6048da8bf8c, type: 3}
+  huntPackPrefabs:
+  - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
+  - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
+  - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
+  huntPackSize: 5

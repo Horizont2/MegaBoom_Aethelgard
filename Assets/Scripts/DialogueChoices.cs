@@ -22,6 +22,8 @@ public class DialogueChoices : MonoBehaviour
     [Header("Parts")]
     public CanvasGroup group;
     public Button[] options;
+    [Tooltip("Optional line above the replies — what the other person just said, with their name on top like a subtitle. Hidden when a conversation passes no line.")]
+    public TMP_Text promptText;
     [Tooltip("Colour of the 1 / 2 / 3 key hint in front of each reply.")]
     public Color keyColour = new Color(0.91f, 0.76f, 0.35f, 1f);
 
@@ -33,16 +35,31 @@ public class DialogueChoices : MonoBehaviour
     private CursorLockMode _prevLock;
     private bool _prevVisible;
     private Coroutine _fade;
+    private int _cancelIndex = -1;
 
     public static bool IsOpen => s_inst != null && s_inst._open;
+    // True on the frame the replies closed, so the Escape that picked "leave"
+    // is not also read as "open the pause menu" by whoever updates after us.
+    private static int s_closedFrame = -1;
+    public static bool IsOpenOrJustClosed => IsOpen || Time.frameCount == s_closedFrame;
 
     // Shows the replies and waits for one. With no prefab the first reply is
     // taken, so a conversation can never hang on a missing asset.
     public static IEnumerator Ask(string[] replies, Action<int> picked)
     {
+        return Ask(null, replies, picked);
+    }
+
+    // `prompt` is shown above the replies ("Merchant: What will it be?"), the
+    // speaker's name split onto its own gold line like a subtitle. `cancelIndex`
+    // is the reply Escape picks — the "leave" option — or -1 for none.
+    public static IEnumerator Ask(string prompt, string[] replies, Action<int> picked, int cancelIndex = -1)
+    {
         var ui = Get();
-        if (ui == null || replies == null || replies.Length == 0) { picked?.Invoke(0); yield break; }
+        if (ui == null || replies == null || replies.Length == 0) { picked?.Invoke(Mathf.Max(0, cancelIndex)); yield break; }
         int result = -1;
+        ui._cancelIndex = cancelIndex;
+        ui.SetPrompt(prompt);
         ui.Show(replies, i => result = i);
         while (result < 0)
         {
@@ -91,6 +108,16 @@ public class DialogueChoices : MonoBehaviour
         if (s_inst == this) s_inst = null;
     }
 
+    private void SetPrompt(string line)
+    {
+        if (promptText == null) return;
+        bool has = !string.IsNullOrEmpty(line);
+        promptText.gameObject.SetActive(has);
+        if (!has) return;
+        DialogueLine.Prepare(line, out string prefix, out string body);
+        promptText.text = prefix + body;
+    }
+
     private void Show(string[] replies, Action<int> onPick)
     {
         _onPick = onPick;
@@ -126,6 +153,7 @@ public class DialogueChoices : MonoBehaviour
 
         for (int i = 0; i < _count; i++)
             if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) { Pick(i); return; }
+        if (_cancelIndex >= 0 && _cancelIndex < _count && Input.GetKeyDown(KeyCode.Escape)) Pick(_cancelIndex);
     }
 
     private void Pick(int i)
@@ -143,6 +171,8 @@ public class DialogueChoices : MonoBehaviour
         if (!_open) return;
         _open = false;
         _onPick = null;
+        _cancelIndex = -1;
+        s_closedFrame = Time.frameCount;
         RestoreCursor();
         if (EventSystem.current != null) EventSystem.current.SetSelectedGameObject(null);
         Fade(0f);

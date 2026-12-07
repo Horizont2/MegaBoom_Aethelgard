@@ -185,6 +185,8 @@ public class GlobalHUD : MonoBehaviour
             // (waterfall) camera, which then stuck until Escape was pressed again.
             if (StoryIntroPlayer.IsPlaying) return;
             if (Level1_QuestManager.IntroInProgress) return;
+            // A conversation's replies are on screen: Escape is their "leave".
+            if (DialogueChoices.IsOpenOrJustClosed) return;
 
             // ==== NO ESCAPE OUT OF A GUIDED STEP ====
             //

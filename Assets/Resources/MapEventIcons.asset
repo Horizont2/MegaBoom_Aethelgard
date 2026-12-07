@@ -76,3 +76,17 @@ MonoBehaviour:
     size: 18
     fadeBand: 40
     rememberOnceSeen: 1
+  - kind: 9
+    icon: {fileID: 0}
+    revealRadius: 160
+    tint: {r: 1, g: 0.8, b: 0.45, a: 1}
+    size: 24
+    fadeBand: 40
+    rememberOnceSeen: 1
+  - kind: 10
+    icon: {fileID: 0}
+    revealRadius: 0
+    tint: {r: 1, g: 0.45, b: 0.35, a: 1}
+    size: 24
+    fadeBand: 40
+    rememberOnceSeen: 0
