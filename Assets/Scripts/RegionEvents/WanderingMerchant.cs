@@ -185,7 +185,19 @@ public class WanderingMerchant : MonoBehaviour
             _ => "COST_DIAMONDS",
         }, o.price);
         if (!CanAfford(o)) cost = $"<color=#D9644F>{cost}</color>";
-        return $"{WareName(o.ware)}  —  {cost}";
+        // Name and price on the first line, what it does underneath, smaller —
+        // one long line wrapped and pushed the price out of sight.
+        string full = WareName(o.ware), name = full, what = null;
+        int open = full.IndexOf(" (", System.StringComparison.Ordinal);
+        int close = full.LastIndexOf(')');
+        if (open > 0 && close > open)
+        {
+            name = full.Substring(0, open);
+            what = full.Substring(open + 2, close - open - 2);
+        }
+        return what == null
+            ? $"{name}  —  {cost}"
+            : $"{name}  —  {cost}\n<size=72%><color=#DDD6C6>{what}</color></size>";
     }
 
     private static bool CanAfford(Offer o)
