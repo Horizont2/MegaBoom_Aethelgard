@@ -16,6 +16,7 @@ public class CampNPC_Elias : MonoBehaviour
     public float dialogueBreakDistance = 7f;
 
     private Transform playerTransform;
+    private bool _remarked;
 
     private bool isPlayerInRange = false;
     private bool isTalking = false;
@@ -48,6 +49,17 @@ public class CampNPC_Elias : MonoBehaviour
 
     private void Update()
     {
+        // Back from a region with something to tell: he brings it up himself
+        // as the player comes past, once per visit. Not a conversation — no
+        // camera, no prompt to press — just a man who heard the news.
+        if (!isTalking && !_remarked && playerTransform != null && RegionChronicle.Any
+            && !CampDirector.IsPlaying && !ConversationStage.IsActive && !DialogueChoices.IsOpen
+            && Vector3.Distance(transform.position, playerTransform.position) < 6.5f)
+        {
+            _remarked = true;
+            StartCoroutine(RemarkRoutine());
+        }
+
         if (!isTalking)
         {
             stateCheckTimer += Time.deltaTime;
@@ -365,6 +377,89 @@ public class CampNPC_Elias : MonoBehaviour
         MissionBoardMarker board = FindFirstObjectByType<MissionBoardMarker>();
         if (board != null) board.UpdateMarkerState();
 
+        if (isPlayerInRange && GlobalHUD.Instance != null) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_TALK_ELIAS"));
+    }
+
+    // ==== WHAT HE HEARD ====
+    //
+    // One remark, about the thing that mattered most out there, in his own
+    // words; two ways of saying each so a second visit is not a recording.
+    // Order is weight: a man fed or left by the road outranks a cart looted,
+    // and the letter gets its own short line after whatever came first.
+    private static readonly (string id, string[] lines)[] s_remarks =
+    {
+        (RegionChronicle.ScoutFed, new[] {
+            "Elias: A scout limped in at dawn, swearing a stranger shared food with him on the road. I think I know which stranger.",
+            "Elias: Word travels faster than the dead. They say you fed a wounded man on the road. Good. We are not the Blight." }),
+        (RegionChronicle.ScoutRefused, new[] {
+            "Elias: A patrol passed a wounded man on your road. Too late to help him, they said. Hard times make hard choices. I only hope we never get used to them.",
+            "Elias: You came back with full sacks. Some on that road came back with nothing at all." }),
+        (RegionChronicle.RitualBroken, new[] {
+            "Elias: The standing stones by the old road. That fire was yours? I saw the sky go clean over there.",
+            "Elias: You broke a curse out there. I can smell the ash of it on you. Sit by the fire tonight; it will pass." }),
+        (RegionChronicle.NightHuntWon, new[] {
+            "Elias: You killed the thing that hunted you in the dark. I heard the howling stop. So did the whole camp.",
+            "Elias: A pack led by one of the old guard, and you put him down. Aethelgard used to sing songs about less." }),
+        (RegionChronicle.NightHuntOutlived, new[] {
+            "Elias: Something hunted you all night and you are still standing. Sometimes outlasting it is the whole of the victory.",
+            "Elias: You have the look of someone who did not sleep. The dead walked your trail, didn't they? Eat. Then rest." }),
+        (RegionChronicle.WagonTrap, new[] {
+            "Elias: A cart on its side and nobody about. Old bait, that. The dead learned it from the bandits. Glad you were quicker.",
+            "Elias: Those goods came out of an ambush, not a market. Next time, look at the ground around a wreck before you touch it." }),
+        (RegionChronicle.TreasureDug, new[] {
+            "Elias: You dug up a cache from a dead man's map. Every scout buries something and hopes no one else reads his maps. You did him a kindness.",
+            "Elias: Mud to the elbows. You found what the map promised, then? Maps rarely keep their promises." }),
+        (RegionChronicle.AltarMocked, new[] {
+            "Elias: A fate-stone took your diamonds and laughed at you? It laughed at kings too. Do not take it personally.",
+            "Elias: You gambled at a fate-stone. I know that look. Everyone wears it after." }),
+        (RegionChronicle.AltarBlessed, new[] {
+            "Elias: You came back from a fate-stone smiling. That happens less often than the stories say. Don't tell the others.",
+            "Elias: The fate-stone was kind to you. Be careful. It remembers its debts." }),
+        (RegionChronicle.LetterRead, new[] {
+            "Elias: You found one of the old letters out there. Bring it to my table some evening. I'd like to read it by candlelight.",
+            "Elias: Another page of Aethelgard, carried home. You are rebuilding more than walls, you know." }),
+        (RegionChronicle.DeadEndFind, new[] {
+            "Elias: You followed a road to where it ends. Most turn back. That is where the forgotten things are.",
+            "Elias: Roads that go nowhere were made to go somewhere, once. I'm glad someone still walks them." }),
+        (RegionChronicle.WagonLooted, new[] {
+            "Elias: A wrecked cart and nobody waiting by it? You were lucky. Don't count on that twice." }),
+        (RegionChronicle.MerchantTrade, new[] {
+            "Elias: You traded with a merchant out there? Mad, to sell where the dead walk. Or braver than all of us.",
+            "Elias: Bought from a wandering trader, did you? Check the whetstone isn't painted wood." }),
+    };
+
+    private const string LetterAside = "Elias: And you found one of the old letters. Keep it safe. There are not many left.";
+
+    private IEnumerator RemarkRoutine()
+    {
+        var heard = RegionChronicle.Read();
+        RegionChronicle.Clear();
+        string firstId = null, line = null;
+        foreach (var r in s_remarks)
+        {
+            if (!heard.Contains(r.id)) continue;
+            firstId = r.id;
+            line = r.lines[Random.Range(0, r.lines.Length)];
+            break;
+        }
+        if (line == null) yield break;
+
+        isTalking = true;
+        _subtitleSeq = SubtitleGuard.Claim();
+        if (GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
+        if (playerTransform != null) StartCoroutine(SmoothFacePlayer());
+
+        yield return StartCoroutine(ShowSubtitle(line, 4.2f));
+        if (firstId != RegionChronicle.LetterRead && heard.Contains(RegionChronicle.LetterRead))
+            yield return StartCoroutine(ShowSubtitle(LetterAside, 3.4f));
+
+        if (subtitleText != null && SubtitleGuard.Owns(_subtitleSeq))
+        {
+            subtitleText.text = "";
+            subtitleText.ForceMeshUpdate();
+        }
+        isTalking = false;
+        UpdateNPCState();
         if (isPlayerInRange && GlobalHUD.Instance != null) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_TALK_ELIAS"));
     }
 

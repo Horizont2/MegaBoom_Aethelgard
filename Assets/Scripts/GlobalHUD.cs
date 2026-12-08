@@ -187,6 +187,8 @@ public class GlobalHUD : MonoBehaviour
             if (Level1_QuestManager.IntroInProgress) return;
             // A conversation's replies are on screen: Escape is their "leave".
             if (DialogueChoices.IsOpenOrJustClosed) return;
+            // A found letter is open: Escape folds it.
+            if (LoreReader.IsOpenOrJustClosed) return;
 
             // ==== NO ESCAPE OUT OF A GUIDED STEP ====
             //

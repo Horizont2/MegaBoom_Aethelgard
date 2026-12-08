@@ -53,6 +53,7 @@ public class CinematicTimeGuard : MonoBehaviour
     {
         if (LevelUpManager.IsMenuOpen) return true;
         if (PauseSceneController.IsPauseActive) return true;
+        if (LoreReader.IsOpen) return true;
         return false;
     }
 }

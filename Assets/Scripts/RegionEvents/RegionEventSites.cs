@@ -82,7 +82,8 @@ public static class RegionEventSites
 
     // A spot a few metres off one of the region's roads, facing it.
     public static bool FindRoadside(Vector3 from, float minDist, float maxDist, List<Vector3> taken, float spacing,
-                                    out Vector3 site, out Vector3 roadDir, out Vector3 roadPoint)
+                                    out Vector3 site, out Vector3 roadDir, out Vector3 roadPoint,
+                                    float offset = 9f, float clearRadius = 4f, float maxSpread = 2.2f)
     {
         site = roadDir = roadPoint = Vector3.zero;
         var gen = Generator;
@@ -104,9 +105,9 @@ public static class RegionEventSites
 
             Vector3 side = Vector3.Cross(Vector3.up, tan) * (Random.value < 0.5f ? 1f : -1f);
             // Far enough that levelling his pad cannot reach the road surface.
-            Vector3 p = on + side * 9f;
+            Vector3 p = on + side * offset;
             if (TooClose(p, taken, spacing)) continue;
-            if (!IsGoodSite(p, 4f, 2.2f + i / 60f)) continue;
+            if (!IsGoodSite(p, clearRadius, maxSpread + i / 60f)) continue;
 
             site = OnGround(p);
             roadPoint = OnGround(on);
@@ -145,6 +146,93 @@ public static class RegionEventSites
         var go = Object.Instantiate(prefab, world, root.rotation * Quaternion.Euler(0f, yaw, 0f), root);
         if (!Mathf.Approximately(scale, 1f)) go.transform.localScale *= scale;
         return go;
+    }
+
+    // ==== SET DOWN, NOT SPAWNED ====
+    //
+    // A prop dropped at its pivot only looks placed if its pivot is at its
+    // foot and its mesh is centred on it. Half the packs in the project do not
+    // work that way — a skull pivoted at its middle sits half in the ground, a
+    // paper roll pivoted a metre off floats beside where it was meant to be —
+    // and a scene where every third object hovers or sinks reads as generated.
+    //
+    // So the mesh decides. After it is instantiated the prop is moved until its
+    // visible middle is over the spot asked for and its lowest point rests just
+    // under the ground there, by `sink`. `pitch` and `roll` tip it over — a
+    // lantern on its side, a crate knocked askew — before it is settled, so a
+    // tipped object still lies ON the ground rather than through it.
+    public static GameObject PlaceSettled(GameObject prefab, Transform root, Vector3 localOffset, float yaw,
+                                          float scale = 1f, float sink = 0.03f, float pitch = 0f, float roll = 0f,
+                                          bool followSlope = false)
+    {
+        var go = Place(prefab, root, localOffset, yaw, scale);
+        if (go == null) return null;
+        Quaternion q = root.rotation * Quaternion.Euler(pitch, yaw, roll);
+        if (followSlope) q = SlopeTilt(root.TransformPoint(localOffset), 0.6f) * q;
+        go.transform.rotation = q;
+        Settle(go, root.TransformPoint(localOffset), sink);
+        return go;
+    }
+
+    public static void Settle(GameObject go, Vector3 spot, float sink = 0.03f)
+    {
+        if (go == null) return;
+        if (!VisibleBounds(go, out Bounds b)) return;
+        Vector3 shift = new Vector3(spot.x - b.center.x, 0f, spot.z - b.center.z);
+        float ground = GroundY(new Vector3(spot.x, b.center.y, spot.z));
+        shift.y = ground - sink - b.min.y;
+        go.transform.position += shift;
+    }
+
+    public static bool VisibleBounds(GameObject go, out Bounds b)
+    {
+        b = default;
+        bool any = false;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            if (!(r is MeshRenderer) && !(r is SkinnedMeshRenderer)) continue;
+            if (!r.enabled) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        return any;
+    }
+
+    // Part of the way toward the ground's own tilt at `p`: something lying on
+    // a hillside lies along it, a little.
+    public static Quaternion SlopeTilt(Vector3 p, float amount)
+    {
+        Terrain t = Terrain.activeTerrain;
+        if (t == null || t.terrainData == null) return Quaternion.identity;
+        Vector3 local = p - t.transform.position;
+        Vector3 size = t.terrainData.size;
+        Vector3 n = t.terrainData.GetInterpolatedNormal(local.x / size.x, local.z / size.z);
+        return Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, n), amount);
+    }
+
+    // A prop that should be solid but ships without a collider (the PurePoly
+    // cart): a box around each of its meshes, in the mesh's own frame, so a
+    // cart tipped on its corner blocks the way it looks.
+    public static void AddMeshBoxes(GameObject go)
+    {
+        if (go == null) return;
+        foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
+        {
+            if (mf.sharedMesh == null || mf.GetComponent<Collider>() != null) continue;
+            var box = mf.gameObject.AddComponent<BoxCollider>();
+            box.center = mf.sharedMesh.bounds.center;
+            box.size = mf.sharedMesh.bounds.size;
+        }
+    }
+
+    // The scenery parts of a prop that must not get in the way: colliders on
+    // small clutter catch the player's feet and the camera, and the lights
+    // some packs ship inside a candle or a lamp are each a real-time light.
+    public static void Quiet(GameObject go, bool keepColliders = false, bool keepLights = false)
+    {
+        if (go == null) return;
+        if (!keepColliders) foreach (var c in go.GetComponentsInChildren<Collider>(true)) c.enabled = false;
+        if (!keepLights) foreach (var l in go.GetComponentsInChildren<Light>(true)) l.enabled = false;
+        foreach (var a in go.GetComponentsInChildren<Animator>(true)) a.enabled = false;
     }
 
     // An enemy made the way the monolith and the reliquaries make theirs:

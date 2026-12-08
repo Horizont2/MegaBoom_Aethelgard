@@ -224,6 +224,7 @@ public class WanderingMerchant : MonoBehaviour
             case Currency.Food: rm.runFood -= o.price; break;
             default: rm.SpendDiamonds(o.price); break;
         }
+        RegionChronicle.Note(RegionChronicle.MerchantTrade);
         rm.UpdateUI();
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Purchase);
     }

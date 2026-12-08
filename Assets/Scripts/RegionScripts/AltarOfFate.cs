@@ -286,6 +286,8 @@ public class AltarOfFate : MonoBehaviour
 
     private void Apply(Outcome o)
     {
+        bool bad = o == Outcome.Mockery || o == Outcome.Curse || o == Outcome.Ambush;
+        if (o != Outcome.Alms) RegionChronicle.Note(bad ? RegionChronicle.AltarMocked : RegionChronicle.AltarBlessed);
         switch (o)
         {
             case Outcome.Mockery: DoMockery(); break;

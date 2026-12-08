@@ -40,3 +40,34 @@ MonoBehaviour:
   - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
   - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
   huntPackSize: 5
+  letterPrefab: {fileID: 5156838890994186592, guid: 5e435f285f3d011488dbec2c20cb435d, type: 3}
+  deadEndFindChance: 0.6
+  maxDeadEndFinds: 3
+  travellerBottlePrefab: {fileID: 4198714705994911163, guid: 8b451c1633ef365418fc17dd12ec072f, type: 3}
+  prospectorPickaxePrefab: {fileID: 5676840300738598790, guid: 2ce7f3f60a7219d478bdc624979d8024, type: 3}
+  prospectorShovelPrefab: {fileID: 4169698474936265552, guid: a8d1317027e9eb24b8544ccf6085320d, type: 3}
+  prospectorCratePrefab: {fileID: 571172768294240588, guid: 8dd821ae3be276340b13c1c3f0404982, type: 3}
+  prospectorLanternPrefab: {fileID: 7413659883413514334, guid: 9380f34c10f5fe34e863c769353585c0, type: 3}
+  spoilHeapPrefab: {fileID: 4795111736551831, guid: 100a41bea6e5d404e99b8d484925397b, type: 3}
+  gemClusterPrefab: {fileID: 1063066679028149284, guid: 2b8da405a5a51644b9cf209254b5df86, type: 3}
+  meatRackPrefab: {fileID: 6665897574302582410, guid: 277e374160505874693acc0a12139a63, type: 3}
+  hidePrefab: {fileID: 4946564921223155263, guid: 08441e675aa177c45a27d34fb11c3114, type: 3}
+  firewoodPrefab: {fileID: 3642673388449493917, guid: 2c7ee968c4b79eb41bc3844662918f22, type: 3}
+  axePrefab: {fileID: 1824015202911033504, guid: 815f27a7bd315194891d4183114dee84, type: 3}
+  shrineStonePrefab: {fileID: 2921669142860546498, guid: e55a16918fb405a43bf39954caa1ce88, type: 3}
+  candlePrefab: {fileID: 1796996555959122785, guid: 429ca87d569343b499097a924d9bce7e, type: 3}
+  tallCandlePrefab: {fileID: 7384789797468950272, guid: df67c344126af214f920717018c17eca, type: 3}
+  offeringBowlPrefab: {fileID: 4707599955855912004, guid: 9bdc637fb8b469245bf2dcc990b26551, type: 3}
+  woundedScoutChance: 0.4
+  scoutPrefab: {fileID: 6792327054025522797, guid: 64db8d48fab1ceb43a8ee5d52643029a, type: 3}
+  leanRockPrefab: {fileID: 280050219226227683, guid: 0690f32c926b83b4dbc9e51bef8ac978, type: 3}
+  scoutFoodAsked: 15
+  brokenWagonChance: 0.45
+  wagonAmbushChance: 0.7
+  brokenCartPrefab: {fileID: 732758857197802258, guid: d6e46c2136379984abb93f8f94432db0, type: 3}
+  looseWheelPrefab: {fileID: 5564452998844837551, guid: 1d7bc254a8d6ede41999b5f8f77484eb, type: 3}
+  wagonAmbushPrefabs:
+  - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
+  - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
+  - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
+  - {fileID: 7222315261462194013, guid: 16dba44f4007f494eba84c5d550de4e1, type: 3}

@@ -26,7 +26,8 @@ public class ScoutCamp : MonoBehaviour
         if (_searched) return;
         var pc = RegionEventSites.Player;
         if (pc == null) return;
-        bool near = RegionEventSites.InRange(pc.transform, transform.position, searchRange);
+        bool near = RegionEventSites.InRange(pc.transform, transform.position, searchRange)
+                    && !LoreScroll.PlayerAtOne && !LoreReader.IsOpen;
 
         if (near != _promptShown)
         {
@@ -34,7 +35,7 @@ public class ScoutCamp : MonoBehaviour
             if (GlobalHUD.Instance != null)
             {
                 if (near) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_SEARCH_CAMP"));
-                else GlobalHUD.Instance.HidePrompt();
+                else if (!LoreScroll.PlayerAtOne) GlobalHUD.Instance.HidePrompt();
             }
         }
         if (!near || !Input.GetKeyDown(KeyCode.E)) return;

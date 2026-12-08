@@ -65,6 +65,9 @@ public class RegionEventsDirector : MonoBehaviour
 
         if (Random.value < _set.merchantChance) TrySpawnMerchant(start);
         if (Random.value < _set.scoutCampChance) TrySpawnScoutCamp(start);
+        if (Random.value < _set.woundedScoutChance) TrySpawnWoundedScout(start);
+        if (Random.value < _set.brokenWagonChance) TrySpawnWreck(start);
+        SpawnRoadEndFinds(start);
 
         _clock = FindFirstObjectByType<DayNightCycle>();
         _wasNight = NightHunt.IsNight(_clock);
@@ -179,13 +182,102 @@ public class RegionEventsDirector : MonoBehaviour
         RegionEventSites.Place(_set.backpackPrefab, root, new Vector3(1.4f, 0f, 1.1f), -30f);
         RegionEventSites.Place(_set.lanternPrefab, root, new Vector3(1.6f, 0f, -0.8f), 0f);
         // The scout who never came back — the reliquaries' remains, if the set has any.
-        var rs = ReliquarySet.Load();
-        if (rs != null && rs.remains != null && rs.remains.Length > 0)
-            RegionEventSites.Place(rs.remains[Random.Range(0, rs.remains.Length)], root, new Vector3(-0.6f, 0f, 2.1f), Random.Range(0f, 360f));
+        // His last letter, beside the pack.
+        LoreFinds.Lay(_set.letterPrefab, root, new Vector3(1.0f, 0f, 1.75f), "LETTER_KICKER_SCOUT_CAMP");
 
         root.gameObject.AddComponent<ScoutCamp>();
         _taken.Add(site);
         GameLog.Info($"[RegionEvents] Scout camp at {site}.");
+    }
+
+    // ---- on the road ----
+
+    private void TrySpawnWoundedScout(Vector3 start)
+    {
+        if (_set.scoutPrefab == null) return;
+        if (!RegionEventSites.FindRoadside(start, 50f, 280f, _taken, 55f, out Vector3 site, out _, out Vector3 roadPoint,
+                                           offset: 5.5f, clearRadius: 2.2f, maxSpread: 0.7f))
+            return;
+        var root = new GameObject("Wounded Scout").transform;
+        root.position = site;
+        Vector3 toRoad = roadPoint - site; toRoad.y = 0f;
+        root.rotation = toRoad.sqrMagnitude > 0.01f ? Quaternion.LookRotation(toRoad.normalized) : Quaternion.identity;
+        if (RoadsideScenes.Scout(root, _set) == null) { Destroy(root.gameObject); return; }
+        _taken.Add(site);
+        GameLog.Info($"[RegionEvents] Wounded scout by the road at {site}.");
+    }
+
+    private void TrySpawnWreck(Vector3 start)
+    {
+        if (_set.brokenCartPrefab == null) return;
+        if (!RegionEventSites.FindRoadside(start, 60f, 300f, _taken, 60f, out Vector3 site, out Vector3 roadDir, out Vector3 roadPoint,
+                                           offset: 4.4f, clearRadius: 3.2f, maxSpread: 1.1f))
+            return;
+        var root = new GameObject("Wrecked Cart").transform;
+        root.position = site;
+        // Along the road, the way it was travelling when the wheel went, and
+        // turned so its right hand is the ditch: the load spills off the road.
+        Vector3 away = site - roadPoint; away.y = 0f;
+        Vector3 fwd = Vector3.Dot(Vector3.Cross(Vector3.up, roadDir), away) >= 0f ? roadDir : -roadDir;
+        root.rotation = Quaternion.LookRotation(fwd);
+        RoadsideScenes.Wagon(root, _set);
+        _taken.Add(site);
+        GameLog.Info($"[RegionEvents] Wrecked cart at {site}.");
+    }
+
+    // ---- where the roads give out ----
+
+    private void SpawnRoadEndFinds(Vector3 start)
+    {
+        var gen = RegionEventSites.Generator;
+        if (gen == null || _set.maxDeadEndFinds <= 0) return;
+
+        // Every kind once before any repeats, in a different order each region.
+        var kinds = new List<RoadsideFind.Kind>
+            { RoadsideFind.Kind.Traveller, RoadsideFind.Kind.Prospector, RoadsideFind.Kind.Hunter, RoadsideFind.Kind.Shrine };
+        for (int i = kinds.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (kinds[i], kinds[j]) = (kinds[j], kinds[i]); }
+
+        int made = 0;
+        var ends = new List<Vector3>(gen.DeadEnds ?? new List<Vector3>());
+        for (int i = ends.Count - 1; i > 0; i--) { int j = Random.Range(0, i + 1); (ends[i], ends[j]) = (ends[j], ends[i]); }
+
+        foreach (var end in ends)
+        {
+            if (made >= _set.maxDeadEndFinds) break;
+            if (Random.value > _set.deadEndFindChance) continue;
+            if ((end - start).sqrMagnitude < 40f * 40f) continue;
+            // Beside where the road stops, not on it: the tip itself often has
+            // an altar or a cage on it already.
+            if (!RegionEventSites.FindSiteNear(end, 9f, 16f, _taken, 35f, 3f, 0.9f, out Vector3 site, 30)) continue;
+            BuildFind(kinds[made % kinds.Count], site, end);
+            made++;
+        }
+
+        // A region whose roads all lead somewhere still gets one, a little way
+        // off a road — the track to it long since grown over.
+        if (made == 0 && Random.value < _set.deadEndFindChance
+            && RegionEventSites.FindRoadside(start, 70f, 300f, _taken, 60f, out Vector3 off, out _, out Vector3 roadPoint,
+                                             offset: 16f, clearRadius: 3f, maxSpread: 0.9f))
+            BuildFind(kinds[0], off, roadPoint);
+    }
+
+    private void BuildFind(RoadsideFind.Kind kind, Vector3 site, Vector3 lookAt)
+    {
+        var root = new GameObject("Roadside " + kind).transform;
+        root.position = site;
+        Vector3 face = lookAt - site; face.y = 0f;
+        root.rotation = face.sqrMagnitude > 0.01f
+            ? Quaternion.LookRotation(face.normalized) * Quaternion.Euler(0f, Random.Range(-35f, 35f), 0f)
+            : Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
+        switch (kind)
+        {
+            case RoadsideFind.Kind.Traveller:  RoadsideScenes.Traveller(root, _set); break;
+            case RoadsideFind.Kind.Prospector: RoadsideScenes.Prospector(root, _set); break;
+            case RoadsideFind.Kind.Hunter:     RoadsideScenes.Hunter(root, _set); break;
+            case RoadsideFind.Kind.Shrine:     RoadsideScenes.Shrine(root, _set); break;
+        }
+        _taken.Add(site);
+        GameLog.Info($"[RegionEvents] {kind} at the end of a road, {site}.");
     }
 
     // Reads the map: puts a buried cache somewhere off from `origin` and marks it

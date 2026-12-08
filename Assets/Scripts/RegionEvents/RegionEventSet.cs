@@ -46,6 +46,46 @@ public class RegionEventSet : ScriptableObject
     public GameObject[] huntPackPrefabs;
     [Range(3, 8)] public int huntPackSize = 5;
 
+    [Header("Letters")]
+    [Tooltip("The rolled paper a found letter lies as.")]
+    public GameObject letterPrefab;
+
+    [Header("Where the roads give out")]
+    [Tooltip("Chance that any one dead end of the road network has something at it.")]
+    [Range(0f, 1f)] public float deadEndFindChance = 0.6f;
+    [Range(0, 6)] public int maxDeadEndFinds = 3;
+    public GameObject travellerBottlePrefab;
+    public GameObject prospectorPickaxePrefab;
+    public GameObject prospectorShovelPrefab;
+    public GameObject prospectorCratePrefab;
+    public GameObject prospectorLanternPrefab;
+    [Tooltip("A boulder, squashed flat into a heap of dug earth and stone.")]
+    public GameObject spoilHeapPrefab;
+    public GameObject gemClusterPrefab;
+    public GameObject meatRackPrefab;
+    public GameObject hidePrefab;
+    public GameObject firewoodPrefab;
+    public GameObject axePrefab;
+    public GameObject shrineStonePrefab;
+    public GameObject candlePrefab;
+    public GameObject tallCandlePrefab;
+    public GameObject offeringBowlPrefab;
+
+    [Header("On the road")]
+    [Tooltip("Chance that a region has a wounded scout sitting beside a road.")]
+    [Range(0f, 1f)] public float woundedScoutChance = 0.4f;
+    public GameObject scoutPrefab;
+    [Tooltip("The rock he sits against.")]
+    public GameObject leanRockPrefab;
+    [Range(5, 40)] public int scoutFoodAsked = 15;
+    [Tooltip("Chance that a region has a wrecked cart on one of its roads.")]
+    [Range(0f, 1f)] public float brokenWagonChance = 0.45f;
+    [Tooltip("Chance the wreck is bait, with the dead waiting under the road.")]
+    [Range(0f, 1f)] public float wagonAmbushChance = 0.7f;
+    public GameObject brokenCartPrefab;
+    public GameObject looseWheelPrefab;
+    public GameObject[] wagonAmbushPrefabs;
+
     private static RegionEventSet _cached;
 
     public static RegionEventSet Load()

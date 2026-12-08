@@ -168,6 +168,7 @@ public class NightHunt : MonoBehaviour
         var rs = ReliquarySet.Load();
         var row = new List<(Sprite, int)>();
         if (rs != null) { row.Add((rs.diamondIcon, diamonds)); row.Add((rs.foodIcon, food)); }
+        RegionChronicle.Note(RegionChronicle.NightHuntWon);
         RewardReveal.ShowHaul(rs != null ? rs.diamondIcon : null, LocalizationManager.Tr("HUNT_WON_TITLE"),
                               LocalizationManager.Tr("HUNT_WON_SUB"), new Color(0.86f, 0.42f, 0.32f), row);
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioID.Region_VictoryStinger);
@@ -189,6 +190,7 @@ public class NightHunt : MonoBehaviour
         }
         if (GlobalHUD.Instance != null)
             GlobalHUD.Instance.ShowPickupPopup(LocalizationManager.Tr("HUNT_DAWN"), new Color(0.95f, 0.85f, 0.6f));
+        RegionChronicle.Note(RegionChronicle.NightHuntOutlived);
         Finish(false);
     }
 

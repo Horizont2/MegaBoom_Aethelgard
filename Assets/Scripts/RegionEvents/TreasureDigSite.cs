@@ -181,11 +181,12 @@ public class TreasureDigSite : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Reward_Reveal);
 
         if (_marker != null) _marker.MarkDone();
+        RegionChronicle.Note(RegionChronicle.TreasureDug);
         if (RegionEventsDirector.Instance != null) RegionEventsDirector.Instance.TreasureActive = false;
     }
 
     // Same burst the reliquaries throw out of an opened chest.
-    private static int Scatter(GameObject prefab, ResourceDrop.ResourceType type, int total, Vector3 mouth)
+    public static int Scatter(GameObject prefab, ResourceDrop.ResourceType type, int total, Vector3 mouth)
     {
         if (total <= 0) return 0;
         if (prefab == null) return total;

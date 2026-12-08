@@ -315,6 +315,7 @@ public class RitualMonolith : MonoBehaviour
 
         if (curseVFX != null) curseVFX.SetActive(false);
         if (cleanseVFX != null) cleanseVFX.SetActive(true);
+        RegionChronicle.Note(RegionChronicle.RitualBroken);
         if (monolith != null) monolith.localScale = _monolithBaseScale;
 
         if (AudioManager.Instance != null)
