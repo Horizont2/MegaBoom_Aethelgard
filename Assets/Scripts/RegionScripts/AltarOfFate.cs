@@ -82,6 +82,8 @@ public class AltarOfFate : MonoBehaviour
     public GameObject tensionVFX;
     [Tooltip("Seconds of flickering before the answer. Long enough to be unbearable, short enough not to be a loading screen.")]
     public float tensionSeconds = 1.5f;
+    [Tooltip("The crystal hanging over the altar. It turns slowly while the altar waits, spins up while it decides, and goes dark and settles once it has been used — so a spent altar reads as spent from across the field.")]
+    public Transform fateCrystal;
 
     [Header("Interaction")]
     public float interactRange = 3f;
@@ -92,6 +94,16 @@ public class AltarOfFate : MonoBehaviour
     private bool _spent;
     private bool _rolling;
     private bool _promptShown;
+
+    // Crystal motion. _spin is the current turn rate; the roll ramps it and the
+    // idle loop eases it back, so the change of mood is a change of SPEED the
+    // player can feel rather than a cut.
+    private Vector3 _crystalHome;
+    private float _spin = 25f, _bobT, _settle;
+    private Renderer _crystalRenderer;
+    private MaterialPropertyBlock _crystalBlock;
+    private Color _crystalGlow;
+    private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
     public int Cost => Mathf.RoundToInt(
         baseCost * (1f + Mathf.Clamp(PlayerPrefs.GetInt("TotalConqueredRegions", 0), 0, 24) * costPerRegion));
@@ -104,10 +116,57 @@ public class AltarOfFate : MonoBehaviour
 
         if (tensionVFX != null) tensionVFX.SetActive(false);
         if (altarLight != null) altarLight.intensity = 0.6f;
+
+        if (fateCrystal != null)
+        {
+            _crystalHome = fateCrystal.localPosition;
+            _bobT = Random.value * 10f;
+            _crystalRenderer = fateCrystal.GetComponentInChildren<Renderer>();
+            if (_crystalRenderer != null && _crystalRenderer.sharedMaterial != null
+                && _crystalRenderer.sharedMaterial.HasProperty(EmissionId))
+            {
+                _crystalGlow = _crystalRenderer.sharedMaterial.GetColor(EmissionId);
+                _crystalBlock = new MaterialPropertyBlock();
+            }
+        }
     }
+
+    private void AnimateCrystal()
+    {
+        if (fateCrystal == null) return;
+        float dt = Time.deltaTime;
+
+        if (_spent)
+        {
+            // Used up: the turn runs down, it sinks toward the stone and the
+            // light inside it goes out.
+            _settle = Mathf.MoveTowards(_settle, 1f, dt / 1.6f);
+            _spin = Mathf.MoveTowards(_spin, 0f, 240f * dt);
+            fateCrystal.localPosition = _crystalHome + Vector3.down * (0.2f * Smooth(_settle));
+            SetCrystalGlow(Mathf.Lerp(1f, 0.12f, _settle));
+        }
+        else
+        {
+            if (!_rolling) _spin = Mathf.MoveTowards(_spin, 25f, 360f * dt);
+            _bobT += dt * (_rolling ? 3.2f : 1f);
+            fateCrystal.localPosition = _crystalHome + Vector3.up * (Mathf.Sin(_bobT * 1.7f) * 0.07f);
+        }
+        if (_spin > 0.01f) fateCrystal.Rotate(0f, _spin * dt, 0f, Space.Self);
+    }
+
+    private void SetCrystalGlow(float k)
+    {
+        if (_crystalBlock == null || _crystalRenderer == null) return;
+        _crystalRenderer.GetPropertyBlock(_crystalBlock);
+        _crystalBlock.SetColor(EmissionId, _crystalGlow * k);
+        _crystalRenderer.SetPropertyBlock(_crystalBlock);
+    }
+
+    private static float Smooth(float x) => x * x * (3f - 2f * x);
 
     private void Update()
     {
+        AnimateCrystal();
         if (_spent || _rolling) return;
 
         if (_player == null)
@@ -173,6 +232,7 @@ public class AltarOfFate : MonoBehaviour
         {
             t += Time.deltaTime;
             float k = t / tensionSeconds;
+            _spin = Mathf.Lerp(90f, 900f, k * k);
 
             if (altarLight != null)
             {
@@ -252,8 +312,24 @@ public class AltarOfFate : MonoBehaviour
                 Vector2 o = Random.insideUnitCircle * 1.4f;
                 var go = Instantiate(pf, transform.position + new Vector3(o.x, 1.6f, o.y),
                                      Random.rotation);
+                // The junk is plain scenery — pebbles, by default — with no
+                // physics of its own. Give it some, or the joke hangs frozen in
+                // the air above the altar instead of clattering onto the stones.
+                go.transform.localScale *= Random.Range(0.45f, 0.75f);
                 var rb = go.GetComponent<Rigidbody>();
-                if (rb != null) rb.AddForce(new Vector3(o.x, 4f, o.y) * 1.6f, ForceMode.Impulse);
+                if (rb == null)
+                {
+                    if (go.GetComponentInChildren<Collider>() == null)
+                    {
+                        var sc = go.AddComponent<SphereCollider>();
+                        sc.radius = 0.18f;
+                        sc.center = new Vector3(0f, 0.11f, 0f);
+                    }
+                    rb = go.AddComponent<Rigidbody>();
+                    rb.mass = 2f;
+                }
+                rb.AddForce(new Vector3(o.x, 4f, o.y) * 1.6f, ForceMode.Impulse);
+                rb.AddTorque(Random.insideUnitSphere * 2f, ForceMode.Impulse);
                 Destroy(go, 20f);
             }
         }
