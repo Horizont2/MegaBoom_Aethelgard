@@ -77,16 +77,16 @@ MonoBehaviour:
     fadeBand: 40
     rememberOnceSeen: 1
   - kind: 9
-    icon: {fileID: 0}
+    icon: {fileID: 21300000, guid: 760cea69aa4f474b8fa28f19e488ec04, type: 3}
     revealRadius: 160
     tint: {r: 1, g: 0.8, b: 0.45, a: 1}
     size: 24
     fadeBand: 40
     rememberOnceSeen: 1
   - kind: 10
-    icon: {fileID: 0}
-    revealRadius: 0
-    tint: {r: 1, g: 0.45, b: 0.35, a: 1}
+    icon: {fileID: 21300000, guid: 6dd239b26a3e4df1855237140d942c65, type: 3}
+    revealRadius: 70
+    tint: {r: 1, g: 0.55, b: 0.45, a: 1}
     size: 24
     fadeBand: 40
     rememberOnceSeen: 0

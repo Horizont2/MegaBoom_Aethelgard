@@ -24,6 +24,7 @@ public class NightHunt : MonoBehaviour
     private float _nextTrack, _forceAggroAt;
     private bool _barShown, _over;
     private DayNightCycle _clock;
+    private MapEventMarker _marker;
 
     public static bool IsNight(DayNightCycle c) => c != null && (c.timeOfDay < 5f || c.timeOfDay > 19f);
 
@@ -67,6 +68,11 @@ public class NightHunt : MonoBehaviour
         _leader.maxHealth *= 1.6f;          // the leader is the fight
         _leader.moveSpeed *= 1.05f;
         Prepare(_leader);
+        // The leader shows on the minimap once it is close — the pack is heard
+        // first, then seen on the map, then seen.
+        _marker = _leader.gameObject.AddComponent<MapEventMarker>();
+        _marker.kind = MapEventIcons.Kind.NightHunt;
+        _marker.hideWhenDone = true;
 
         int size = Mathf.Max(2, set.huntPackSize - 1);
         for (int i = 0; i < size; i++)
@@ -190,6 +196,7 @@ public class NightHunt : MonoBehaviour
     {
         _over = true;
         Running = false;
+        if (_marker != null) _marker.MarkDone();
         if (_barShown && GlobalHUD.Instance != null && _leader != null) GlobalHUD.Instance.HideBossUI(_leader);
         _barShown = false;
         Destroy(gameObject, 1f);
