@@ -103,6 +103,14 @@ public static class SteamManager
                 // silently before that. Ask now, and resync shortly after.
                 try { Steamworks.SteamUserStats.RequestCurrentStats(); }
                 catch (System.Exception e) { Debug.LogWarning("[SteamManager] RequestCurrentStats failed: " + e.Message); }
+                // The language the player chose for this game in Steam.
+                try
+                {
+                    string lang = Steamworks.SteamApps.GameLanguage;
+                    GameLog.Info($"[SteamManager] Steam game language: '{lang}'.");
+                    LocalizationManager.ApplyPlatformLanguage(lang);
+                }
+                catch (System.Exception e) { Debug.LogWarning("[SteamManager] Could not read the Steam game language: " + e.Message); }
                 s_resyncAt = Time.realtimeSinceStartup + 3f;
                 s_resyncPasses = 0;
             }

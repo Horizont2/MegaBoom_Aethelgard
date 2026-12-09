@@ -162,6 +162,59 @@ public static class LocalizationManager
         return s_en.ContainsKey(key);
     }
 
+    // ==== STEAM'S LANGUAGE ====
+    //
+    // Steam tells a game which language its owner picked for it (Library →
+    // Properties → General → Language, which defaults to the client's own
+    // language). A game that ignores it opens in English for a Polish player
+    // until they go looking in the settings — and the store page promises
+    // otherwise.
+    //
+    // The rules, so an in-game choice is never trampled:
+    //   * No language chosen yet (first launch)        → Steam's language.
+    //   * Steam's language differs from last launch    → the player changed it
+    //     in Steam on purpose → follow it.
+    //   * Otherwise                                     → the in-game choice stands.
+    // A Steam language the game does not ship changes nothing.
+    private const string PlatformSeenKey = "Settings_PlatformLanguageSeen";
+
+    public static void ApplyPlatformLanguage(string steamLanguage)
+    {
+        if (string.IsNullOrEmpty(steamLanguage)) return;
+        steamLanguage = steamLanguage.Trim().ToLowerInvariant();
+        string seen = PlayerPrefs.GetString(PlatformSeenKey, "");
+        bool firstRun = !PlayerPrefs.HasKey("Settings_Language");
+        bool changedInSteam = seen.Length > 0 && seen != steamLanguage;
+        PlayerPrefs.SetString(PlatformSeenKey, steamLanguage);
+        PlayerPrefs.Save();
+
+        int lang = FromSteamLanguage(steamLanguage);
+        if (lang < 0 || !(firstRun || changedInSteam)) return;
+        CurrentLanguage = lang;
+        // Saved explicitly: the setter skips saving when the language is
+        // already the active one, and a first launch in English must still
+        // count as "chosen" next time.
+        PlayerPrefs.SetInt("Settings_Language", lang);
+        PlayerPrefs.Save();
+    }
+
+    // Steam's API language codes (partner.steamgames.com → Languages).
+    private static int FromSteamLanguage(string s)
+    {
+        switch (s)
+        {
+            case "english":   return (int)Lang.English;
+            case "ukrainian": return (int)Lang.Ukrainian;
+            case "russian":   return (int)Lang.Russian;
+            case "spanish":
+            case "latam":     return (int)Lang.Spanish;
+            case "german":    return (int)Lang.German;
+            case "french":    return (int)Lang.French;
+            case "polish":    return (int)Lang.Polish;
+            default:          return -1;
+        }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Reset()
     {
