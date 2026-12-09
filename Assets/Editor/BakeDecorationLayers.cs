@@ -52,8 +52,11 @@ public static class BakeDecorationLayers
         var prefabs = new HashSet<GameObject>();
         foreach (var field in VegetationFields)
             Collect(gen, field, prefabs);
+        var trees = new HashSet<GameObject>();
+        foreach (var field in KeepShadowFields)
+            Collect(gen, field, trees);
 
-        Run(prefabs.ToList(), $"WorldGenerator vegetation arrays ({VegetationFields.Length} fields)");
+        Run(prefabs.ToList(), $"WorldGenerator vegetation arrays ({VegetationFields.Length} fields)", trees);
     }
 
     [MenuItem("Tools/World/Bake Decoration Layers (selected prefabs)")]
@@ -68,7 +71,9 @@ public static class BakeDecorationLayers
                 "Select one or more prefabs in the Project window first.", "OK");
             return;
         }
-        Run(prefabs, $"{prefabs.Count} selected prefab(s)");
+        // No generator arrays to go by here, so trees are recognised by name.
+        var trees = new HashSet<GameObject>(prefabs.Where(LooksLikeStandingTree));
+        Run(prefabs, $"{prefabs.Count} selected prefab(s)", trees);
     }
 
     // Every array on WorldGenerator that holds scenery the runtime tagger would
@@ -85,6 +90,27 @@ public static class BakeDecorationLayers
         "logPrefabs", "baseMushrooms", "riverRockPrefabs",
     };
 
+    // ==== TREES KEEP THEIR SHADOWS ====
+    //
+    // The runtime never takes shadows off an ordinary tree — only off clustered
+    // foliage, reeds, logs and the giant trees (WorldGenerator). This tool used
+    // to bake shadow-off into every array above, trees included, and one run of
+    // it left every birch in every scene without a shadow. Prefabs from these
+    // fields are relayered like the rest but their shadow casting is not touched.
+    private static readonly string[] KeepShadowFields =
+    {
+        "baseTrees", "baseTreesAutumn", "baseTreesWinter",
+        "cursedDeadTrees", "bloomedTreeVariants", "deadTreesPrefabs",
+    };
+
+    private static bool LooksLikeStandingTree(GameObject g)
+    {
+        string n = g.name.ToLowerInvariant();
+        if (n.Contains("treelarge")) return false;   // giant trees: shadow-off at runtime too
+        return n.Contains("tree") || n.Contains("birch") || n.Contains("pine") || n.Contains("oak")
+            || n.Contains("fir") || n.Contains("maple") || n.Contains("spruce");
+    }
+
     private static void Collect(WorldGenerator gen, string fieldName, HashSet<GameObject> into)
     {
         var f = typeof(WorldGenerator).GetField(fieldName);
@@ -94,7 +120,7 @@ public static class BakeDecorationLayers
                 if (g != null && PrefabUtility.IsPartOfPrefabAsset(g)) into.Add(g);
     }
 
-    private static void Run(List<GameObject> prefabs, string source)
+    private static void Run(List<GameObject> prefabs, string source, HashSet<GameObject> keepShadows)
     {
         int nature = LayerMask.NameToLayer(NatureLayerName);
         if (nature < 0)
@@ -140,7 +166,8 @@ public static class BakeDecorationLayers
 
                     // Small props spawn in the thousands and each casting a
                     // real-time shadow is a large, barely visible cost. They
-                    // still RECEIVE shadows.
+                    // still RECEIVE shadows. Trees are not small props.
+                    if (keepShadows != null && keepShadows.Contains(asset)) continue;
                     if (rnd.shadowCastingMode != UnityEngine.Rendering.ShadowCastingMode.Off)
                     {
                         rnd.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
