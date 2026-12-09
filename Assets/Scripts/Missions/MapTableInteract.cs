@@ -36,6 +36,48 @@ public class MapTableInteract : MonoBehaviour
     private Canvas _mapCanvas;
     private bool _mapCanvasResolved;
 
+    // ==== THE HERO STANDS BETWEEN THE CAMERA AND THE MAP ====
+    //
+    // The camera flies to a point above the table, and the hero is standing
+    // right at the table edge. The map canvas is drawn by that camera at a
+    // fixed distance in front of it, so the hero's head and hood, which end up
+    // closer to the lens than that, were drawn over the map. The hero is
+    // hidden for the part of the flight where the camera reaches them and
+    // shown again on the way back. forceRenderingOff is used rather than
+    // enabled, so nothing else that toggles the hero's renderers is undone.
+    private Renderer[] _hiddenPlayerRenderers;
+
+    private void SetPlayerHidden(bool hidden)
+    {
+        if (hidden)
+        {
+            if (_hiddenPlayerRenderers != null) return;
+            Transform root = playerController != null ? playerController.transform : null;
+            if (root == null)
+            {
+                var p = GameObject.FindGameObjectWithTag("Player");
+                if (p != null) root = p.transform;
+            }
+            if (root == null) return;
+            var all = root.GetComponentsInChildren<Renderer>(true);
+            var list = new System.Collections.Generic.List<Renderer>(all.Length);
+            foreach (var r in all)
+            {
+                if (r == null || r.forceRenderingOff) continue;
+                r.forceRenderingOff = true;
+                list.Add(r);
+            }
+            _hiddenPlayerRenderers = list.ToArray();
+        }
+        else
+        {
+            if (_hiddenPlayerRenderers == null) return;
+            foreach (var r in _hiddenPlayerRenderers)
+                if (r != null) r.forceRenderingOff = false;
+            _hiddenPlayerRenderers = null;
+        }
+    }
+
     private void SetMapCanvasEnabled(bool on)
     {
         if (!_mapCanvasResolved)
@@ -217,10 +259,12 @@ public class MapTableInteract : MonoBehaviour
 
             mainCam.position = Vector3.Lerp(savedCamPos, mapCameraPosition.position, smoothT);
             mainCam.rotation = Quaternion.Slerp(savedCamRot, mapCameraPosition.rotation, smoothT);
+            if (smoothT > 0.55f) SetPlayerHidden(true);
             yield return null;
         }
         mainCam.position = mapCameraPosition.position;
         mainCam.rotation = mapCameraPosition.rotation;
+        SetPlayerHidden(true);
 
         Cursor.visible = true;
         Cursor.lockState = CursorLockMode.None;
@@ -256,6 +300,7 @@ public class MapTableInteract : MonoBehaviour
         Camera cam2 = Camera.main;
         if (cam2 == null)
         {
+            SetPlayerHidden(false);
             isTransitioning = false;
             yield break;
         }
@@ -270,8 +315,10 @@ public class MapTableInteract : MonoBehaviour
 
             mainCam.position = Vector3.Lerp(mapCameraPosition.position, savedCamPos, smoothT);
             mainCam.rotation = Quaternion.Slerp(mapCameraPosition.rotation, savedCamRot, smoothT);
+            if (smoothT > 0.45f) SetPlayerHidden(false);
             yield return null;
         }
+        SetPlayerHidden(false);
 
         if (cameraFollow != null)
         {
@@ -307,6 +354,6 @@ public class MapTableInteract : MonoBehaviour
         if (targetAlpha < 0.5f) { cg.blocksRaycasts = false; cg.interactable = false; }
     }
 
-    private void OnDestroy() { IsMapActive = false; }
-    private void OnDisable() { IsMapActive = false; }
+    private void OnDestroy() { IsMapActive = false; SetPlayerHidden(false); }
+    private void OnDisable() { IsMapActive = false; SetPlayerHidden(false); }
 }
