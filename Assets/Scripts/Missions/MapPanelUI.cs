@@ -242,10 +242,10 @@ public class MapPanelUI : MonoBehaviour
 
             if (!isConfirmingUpgrade)
             {
-                if (passiveWoodText != null) passiveWoodText.text = $"+{levelData.passiveWood}/hr";
-                if (passiveStoneText != null) passiveStoneText.text = $"+{levelData.passiveStone}/hr";
-                if (passiveFoodText != null) passiveFoodText.text = $"+{levelData.passiveFood}/hr";
-                if (passiveDiamondText != null) passiveDiamondText.text = $"+{levelData.passiveDiamonds}/hr";
+                if (passiveWoodText != null) passiveWoodText.text = $"+{levelData.passiveWood}{LocalizationManager.Tr("PER_HOUR")}";
+                if (passiveStoneText != null) passiveStoneText.text = $"+{levelData.passiveStone}{LocalizationManager.Tr("PER_HOUR")}";
+                if (passiveFoodText != null) passiveFoodText.text = $"+{levelData.passiveFood}{LocalizationManager.Tr("PER_HOUR")}";
+                if (passiveDiamondText != null) passiveDiamondText.text = $"+{levelData.passiveDiamonds}{LocalizationManager.Tr("PER_HOUR")}";
 
                 // Вмикаємо/Вимикаємо ЦІЛІ БЛОКИ (зсув списку)
                 if (passiveWoodItem != null) passiveWoodItem.SetActive(levelData.passiveWood > 0);
@@ -571,10 +571,10 @@ public class MapPanelUI : MonoBehaviour
 
         string arrowCol = ColorToHex(ColorblindPalette.Good(affordableColor));
 
-        if (passiveWoodText) passiveWoodText.text = $"{currentData.passiveWood} <color={arrowCol}>→ {nextData.passiveWood}</color>/hr";
-        if (passiveStoneText) passiveStoneText.text = $"{currentData.passiveStone} <color={arrowCol}>→ {nextData.passiveStone}</color>/hr";
-        if (passiveFoodText) passiveFoodText.text = $"{currentData.passiveFood} <color={arrowCol}>→ {nextData.passiveFood}</color>/hr";
-        if (passiveDiamondText) passiveDiamondText.text = $"{currentData.passiveDiamonds} <color={arrowCol}>→ {nextData.passiveDiamonds}</color>/hr";
+        if (passiveWoodText) passiveWoodText.text = $"{currentData.passiveWood} <color={arrowCol}>→ {nextData.passiveWood}</color>{LocalizationManager.Tr("PER_HOUR")}";
+        if (passiveStoneText) passiveStoneText.text = $"{currentData.passiveStone} <color={arrowCol}>→ {nextData.passiveStone}</color>{LocalizationManager.Tr("PER_HOUR")}";
+        if (passiveFoodText) passiveFoodText.text = $"{currentData.passiveFood} <color={arrowCol}>→ {nextData.passiveFood}</color>{LocalizationManager.Tr("PER_HOUR")}";
+        if (passiveDiamondText) passiveDiamondText.text = $"{currentData.passiveDiamonds} <color={arrowCol}>→ {nextData.passiveDiamonds}</color>{LocalizationManager.Tr("PER_HOUR")}";
     }
 
     private IEnumerator ShakePanel()
