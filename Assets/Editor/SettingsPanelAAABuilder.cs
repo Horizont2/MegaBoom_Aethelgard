@@ -990,7 +990,10 @@ public class SettingsPanelAAABuilder : EditorWindow
         tplRT.anchorMin = new Vector2(0f, 0f);
         tplRT.anchorMax = new Vector2(1f, 0f);
         tplRT.pivot = new Vector2(0.5f, 1f);
-        tplRT.sizeDelta = new Vector2(0f, 150f);
+        // Room for seven 24 px rows (the language list) with no scrollbar;
+        // TMP shrinks the list again for shorter dropdowns. At 150 px the
+        // seventh language was hidden below the edge.
+        tplRT.sizeDelta = new Vector2(0f, 200f);
         tplRT.anchoredPosition = new Vector2(0f, 2f);
         Image tplImg = tplGO.GetComponent<Image>();
         tplImg.color = new Color(colTrack.r, colTrack.g, colTrack.b, 0.98f);
