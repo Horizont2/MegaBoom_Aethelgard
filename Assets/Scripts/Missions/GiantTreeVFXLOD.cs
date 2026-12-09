@@ -295,7 +295,23 @@ public class GiantTreeVFXLOD : MonoBehaviour
         {
             if (on)
             {
-                treeLodGroup.enabled = true;   // re-selects the one correct LOD
+                // ==== THE LODGROUP DOES NOT TURN RENDERERS BACK ON ====
+                //
+                // Hiding switches every LOD renderer off as well as the group.
+                // Showing used to switch only the group back on, on the belief
+                // that it "re-selects the one correct LOD". It does pick the
+                // LOD, but only among renderers that are enabled, and nothing
+                // here enabled them again. So a giant tree that had once been
+                // past the cull distance stayed invisible for the rest of the
+                // region while its trunk collider stayed solid: an invisible
+                // wall several metres wide, ringed by its own stumps.
+                //
+                // With the group on, enabling every LOD renderer is safe: the
+                // group still draws exactly one LOD of them.
+                if (treeRenderers != null)
+                    for (int i = 0; i < treeRenderers.Length; i++)
+                        if (treeRenderers[i] != null) treeRenderers[i].enabled = true;
+                treeLodGroup.enabled = true;
             }
             else
             {
