@@ -132,8 +132,14 @@ public class LoreReader : MonoBehaviour
     {
         if (s_open == this)
         {
-            // Only hand time back if nothing else has taken it meanwhile.
-            if (Time.timeScale == 0f) Time.timeScale = _prevTimeScale > 0f ? _prevTimeScale : 1f;
+            // Hand back exactly what was there, if nothing else has taken time
+            // meanwhile. A page opened over a frozen world (it should not be)
+            // only unfreezes it when nothing that legitimately freezes it is up.
+            if (Time.timeScale == 0f)
+            {
+                bool heldElsewhere = PauseSceneController.IsPauseActive || LevelUpManager.IsMenuOpen;
+                Time.timeScale = _prevTimeScale > 0f ? _prevTimeScale : (heldElsewhere ? 0f : 1f);
+            }
             s_open = null;
             s_closedFrame = Time.frameCount;
         }

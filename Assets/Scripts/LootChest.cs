@@ -144,6 +144,10 @@ public class LootChest : MonoBehaviour
     private IEnumerator OpenSequence()
     {
         isInteracted = true;
+        // Where it stands NOW. A chest that rose out of the ground (the buried
+        // cache) was still underground when Start ran, and shaking back to that
+        // spot sank it — and its loot — 1.3 m into the earth.
+        originalPos = transform.position;
         Raise(Opened, nameof(Opened));
 
         // Правильний звук відкриття скрині замість перевикористаного

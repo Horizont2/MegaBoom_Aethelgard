@@ -47,8 +47,16 @@ public class WoundedScout : MonoBehaviour
 
     private void Update()
     {
-        if (_fed || _talking || _npc == null) return;
+        if (_fed || _npc == null) return;
         var pc = RegionEventSites.Player;
+        if (_talking)
+        {
+            // Walked off mid-conversation (or died): he lets them go, and the
+            // replies close with them, as at the merchant's stall.
+            if (pc == null || pc.IsDead || !RegionEventSites.InRange(pc.transform, _npc.position, TalkRange + 4f))
+                EndTalk();
+            return;
+        }
         if (pc == null || pc.IsDead) return;
         Vector3 at = _npc.position;
 
@@ -70,6 +78,14 @@ public class WoundedScout : MonoBehaviour
             }
         }
         if (near && Input.GetKeyDown(KeyCode.E)) StartCoroutine(Talk());
+    }
+
+    private void EndTalk()
+    {
+        StopAllCoroutines();
+        DialogueChoices.Close();
+        ConversationStage.End();
+        _talking = false;
     }
 
     private IEnumerator Say(string line, string reply)

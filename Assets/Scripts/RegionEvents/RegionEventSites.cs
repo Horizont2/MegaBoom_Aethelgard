@@ -129,11 +129,15 @@ public static class RegionEventSites
     }
 
     // Levels a small pad under an event so its props do not stand on a slant.
-    public static Vector3 Level(Vector3 site, float radius)
+    //
+    // The generator's blend is added OUTSIDE the flat radius, so the ground is
+    // reshaped out to radius + blend. Keep that sum short of anything that must
+    // not move — a roadside pad 9 m from a 5 m road has 6.5 m before the road.
+    public static Vector3 Level(Vector3 site, float radius, float blend)
     {
         var gen = Generator;
         if (gen == null) return site;
-        gen.FlattenTerrainRobust(site, radius, radius * 1.8f, site.y);
+        gen.FlattenTerrainRobust(site, radius, Mathf.Max(0.5f, blend), site.y);
         return OnGround(site);
     }
 

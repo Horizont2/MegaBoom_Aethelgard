@@ -29,8 +29,10 @@ public class LoreScroll : MonoBehaviour
         if (_read) return;
         var pc = RegionEventSites.Player;
         if (pc == null) return;
+        // Not while the world is stopped (pause, level-up choice, a tutorial
+        // panel): the page would hand time back to the game behind the menu.
         bool near = RegionEventSites.InRange(pc.transform, transform.position, readRange)
-                    && !LoreReader.IsOpen && !DialogueChoices.IsOpen;
+                    && !LoreReader.IsOpen && !DialogueChoices.IsOpen && Time.timeScale > 0f;
         if (near) s_nearFrame = Time.frameCount;
         if (near != _promptShown)
         {

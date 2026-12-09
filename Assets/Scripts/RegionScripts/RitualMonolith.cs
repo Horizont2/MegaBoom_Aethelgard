@@ -135,6 +135,7 @@ public class RitualMonolith : MonoBehaviour
         if (target == null || dist > target.interactRange)
         {
             CancelChannel(showBar: false);
+            HidePromptIfShown();
             return;
         }
 
@@ -161,7 +162,8 @@ public class RitualMonolith : MonoBehaviour
         else
         {
             CancelChannel(showBar: true);
-            HidePromptIfShown();
+            // No hide first: ShowPrompt skips a repeat of the same text, and
+            // hiding every frame restarted its typing so the box stayed empty.
             if (GlobalHUD.Instance != null)
             {
                 GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("RITUAL_PROMPT", braziers.Length - _lit));

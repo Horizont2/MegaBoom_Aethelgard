@@ -17,6 +17,7 @@ public class CampNPC_Elias : MonoBehaviour
 
     private Transform playerTransform;
     private bool _remarked;
+    private bool _remarking;   // a passing remark, not a conversation: walking on does not cut it
 
     private bool isPlayerInRange = false;
     private bool isTalking = false;
@@ -69,7 +70,7 @@ public class CampNPC_Elias : MonoBehaviour
                 UpdateNPCState();
             }
         }
-        else
+        else if (!_remarking)
         {
             if (playerTransform != null && Vector3.Distance(transform.position, playerTransform.position) > dialogueBreakDistance)
             {
@@ -123,11 +124,11 @@ public class CampNPC_Elias : MonoBehaviour
 
     private void OnTriggerEnter(Collider other)
     {
-        if (other.CompareTag("Player") && !isTalking)
-        {
-            isPlayerInRange = true;
-            if (GlobalHUD.Instance != null) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_TALK_ELIAS"));
-        }
+        if (!other.CompareTag("Player")) return;
+        // Always remember the player is here — a talk or a remark in progress
+        // only holds the prompt back; the end of it shows the prompt again.
+        isPlayerInRange = true;
+        if (!isTalking && GlobalHUD.Instance != null) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_TALK_ELIAS"));
     }
 
     private void OnTriggerExit(Collider other)
@@ -433,7 +434,6 @@ public class CampNPC_Elias : MonoBehaviour
     private IEnumerator RemarkRoutine()
     {
         var heard = RegionChronicle.Read();
-        RegionChronicle.Clear();
         string firstId = null, line = null;
         foreach (var r in s_remarks)
         {
@@ -445,11 +445,15 @@ public class CampNPC_Elias : MonoBehaviour
         if (line == null) yield break;
 
         isTalking = true;
+        _remarking = true;
         _subtitleSeq = SubtitleGuard.Claim();
         if (GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
         if (playerTransform != null) StartCoroutine(SmoothFacePlayer());
 
         yield return StartCoroutine(ShowSubtitle(line, 4.2f));
+        // Only now is the news told; a remark lost to a scene change is kept
+        // for the next visit.
+        RegionChronicle.Clear();
         if (firstId != RegionChronicle.LetterRead && heard.Contains(RegionChronicle.LetterRead))
             yield return StartCoroutine(ShowSubtitle(LetterAside, 3.4f));
 
@@ -458,6 +462,7 @@ public class CampNPC_Elias : MonoBehaviour
             subtitleText.text = "";
             subtitleText.ForceMeshUpdate();
         }
+        _remarking = false;
         isTalking = false;
         UpdateNPCState();
         if (isPlayerInRange && GlobalHUD.Instance != null) GlobalHUD.Instance.ShowPrompt(LocalizationManager.Tr("PROMPT_TALK_ELIAS"));
@@ -571,6 +576,7 @@ public class CampNPC_Elias : MonoBehaviour
         }
 
         isTalking = false;
+        _remarking = false;
         ConversationStage.End();
         UpdateNPCState();
     }

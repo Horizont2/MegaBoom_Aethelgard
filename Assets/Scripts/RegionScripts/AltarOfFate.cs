@@ -352,18 +352,18 @@ public class AltarOfFate : MonoBehaviour
 
     private IEnumerator CurseRoutine(PlayerController pc)
     {
-        // Multiplicative and restored to what it WAS, not to a constant — the
-        // player may have upgrades on their speed, and a curse that hands back
-        // the prefab default would quietly delete them.
-        float before = pc.moveSpeed;
-        pc.moveSpeed = before * curseSlow;
+        // Taken off as an amount and given back as the same amount, the way
+        // Wrath does it: restoring a snapshot would also undo a Speed card
+        // picked during the curse.
+        float slow = pc.moveSpeed * (1f - curseSlow);
+        pc.moveSpeed -= slow;
         float t = 0f;
         while (t < curseSeconds && pc != null)
         {
             t += Time.deltaTime;
             yield return null;
         }
-        if (pc != null) pc.moveSpeed = before;
+        if (pc != null) pc.moveSpeed += slow;
     }
 
     private void DoAmbush()
@@ -462,15 +462,17 @@ public class AltarOfFate : MonoBehaviour
         // No new movement code, and anything that spawns DURING the window is
         // swept up too, which is what makes it feel like an anomaly rather than
         // a scripted collection.
-        float before = pc.pickupRadius;
-        pc.pickupRadius = magnetRadius;
+        // Added as an amount and removed as the same amount, so a Pickup Radius
+        // card chosen while the magnet runs (it often triggers a level-up) is kept.
+        float boost = Mathf.Max(0f, magnetRadius - pc.pickupRadius);
+        pc.pickupRadius += boost;
         float t = 0f;
         while (t < magnetSeconds && pc != null)
         {
             t += Time.deltaTime;
             yield return null;
         }
-        if (pc != null) pc.pickupRadius = before;
+        if (pc != null) pc.pickupRadius -= boost;
     }
 
     // ---- shared ---------------------------------------------------------------

@@ -69,6 +69,7 @@ public class TreasureDigSite : MonoBehaviour
         _progress += Time.deltaTime / Mathf.Max(0.5f, digSeconds);
         if (GlobalHUD.Instance != null)
             GlobalHUD.Instance.ShowObjectiveBar(LocalizationManager.Tr("DIGGING"), _progress, new Color(0.78f, 0.6f, 0.36f));
+        _barShownAt = Time.unscaledTime;
 
         if (Time.time >= _nextClod)
         {
@@ -214,8 +215,22 @@ public class TreasureDigSite : MonoBehaviour
         return e != null ? e.icon : null;
     }
 
+    // The bar is taken down a moment after the last frame that showed it, the
+    // way the reliquaries do it: letting go, a hit, finishing and walking off
+    // all stop showing it, so none of them needs its own teardown.
+    private float _barShownAt = -1f;
+
+    private void LateUpdate()
+    {
+        if (_barShownAt < 0f || Time.unscaledTime - _barShownAt < 0.25f) return;
+        _barShownAt = -1f;
+        if (GlobalHUD.Instance != null) GlobalHUD.Instance.HideObjectiveBar();
+    }
+
     private void OnDisable()
     {
+        if (_barShownAt >= 0f && GlobalHUD.Instance != null) GlobalHUD.Instance.HideObjectiveBar();
+        _barShownAt = -1f;
         if (_promptShown && GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
         _promptShown = false;
         if (_chest != null) _chest.Opened -= OnChestOpened;

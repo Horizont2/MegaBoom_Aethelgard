@@ -92,7 +92,9 @@ public class RegionEventsDirector : MonoBehaviour
         if (_huntAt < 0f || Time.time < _huntAt) return;
         // Not on top of something else: a totem fight, a conversation, a
         // night that is nearly over.
+        // Nor on the region-conquered sequence, or while a letter is open.
         bool busy = RegionTotem.AnyCaptureFightRunning || DialogueChoices.IsOpen || NightHunt.Running
+                    || RegionManager.CinematicActive || RegionVictoryScreen.IsShowing || LoreReader.IsOpen
                     || (_clock.timeOfDay > 3.5f && _clock.timeOfDay < 5f);
         var pc = RegionEventSites.Player;
         if (pc == null || pc.IsDead || busy) { _huntAt = Time.time + 8f; return; }
@@ -111,7 +113,7 @@ public class RegionEventsDirector : MonoBehaviour
             GameLog.Info("[RegionEvents] No roadside spot for the merchant in this region.");
             return;
         }
-        site = RegionEventSites.Level(site, 4.5f);
+        site = RegionEventSites.Level(site, 3.5f, 2f);   // 5.5 m in all, short of the road edge at 6.5 m
 
         var root = new GameObject("Wandering Merchant").transform;
         root.position = site;
@@ -177,10 +179,12 @@ public class RegionEventsDirector : MonoBehaviour
         root.position = site;
         root.rotation = Quaternion.Euler(0f, Random.Range(0f, 360f), 0f);
 
-        RegionEventSites.Place(_set.campfirePrefab, root, Vector3.zero, 0f);
-        RegionEventSites.Place(_set.bedrollPrefab, root, new Vector3(-1.8f, 0f, 0.6f), 70f);
-        RegionEventSites.Place(_set.backpackPrefab, root, new Vector3(1.4f, 0f, 1.1f), -30f);
-        RegionEventSites.Place(_set.lanternPrefab, root, new Vector3(1.6f, 0f, -0.8f), 0f);
+        // Set down by their own meshes and along the slope, so on a hillside
+        // the bedroll lies on the grass instead of hanging off the downhill side.
+        RegionEventSites.PlaceSettled(_set.campfirePrefab, root, Vector3.zero, 0f, 1f, 0.02f, followSlope: true);
+        RegionEventSites.PlaceSettled(_set.bedrollPrefab, root, new Vector3(-1.8f, 0f, 0.6f), 70f, 1f, 0.01f, followSlope: true);
+        RegionEventSites.PlaceSettled(_set.backpackPrefab, root, new Vector3(1.4f, 0f, 1.1f), -30f, 1f, 0.02f, followSlope: true);
+        RegionEventSites.PlaceSettled(_set.lanternPrefab, root, new Vector3(1.6f, 0f, -0.8f), 0f, 1f, 0.02f, followSlope: true);
         // The scout who never came back — the reliquaries' remains, if the set has any.
         // His last letter, beside the pack.
         LoreFinds.Lay(_set.letterPrefab, root, new Vector3(1.0f, 0f, 1.75f), "LETTER_KICKER_SCOUT_CAMP");
