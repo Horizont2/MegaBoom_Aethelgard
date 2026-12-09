@@ -4236,8 +4236,23 @@ public class WorldGenerator : MonoBehaviour
 
                         if (groundClutterPrefabs != null && groundClutterPrefabs.Length > 0)
                         {
-                            if (!slopeResolved) { slopeResolved = true; slopeRotation = SlopeAt(normalizedX, normalizedZ); }
-                            SpawnNatureCluster(GetRandomPrefab(groundClutterPrefabs), obj.transform.position, bushContainer, 3, 6, 3f, true, slopeRotation, currentFoliageColor, currentTreeTexture, currentBushMat);
+                            // ==== A STUMP IS NOT A BUSH ====
+                            //
+                            // The clutter round a giant tree is stumps, sticks
+                            // and flowers, and it was dressed as foliage: the
+                            // bush material in autumn and winter, the tree
+                            // texture plus a leaf tint everywhere else. A stump
+                            // drawn with an alpha-clipped leaf sheet comes out as
+                            // shreds with holes through it, which is what the
+                            // "stretched bushes" were. Clutter keeps its own
+                            // material now; white only jitters its brightness.
+                            // Flowers are left out of snow.
+                            GameObject clutterPrefab = PickGroundClutter(isSnow);
+                            if (clutterPrefab != null)
+                            {
+                                if (!slopeResolved) { slopeResolved = true; slopeRotation = SlopeAt(normalizedX, normalizedZ); }
+                                SpawnNatureCluster(clutterPrefab, obj.transform.position, bushContainer, 3, 6, 3f, true, slopeRotation, Color.white, null, null);
+                            }
                         }
                     }
                     else if (currentTreeCount < maxTrees && randomSpawn > 0.65f)
@@ -4609,6 +4624,18 @@ public class WorldGenerator : MonoBehaviour
     // be instantiated — see the note in the scatter loop.
     private Quaternion SlopeAt(float nx, float nz)
         => Quaternion.FromToRotation(Vector3.up, terrain.terrainData.GetInterpolatedNormal(nx, nz));
+
+    private GameObject PickGroundClutter(bool snow)
+    {
+        for (int attempt = 0; attempt < 6; attempt++)
+        {
+            GameObject p = GetRandomPrefab(groundClutterPrefabs);
+            if (p == null) continue;
+            if (snow && p.name.IndexOf("flower", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
+            return p;
+        }
+        return null;
+    }
 
     private int SpawnNatureCluster(GameObject prefab, Vector3 centerPos, Transform container, int minCount, int maxCount, float radius, bool alignToSlope, Quaternion slopeRotation, Color tintColor, Texture2D biomeTexture = null, Material biomeMaterial = null)
     {
