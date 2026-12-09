@@ -86,8 +86,8 @@ public class RegionVictoryScreen : MonoBehaviour
         if (region == null) return list;
 
         // Icons come from the exploration index because that is where the
-        // project already keeps the three resource sprites resolved for runtime.
-        // A missing one costs the row its picture and nothing else.
+        // project already keeps the resource sprites resolved for runtime, the
+        // diamond included. A missing one costs the row its picture and nothing else.
         var set = ReliquarySet.Load();
         void Add(Sprite icon, string key, int amount, Color tint)
         {
@@ -98,7 +98,7 @@ public class RegionVictoryScreen : MonoBehaviour
         Add(set != null ? set.woodIcon : null, "Wood", region.woodReward, new Color(0.85f, 0.6f, 0.35f));
         Add(set != null ? set.stoneIcon : null, "Stone", region.stoneReward, new Color(0.8f, 0.8f, 0.85f));
         Add(set != null ? set.foodIcon : null, "Food", region.foodReward, new Color(0.7f, 0.95f, 0.5f));
-        Add(null, "Diamonds", region.diamondReward, new Color(0.7f, 0.85f, 1f));
+        Add(set != null ? set.diamondIcon : null, "Diamonds", region.diamondReward, new Color(0.7f, 0.85f, 1f));
 
         if (list.Count == 0)
             Debug.LogWarning($"[Victory] Region '{region.regionID}' pays no wood, stone, food or diamonds, so the " +
