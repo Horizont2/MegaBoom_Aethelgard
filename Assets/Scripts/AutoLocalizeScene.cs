@@ -25,6 +25,9 @@ using System.Collections.Generic;
 public class LocalizedLabelKey : MonoBehaviour
 {
     public string key;
+    // What the walker last wrote. If the label says anything else, somebody
+    // else wrote it since, and the walker must not put its old text back.
+    public string applied;
 }
 
 // Ticker MonoBehaviour that periodically re-triggers the scene walker.
@@ -92,6 +95,20 @@ public static class AutoLocalizeScene
             var s = SceneManager.GetSceneAt(i);
             if (s.isLoaded) TranslateScene(s);
         }
+
+        // ==== THE HUD LIVES WHERE THIS NEVER LOOKED ====
+        //
+        // SceneManager only lists ordinary scenes. HUD_Canvas is moved to
+        // DontDestroyOnLoad, and the settings panel is nested inside it — so
+        // every setting name and every tab stayed English whatever language
+        // was picked, although every one of them has a translation. The
+        // ticker object lives in that same scene, so its scene handle is the
+        // way in.
+        if (s_ticker != null)
+        {
+            var ddol = s_ticker.gameObject.scene;
+            if (ddol.IsValid() && ddol.isLoaded) TranslateScene(ddol);
+        }
     }
 
     // Exposed for the AutoLocalizeRepeater ticker.
@@ -116,6 +133,40 @@ public static class AutoLocalizeScene
         }
     }
 
+    // ==== ONLY EVER REPLACE TEXT THE WALKER ITSELF PUT THERE ====
+    //
+    // The key used to be captured once and re-applied every half second for
+    // good. A label that code rewrites — a description that follows the
+    // hovered option, a prompt, a dropdown caption — had its first text
+    // pinned and was flipped back to it twice a second. NoAutoLocalize was
+    // the patch for the ones that were noticed.
+    //
+    // Now the stored key is only trusted while the label still shows that
+    // key or the walker's own translation of it. Anything else means someone
+    // else wrote the label since: that text is taken as it is, translated if
+    // it is a key, and never reverted. Returns the text to show, or null to
+    // leave the label alone.
+    private static string Resolve(GameObject go, string current)
+    {
+        var stored = go.GetComponent<LocalizedLabelKey>();
+        string key;
+        if (stored != null && stored.key != null && (current == stored.key || current == stored.applied))
+            key = stored.key;
+        else
+            key = current;
+
+        if (string.IsNullOrWhiteSpace(key) || !LocalizationManager.HasKey(key))
+        {
+            if (stored != null) { stored.key = null; stored.applied = null; }
+            return null;
+        }
+        if (stored == null) stored = go.AddComponent<LocalizedLabelKey>();
+        string translated = LocalizationManager.Tr(key);
+        stored.key = key;
+        stored.applied = translated;
+        return translated;
+    }
+
     private static void TryTranslateTMP(TMP_Text label)
     {
         if (label == null) return;
@@ -127,33 +178,17 @@ public static class AutoLocalizeScene
         if (label.GetComponentInParent<NoAutoLocalize>() != null) return;
         // Already-translated labels carry the original key on a sibling
         // component. Re-use it for language changes.
-        var stored = label.GetComponent<LocalizedLabelKey>();
-        string key = stored != null ? stored.key : label.text;
-        if (string.IsNullOrWhiteSpace(key)) return;
-        if (!LocalizationManager.HasKey(key)) return;
-        if (stored == null)
-        {
-            stored = label.gameObject.AddComponent<LocalizedLabelKey>();
-            stored.key = key;
-        }
-        string translated = LocalizationManager.Tr(key);
-        if (label.text != translated) label.text = translated;
+        string current = label.text;
+        string translated = Resolve(label.gameObject, current);
+        if (translated != null && current != translated) label.text = translated;
     }
 
     private static void TryTranslateUgui(Text label)
     {
         if (label == null) return;
         if (label.GetComponentInParent<NoAutoLocalize>() != null) return;
-        var stored = label.GetComponent<LocalizedLabelKey>();
-        string key = stored != null ? stored.key : label.text;
-        if (string.IsNullOrWhiteSpace(key)) return;
-        if (!LocalizationManager.HasKey(key)) return;
-        if (stored == null)
-        {
-            stored = label.gameObject.AddComponent<LocalizedLabelKey>();
-            stored.key = key;
-        }
-        string translated = LocalizationManager.Tr(key);
-        if (label.text != translated) label.text = translated;
+        string current = label.text;
+        string translated = Resolve(label.gameObject, current);
+        if (translated != null && current != translated) label.text = translated;
     }
 }

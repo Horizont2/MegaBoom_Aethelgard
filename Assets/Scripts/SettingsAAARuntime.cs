@@ -36,7 +36,20 @@ public class SettingsAAARuntime : MonoBehaviour
     // Re-wire every button ourselves in OnEnable so the panel works
     // whether the user re-built it just now or loaded the saved scene.
     private void Awake() { Initialise(); }
-    private void OnEnable() { Initialise(); }
+    private void OnEnable()
+    {
+        Initialise();
+        LocalizationManager.OnLanguageChanged -= OnLanguageChanged;
+        LocalizationManager.OnLanguageChanged += OnLanguageChanged;
+    }
+    private void OnDisable() { LocalizationManager.OnLanguageChanged -= OnLanguageChanged; }
+
+    // Picking a language in this very panel has to re-letter the tabs at once.
+    private void OnLanguageChanged()
+    {
+        StripCategoryIconGlyphs();
+        SetDescription(defaultDescription);
+    }
 
     public void Initialise()
     {
@@ -207,17 +220,27 @@ public class SettingsAAARuntime : MonoBehaviour
             if (p == null || !p.name.StartsWith("Cat_")) continue;
             string current = lbl.text ?? "";
             string trimmed = current.Trim();
-            // Match every canonical category label, even when prefixed
-            // by an arbitrary single-char "icon" or stretched whitespace.
-            for (int i = 0; i < s_canonicalCategories.Length; i++)
+            // ==== THE TABS WERE WRITTEN IN ENGLISH, AFTER THE TRANSLATOR ====
+            //
+            // This padded every tab to "   GENERAL" and so on, which is not a
+            // key, so no language ever reached the category names. The tab
+            // is found by its English name, or by any language's name for it
+            // once it has been translated, and written back translated.
+            //
+            // Matched by the Cat_ object's name first, which never changes.
+            string canonical = null;
+            for (int i = 0; i < s_canonicalCategories.Length && canonical == null; i++)
+                if (p.name.Equals("Cat_" + s_canonicalCategories[i], System.StringComparison.OrdinalIgnoreCase))
+                    canonical = s_canonicalCategories[i];
+            for (int i = 0; i < s_canonicalCategories.Length && canonical == null; i++)
             {
-                if (trimmed.EndsWith(s_canonicalCategories[i]))
-                {
-                    string clean = "   " + s_canonicalCategories[i];
-                    if (current != clean) lbl.text = clean;
-                    break;
-                }
+                if (trimmed.EndsWith(s_canonicalCategories[i])
+                    || trimmed.EndsWith(LocalizationManager.Tr(s_canonicalCategories[i])))
+                    canonical = s_canonicalCategories[i];
             }
+            if (canonical == null) continue;
+            string clean = "   " + LocalizationManager.Tr(canonical);
+            if (current != clean) lbl.text = clean;
         }
     }
 
@@ -275,7 +298,7 @@ public class SettingsAAARuntime : MonoBehaviour
 
     public void ClearDescription()
     {
-        if (descriptionText != null) descriptionText.text = defaultDescription;
+        SetDescription(defaultDescription);
     }
 
     public void Apply()
