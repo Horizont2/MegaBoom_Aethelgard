@@ -24,7 +24,11 @@ public class GrenadeLogic : MonoBehaviour
     private CameraFollow mainCameraScript;
     private MeshRenderer meshRenderer;
 
-    private static readonly Collider[] s_explosionBuffer = new Collider[64];
+    // Large on purpose. Sixty-four filled up in a crowd or in a thicket — every
+    // bush carries trigger colliders and a summoner's minions stand round it —
+    // and anything past the sixty-fourth collider took nothing. See the second
+    // pass in Explode.
+    private static readonly Collider[] s_explosionBuffer = new Collider[512];
     // Dedupe set so an enemy with several child colliders only takes one hit
     // per explosion.
     private static readonly HashSet<IDamageable> s_hitThisBlast = new HashSet<IDamageable>();
@@ -185,6 +189,35 @@ public class GrenadeLogic : MonoBehaviour
                     }
                 }
             }
+        }
+
+        // ==== NOBODY STANDING IN THE BLAST IS MISSED ====
+        //
+        // Mages reported taking no grenade damage. The collider pass above only
+        // sees what the overlap query returns, and that depends on colliders:
+        // the buffer filling up among bushes and summoned minions, or a body
+        // collider that is off or offset mid-cast. So every living enemy whose
+        // body is inside the radius is checked directly as well, by distance,
+        // and hit once if the first pass missed it.
+        foreach (var ai in FindObjectsByType<EnemyAI>(FindObjectsSortMode.None))
+        {
+            if (ai == null || ai.IsDead || !ai.isActiveAndEnabled) continue;
+            if (s_hitThisBlast.Contains(ai)) continue;
+            Vector3 d = ai.transform.position - transform.position;
+            if (Mathf.Abs(d.y) > 3.5f) continue;
+            d.y = 0f;
+            if (d.sqrMagnitude > (explosionRadius + 0.5f) * (explosionRadius + 0.5f)) continue;
+            s_hitThisBlast.Add(ai);
+            Vector3 push = d.sqrMagnitude > 0.0001f ? d.normalized : Vector3.forward;
+            ai.TakeDamage(new DamageInfo
+            {
+                Amount = damage,
+                IsCritical = false,
+                PushDirection = push,
+                KnockbackForce = 15f,
+                StunDuration = 1.5f,
+                HitPoint = ai.transform.position + Vector3.up
+            });
         }
 
         if (meshRenderer != null) meshRenderer.enabled = false;

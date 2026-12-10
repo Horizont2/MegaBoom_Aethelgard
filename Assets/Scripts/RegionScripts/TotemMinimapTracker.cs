@@ -101,10 +101,14 @@ public class TotemMinimapTracker : MonoBehaviour
             Vector3 relPos = totem.transform.position - player.position;
             Vector2 uiPos = new Vector2(relPos.x, relPos.z) * pixelsPerMeter;
 
-            if (uiPos.magnitude > minimapRadius)
-            {
-                uiPos = uiPos.normalized * minimapRadius;
-            }
+            // Pinned to the rim when out of view, and smaller and dimmer the
+            // further off the totem is — the same rule as every other minimap
+            // icon (MinimapRim). This tracker was the one that never got it.
+            uiPos = MinimapRim.Place(uiPos, minimapRadius, out float rimScale, out float rimAlpha);
+            iconRect.localScale = new Vector3(rimScale, rimScale, 1f);
+            var group = iconRect.GetComponent<CanvasGroup>();
+            if (group == null) group = iconRect.gameObject.AddComponent<CanvasGroup>();
+            group.alpha = rimAlpha;
 
             iconRect.anchoredPosition = uiPos;
         }
