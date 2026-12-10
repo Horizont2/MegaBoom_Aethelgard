@@ -205,6 +205,25 @@ public class EnemyAI : MonoBehaviour, IDamageable
     // is the decision the fight was missing.
     public bool IsPreparingAttack => isPreparingAttack;
 
+    // ==== A PUNISH IS A READ, NOT A COINCIDENCE ====
+    //
+    // PlayerController paid PUNISH (+50% damage, a long stagger, the crit
+    // sound) for any hit on an enemy whose IsPreparingAttack was set. That flag
+    // covers the whole wind-up AND the recovery after the blow, on every enemy,
+    // whoever it is swinging at. In a crowd somebody is always winding up, and
+    // the melee sphere catches several bodies at once, so nearly every swing
+    // came back as a punish and the word stopped meaning anything.
+    //
+    // A punish now needs the thing it is named for: a wind-up aimed at the
+    // player, still in its telegraph (not the recovery after the hit), and
+    // visible for long enough that answering it was a choice — the first 30%
+    // of the tell is too early to have been read.
+    private float _punishWindowOpens = -1f;
+    private float _punishWindowCloses = -1f;
+    public bool IsPunishable => isPreparingAttack
+                                && Time.time >= _punishWindowOpens
+                                && Time.time < _punishWindowCloses;
+
     private float TelegraphScale
     {
         get
@@ -2925,6 +2944,18 @@ public class EnemyAI : MonoBehaviour, IDamageable
         // reaction to nothing, and it makes the real ones worthless.
         bool aimedAtPlayer = currentTargetDamageable == null
                              || (playerTarget != null && ReferenceEquals(currentTargetDamageable, playerTarget));
+
+        // The punish window: see IsPunishable. Time-based, so a swing that is
+        // cancelled by a stagger simply lets it run out.
+        if (aimedAtPlayer)
+        {
+            _punishWindowOpens = Time.time + telegraph * 0.3f;
+            _punishWindowCloses = Time.time + telegraph;
+        }
+        else
+        {
+            _punishWindowOpens = _punishWindowCloses = -1f;
+        }
 
         if (aimedAtPlayer)
         {

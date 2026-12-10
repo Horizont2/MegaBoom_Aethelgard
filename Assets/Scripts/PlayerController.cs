@@ -1022,6 +1022,9 @@ public class PlayerController : MonoBehaviour, IDamageable
     // So the DECISION is recorded when the guard goes up, and the contact frame
     // only reads it. The flag clears when the next swing starts.
     private bool _swingCancelled;
+    // At most one PUNISH per this many seconds — see the note in the melee hit.
+    private const float PunishCooldown = 1.25f;
+    private float _nextPunishAllowed;
 
     public void CancelSwing()
     {
@@ -2465,7 +2468,11 @@ public class PlayerController : MonoBehaviour, IDamageable
                 var foe = damageable as EnemyAI;
                 if (foe != null && !foe.IsDead)
                 {
-                    punished = foe.IsPreparingAttack;
+                    // Only a real read counts (EnemyAI.IsPunishable), and only
+                    // one per beat: a sweep through three winding-up enemies is
+                    // one punish, not three, and the next needs a fresh read.
+                    punished = foe.IsPunishable && Time.time >= _nextPunishAllowed;
+                    if (punished) _nextPunishAllowed = Time.time + PunishCooldown;
 
                     Vector3 toMe = transform.position - foe.transform.position; toMe.y = 0f;
                     Vector3 fwd = foe.transform.forward; fwd.y = 0f;
