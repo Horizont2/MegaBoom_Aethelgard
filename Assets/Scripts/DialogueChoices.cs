@@ -36,6 +36,9 @@ public class DialogueChoices : MonoBehaviour
     private bool _prevVisible;
     private Coroutine _fade;
     private int _cancelIndex = -1;
+    private Canvas _canvas;
+    private Vector3 _lastPointer;
+    private bool _syncPointer;
 
     public static bool IsOpen => s_inst != null && s_inst._open;
     // True on the frame the replies closed, so the Escape that picked "leave"
@@ -91,6 +94,7 @@ public class DialogueChoices : MonoBehaviour
 
     private void Awake()
     {
+        _canvas = GetComponentInParent<Canvas>();
         if (group != null) { group.alpha = 0f; group.interactable = false; group.blocksRaycasts = false; }
         for (int i = 0; i < options.Length; i++)
         {
@@ -137,6 +141,7 @@ public class DialogueChoices : MonoBehaviour
         _open = true;
         if (EventSystem.current != null && _count > 0 && options[0] != null)
             EventSystem.current.SetSelectedGameObject(options[0].gameObject);
+        _syncPointer = true;
 
         var am = AudioManager.Instance;
         if (am != null && am.HasEvent(AudioID.Dialogue_ChoiceShow)) am.PlayUI(AudioID.Dialogue_ChoiceShow);
@@ -150,10 +155,35 @@ public class DialogueChoices : MonoBehaviour
         // has to stay clickable for as long as it is on screen.
         if (Cursor.lockState != CursorLockMode.None) Cursor.lockState = CursorLockMode.None;
         if (!Cursor.visible) Cursor.visible = true;
+        FollowPointer();
 
         for (int i = 0; i < _count; i++)
             if (Input.GetKeyDown(KeyCode.Alpha1 + i) || Input.GetKeyDown(KeyCode.Keypad1 + i)) { Pick(i); return; }
         if (_cancelIndex >= 0 && _cancelIndex < _count && Input.GetKeyDown(KeyCode.Escape)) Pick(_cancelIndex);
+    }
+
+    // The lit reply follows the mouse. Unity ranks Selected above Highlighted,
+    // so the first reply - pre-selected above for the keys and the pad - never
+    // took the hover art under the mouse while the others did. The prefab now
+    // gives Selected the same hover sprite, and pointing at a reply makes it
+    // the selected one, so exactly one reply is lit whichever way it is chosen.
+    private void FollowPointer()
+    {
+        Vector3 pointer = Input.mousePosition;
+        if (!_syncPointer && pointer == _lastPointer) return;
+        _syncPointer = false;
+        _lastPointer = pointer;
+        var es = EventSystem.current;
+        if (es == null || (group != null && !group.interactable)) return;
+        Camera cam = _canvas != null && _canvas.renderMode != RenderMode.ScreenSpaceOverlay ? _canvas.worldCamera : null;
+        for (int i = 0; i < _count; i++)
+        {
+            var option = options[i];
+            if (option == null || !option.interactable) continue;
+            if (!RectTransformUtility.RectangleContainsScreenPoint((RectTransform)option.transform, pointer, cam)) continue;
+            if (es.currentSelectedGameObject != option.gameObject) es.SetSelectedGameObject(option.gameObject);
+            return;
+        }
     }
 
     private void Pick(int i)
