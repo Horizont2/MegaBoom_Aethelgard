@@ -20,6 +20,10 @@ public class MercenaryCampaign
     public int cachedRewardOnWin;
     // Filled at resolve — kept for BattleResultPanel to consume.
     public bool resolved;
+    // The first company the player ever sends is the guide's lesson in how
+    // deploying works, so that one cannot be lost. See
+    // MercenaryCampaignManager.NextDeployIsGuaranteed.
+    public bool guaranteedWin;
     public bool won;
     public int diamondsAwarded;
     public List<int> lostUnitUIDs = new List<int>();

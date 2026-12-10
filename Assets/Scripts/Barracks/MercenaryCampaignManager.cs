@@ -123,6 +123,17 @@ public class MercenaryCampaignManager : MonoBehaviour
         return base_ * BattleResolver.TacticTravelMultiplier(tactic);
     }
 
+    // ==== THE LESSON CANNOT BE FAILED ====
+    //
+    // The camp guide's "send an army" step is where the player learns what a
+    // deployment is. It sends the three militia the guide just had them hire
+    // against the second region, and the forecast for that read about 40%. A
+    // lesson with a 60% chance of wiping out the whole company teaches the
+    // player to stay away from the barracks. The first deployment ever made
+    // is therefore a certain win with nobody lost, and the forecast says so.
+    // Every deployment after it rolls the real odds.
+    public static bool NextDeployIsGuaranteed => PlayerPrefs.GetInt("MercFirstDeployed", 0) == 0;
+
     // Start a fresh campaign. Caller (PreBattlePanel) must have already
     // charged diamonds if any and confirmed the army list.
     public MercenaryCampaign StartCampaign(RegionData region, List<int> armyUIDs, CampaignTactic tactic)
@@ -146,6 +157,7 @@ public class MercenaryCampaignManager : MonoBehaviour
             returnDuration = ret,
             cachedEnemyStrength = region.enemyStrength,
             cachedRewardOnWin = region.autoBattleDiamondReward,
+            guaranteedWin = NextDeployIsGuaranteed,
         };
         active.Add(c);
 
@@ -204,6 +216,13 @@ public class MercenaryCampaignManager : MonoBehaviour
             c.cachedRewardOnWin,
             c.startTimeBinary
         );
+
+        if (c.guaranteedWin)
+        {
+            result.won = true;
+            result.lostUnitUIDs = new List<int>();
+            result.diamondReward = c.cachedRewardOnWin;
+        }
 
         c.won = result.won;
         c.lostUnitUIDs = result.lostUnitUIDs;

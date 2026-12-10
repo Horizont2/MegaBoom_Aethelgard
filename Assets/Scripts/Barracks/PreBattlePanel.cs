@@ -427,6 +427,17 @@ public class PreBattlePanel : MonoBehaviour
             winPct = Mathf.Clamp(baseWin, 0.05f, 0.95f);
         }
         if (chosen.Count == 0) winPct = 0f;
+        // The guide's first deployment is a certain win with no losses — see
+        // MercenaryCampaignManager.NextDeployIsGuaranteed — so the forecast
+        // has to say the same thing the resolver will do.
+        bool guaranteed = chosen.Count > 0 && preview.totalArmyScore > 0
+                          && MercenaryCampaignManager.NextDeployIsGuaranteed;
+        if (guaranteed)
+        {
+            winPct = 1f;
+            if (expectedCasualtiesText != null)
+                expectedCasualtiesText.text = LocalizationManager.Tr("MERC_EXPECTED_LOSSES_NONE");
+        }
         if (winProbabilityText != null)
             winProbabilityText.text = chosen.Count > 0 ? $"{Mathf.RoundToInt(winPct * 100f)}%" : "—";
         if (winProbabilityFillImage != null)
