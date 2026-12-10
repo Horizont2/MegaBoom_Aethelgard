@@ -97,6 +97,11 @@ public class TutorialHints : MonoBehaviour
         PlayerPrefs.SetInt(StorageKey(key), 1);
         PlayerPrefs.Save();
 
+        // Taught by doing: a small card with the keys and a few words that
+        // never stops the game (see Tutor). The panel stays for anything the
+        // card catalogue does not know.
+        if (Tutor.Handles(key)) { Tutor.Show(key, fallbackBody); return; }
+
         Enqueue(new HintRequest
         {
             key = key,
@@ -108,6 +113,7 @@ public class TutorialHints : MonoBehaviour
     /// <summary>Force-show a hint even if already seen. Useful for reminders.</summary>
     public void ShowAlways(string key, string fallbackBody = null, float fallbackDuration = -1f)
     {
+        if (Tutor.Handles(key)) { Tutor.Show(key, fallbackBody); return; }
         Enqueue(new HintRequest
         {
             key = key,

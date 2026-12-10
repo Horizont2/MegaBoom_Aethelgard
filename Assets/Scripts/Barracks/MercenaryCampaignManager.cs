@@ -407,9 +407,7 @@ public class MercenaryCampaignManager : MonoBehaviour
         if (TutorialHints.Instance != null)
         {
             TutorialHints.Instance.ShowIfNew("MercCampaignReturned",
-                c.won
-                    ? "Your army returned victorious! The region flips to Conquered, its neighbours unlock, and you can send new campaigns."
-                    : "Your army was defeated — fallen units are gone for good (permadeath). Hire replacements at the Barracks and try again.",
+                c.won ? "TUT_MERC_WON" : "TUT_MERC_LOST",
                 7f);
         }
 

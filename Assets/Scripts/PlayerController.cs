@@ -382,6 +382,9 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private bool isDead = false;
     public bool IsDead => isDead;
+    // Read by the tutorial cards to tick a step off when it has been done.
+    public bool IsDashing => isDashing;
+    public bool IsAimingGrenade => isAimingGrenade;
 
     private Transform visualModel;
     private bool wasGroundedLastFrame = true;
