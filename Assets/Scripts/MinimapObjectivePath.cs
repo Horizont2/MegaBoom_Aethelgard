@@ -45,6 +45,8 @@ public class MinimapObjectivePath : MonoBehaviour
     public float repathSeconds = 0.5f;
     public float targetRefreshSeconds = 1f;
     public float hideWithinMeters = 7f;
+    [Tooltip("While a capture fight runs, the route hides only within this distance of its target, so it never clutters the melee but always leads back.")]
+    public float captureFightHideWithin = 14f;
 
     private const int MinimapOnlyLayer = 10;
 
@@ -174,11 +176,19 @@ public class MinimapObjectivePath : MonoBehaviour
         _retarget -= Time.deltaTime;
         if (_retarget <= 0f) { _retarget = targetRefreshSeconds; _target = PickTarget(); }
 
-        bool show = _target != null && !RegionTotem.AnyCaptureFightRunning;
+        // During a capture fight the route used to vanish outright, on the
+        // grounds that the player is standing on the objective. They often are
+        // not: the anchors are spread round the totem, and a fight drags the
+        // player off it. The route now stays until they are close — to the
+        // next anchor while any stand, then back to the totem to hold it.
+        float hideWithin = RegionTotem.AnyCaptureFightRunning
+                         ? Mathf.Max(hideWithinMeters, captureFightHideWithin)
+                         : hideWithinMeters;
+        bool show = _target != null;
         if (show)
         {
             Vector3 d = _target.position - _player.position; d.y = 0f;
-            if (d.sqrMagnitude < hideWithinMeters * hideWithinMeters) show = false;
+            if (d.sqrMagnitude < hideWithin * hideWithin) show = false;
         }
         if (!show)
         {

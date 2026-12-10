@@ -204,6 +204,13 @@ public class RegionTotem : MonoBehaviour
 
         if (interactHintVFX != null) interactHintVFX.SetActive(true);
 
+        // Say what the region is for from the first second, not only once the
+        // player has stumbled into the anchors. The minimap route already
+        // points at the totem; this is the line that says why.
+        // Half a second late, because a region already won marks its totems
+        // purified from RegionManager's own Start, which may run after this.
+        if (!isStandalone) Invoke(nameof(AnnounceObjective), 0.5f);
+
         // Nudge the sky beam down along local Y so it visually plugs into the
         // totem instead of hanging above it. Done once in Start so it applies
         // whether the beam is triggered by purification or by re-entering an
@@ -213,6 +220,12 @@ public class RegionTotem : MonoBehaviour
             Vector3 lp = skyBeamVFX.transform.localPosition;
             skyBeamVFX.transform.localPosition = new Vector3(lp.x, lp.y + skyBeamYOffset, lp.z);
         }
+    }
+
+    private void AnnounceObjective()
+    {
+        if (isPurified || isActivated || _preGateSpawned || GlobalHUD.Instance == null) return;
+        GlobalHUD.Instance.SetLevelObjective(LocalizationManager.Tr("FIND AND PURIFY THE TOTEM"));
     }
 
     private void FindPlayer()

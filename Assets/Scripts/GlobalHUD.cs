@@ -849,6 +849,9 @@ public class GlobalHUD : MonoBehaviour
     {
         StartCoroutine(SyncCameraAndVolumeRoutine());
 
+        // The HUD survives the scene; last region's objective must not.
+        ClearRegionCard();
+
         // This HUD outlives the scene, so a boss left mid-fight by a scene
         // change would otherwise keep its slot claimed into the next one.
         bossOwner1 = null;
@@ -1485,8 +1488,96 @@ public class GlobalHUD : MonoBehaviour
             });
     }
 
-    public void SetLevelObjective(string message) { if (objectiveText != null) objectiveText.text = message; if (objectivePanelGroup != null) objectivePanelGroup.alpha = 1f; }
-    public void HideLevelObjective() { if (objectivePanelGroup != null && objectivePanelGroup.alpha > 0) StartCoroutine(HideObjectiveRoutine()); }
+    public void SetLevelObjective(string message)
+    {
+        if (objectiveText != null)
+        {
+            objectiveText.text = message;
+            if (objectivePanelGroup != null) objectivePanelGroup.alpha = 1f;
+            return;
+        }
+        ShowRegionCard(message);
+    }
+
+    public void HideLevelObjective()
+    {
+        if (objectivePanelGroup != null && objectivePanelGroup.alpha > 0) StartCoroutine(HideObjectiveRoutine());
+        // The region's objective is done, not withdrawn: strike it through the
+        // way a finished mission is, and let the next scene clear it.
+        if (_regionCard != null && _regionCard.gameObject.activeInHierarchy) _regionCard.CompleteMission();
+    }
+
+    // ==== EVERY TOTEM OBJECTIVE WAS WRITTEN INTO A LABEL THAT DOES NOT EXIST ====
+    //
+    // objectiveText and objectivePanelGroup are empty on HUD_Canvas, so every
+    // line the capture sends here — destroy the anchors 2/4, the shield is
+    // down, hold the totem 45%, slay the overlord — went nowhere. The player
+    // fought through the whole capture with nothing on screen saying what the
+    // fight was or how far along it was.
+    //
+    // The HUD already has the place objectives are read from: the mission
+    // cards in the top-left. So the region gets one of those cards, the same
+    // prefab the missions use, at the top of the same column. Its title is the
+    // region's name, and it animates in again whenever the stage changes, while
+    // a counter ticking inside a stage just updates the line.
+    private MissionUIElement _regionCard;
+    private string _regionCardStage;
+    private string _regionCardText;
+
+    private void ShowRegionCard(string message)
+    {
+        if (string.IsNullOrEmpty(message)) return;
+        if (_regionCard == null)
+        {
+            var mm = MissionManager.Instance;
+            if (mm == null || mm.missionUIPrefab == null || mm.missionUIParent == null) return;
+            var go = Instantiate(mm.missionUIPrefab, mm.missionUIParent, false);
+            go.name = "RegionObjectiveCard";
+            go.transform.SetAsFirstSibling();
+            _regionCard = go.GetComponent<MissionUIElement>();
+            if (_regionCard == null) { Destroy(go); return; }
+            _regionCardStage = null;
+            _regionCardText = null;
+        }
+        if (!_regionCard.gameObject.activeSelf) _regionCard.gameObject.SetActive(true);
+        if (message == _regionCardText) return;
+        _regionCardText = message;
+
+        string title = RegionCardTitle();
+        string stage = StageOf(message);
+        if (stage != _regionCardStage)
+        {
+            _regionCardStage = stage;
+            _regionCard.Setup(title, message, 0, 0);
+        }
+        else _regionCard.Relabel(title, message);
+    }
+
+    // The words without the numbers, so "2/4" becoming "3/4" or 45% becoming
+    // 46% is the same stage and only the line updates.
+    private static string StageOf(string message)
+    {
+        var sb = new System.Text.StringBuilder(message.Length);
+        foreach (char ch in message)
+            if (!char.IsDigit(ch) && ch != '%' && ch != '/') sb.Append(ch);
+        return sb.ToString().Trim();
+    }
+
+    private static string RegionCardTitle()
+    {
+        var region = GameManager.Instance != null ? GameManager.Instance.currentRegion : null;
+        if (region != null && !string.IsNullOrEmpty(region.regionName))
+            return LocalizationManager.Tr(region.regionName);
+        return LocalizationManager.Tr("Objective");
+    }
+
+    private void ClearRegionCard()
+    {
+        if (_regionCard != null) Destroy(_regionCard.gameObject);
+        _regionCard = null;
+        _regionCardStage = null;
+        _regionCardText = null;
+    }
 
     private IEnumerator HideObjectiveRoutine()
     {
