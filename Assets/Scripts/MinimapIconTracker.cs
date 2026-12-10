@@ -13,6 +13,8 @@ public class MinimapIconTracker : MonoBehaviour
 
     private Transform player;
     private RectTransform iconRect;
+    private Color _baseColor = Color.white;
+    private bool _baseColorCached;
     private float minimapRadius;
 
     private void Start()
@@ -62,10 +64,11 @@ public class MinimapIconTracker : MonoBehaviour
         Vector2 uiPos = new Vector2(relPos.x, relPos.z) * pixelsPerMeter;
 
         // 4. �������� �����, ���� ��'��� �� ������ ��������
-        if (uiPos.magnitude > minimapRadius)
-        {
-            uiPos = uiPos.normalized * minimapRadius;
-        }
+        // Pinned to the rim when it is out of view, smaller the further off.
+        uiPos = MinimapRim.Place(uiPos, minimapRadius, out float rimScale, out float rimAlpha);
+        iconRect.localScale = new Vector3(rimScale, rimScale, 1f);
+        if (!_baseColorCached) { _baseColor = iconImage.color; _baseColorCached = true; }
+        var col = _baseColor; col.a *= rimAlpha; iconImage.color = col;
 
         iconRect.anchoredPosition = uiPos;
     }

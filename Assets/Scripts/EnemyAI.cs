@@ -637,6 +637,23 @@ public class EnemyAI : MonoBehaviour, IDamageable
 
     public bool IsAggroed => isAggroed;
 
+    // An elite reads as an elite on the minimap too: the same dot, amber and
+    // a size up, so a pack with something dangerous in it is legible before
+    // the player is in it. Bosses carry their own larger crimson dot in their
+    // prefabs. Runs in Start because spawners flag elites after Instantiate.
+    private void StyleMinimapIcon()
+    {
+        if (!isElite || isBoss) return;
+        int minimapLayer = LayerMask.NameToLayer("MinimapOnly");
+        if (minimapLayer < 0) return;
+        foreach (var sr in GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr == null || sr.gameObject.layer != minimapLayer) continue;
+            sr.color = new Color(1f, 0.62f, 0.16f, 1f);
+            sr.transform.localScale *= 1.35f;
+        }
+    }
+
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
@@ -700,6 +717,7 @@ public class EnemyAI : MonoBehaviour, IDamageable
     private void Start()
     {
         mainCamTransform = CameraCache.MainTransform;
+        StyleMinimapIcon();
         // ==== ONE SCENE SEARCH, NOT ONE PER ENEMY ====
         //
         // A full FindFirstObjectByType per spawn, and a wave spawns several at

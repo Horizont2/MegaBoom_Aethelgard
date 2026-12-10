@@ -167,12 +167,15 @@ public class MapMarkerLayer : MonoBehaviour
             icon.color = c;
 
             var rt = icon.rectTransform;
-            rt.sizeDelta = new Vector2(entry.size, entry.size);
 
             Vector2 uiPos = new Vector2(rel.x, rel.z) * pixelsPerMetre;
             // Clamped to the rim, so something outside the minimap's view still
-            // tells you which way to walk instead of disappearing.
-            if (uiPos.magnitude > _radius) uiPos = uiPos.normalized * _radius;
+            // tells you which way to walk instead of disappearing — and smaller
+            // and dimmer the further off it is. See MinimapRim.
+            uiPos = MinimapRim.Place(uiPos, _radius, out float rimScale, out float rimAlpha);
+            rt.sizeDelta = new Vector2(entry.size, entry.size) * rimScale;
+            c.a *= rimAlpha;
+            icon.color = c;
             rt.anchoredPosition = uiPos;
         }
 

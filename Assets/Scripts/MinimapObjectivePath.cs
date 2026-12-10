@@ -33,13 +33,21 @@ using UnityEngine.SceneManagement;
 // Created automatically in any scene that has a minimap; nothing to wire.
 public class MinimapObjectivePath : MonoBehaviour
 {
+    // ==== A TRAIL OF DOTS, NOT A ROAD ====
+    //
+    // The route was a thick dashed band with a dark outline under it — the
+    // loudest thing on the minimap, louder than the player. It is now a single
+    // row of small round dots in the same warm gold, no outline, drifting
+    // slowly toward the objective: enough to follow, quiet enough to ignore.
     [Header("Look")]
-    public Color routeColor = new Color(1f, 0.72f, 0.28f, 0.95f);
-    public Color outlineColor = new Color(0.08f, 0.05f, 0.03f, 0.7f);
-    [Tooltip("Line width as a fraction of the minimap's visible height.")]
-    public float widthFraction = 0.022f;
-    [Tooltip("Dash scroll speed toward the objective, in dashes per second.")]
-    public float flowSpeed = 1.2f;
+    public Color routeColor = new Color(1f, 0.66f, 0.16f, 0.95f);
+    public Color outlineColor = new Color(0.08f, 0.05f, 0.03f, 0f);
+    [Tooltip("Dot size as a fraction of the minimap's visible height.")]
+    public float widthFraction = 0.016f;
+    [Tooltip("Gap between dots, as a multiple of the dot size.")]
+    public float dotSpacing = 2.4f;
+    [Tooltip("Drift speed toward the objective, in dots per second.")]
+    public float flowSpeed = 0.5f;
 
     [Header("Behaviour")]
     public float repathSeconds = 0.5f;
@@ -84,8 +92,8 @@ public class MinimapObjectivePath : MonoBehaviour
         _outline = MakeLine("RouteOutline", outlineColor, null, 0);
         _routeMat = new Material(UnlitShader());
         _route = MakeLine("Route", routeColor, _routeMat, 1);
-        _routeMat.mainTexture = DashTexture();
-        if (_routeMat.HasProperty("_BaseMap")) _routeMat.SetTexture("_BaseMap", DashTexture());
+        _routeMat.mainTexture = DotTexture();
+        if (_routeMat.HasProperty("_BaseMap")) _routeMat.SetTexture("_BaseMap", DotTexture());
     }
 
     private LineRenderer MakeLine(string name, Color c, Material mat, int order)
@@ -133,26 +141,26 @@ public class MinimapObjectivePath : MonoBehaviour
         mat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 50;
     }
 
-    // Soft-edged dashes: 60% dash, 40% gap along the line, feathered across it.
-    private static Texture2D DashTexture()
+    // One round dot per tile, anti-aliased. A tile is dotSpacing dot-widths
+    // long and one wide, so the dot is drawn as an ellipse in texture space
+    // and comes out round on the map. Built for the default spacing; the
+    // tiling below stretches it to whatever spacing is set.
+    private Texture2D DotTexture()
     {
         if (s_dash != null) return s_dash;
-        const int w = 64, h = 16;
+        const int h = 32;
+        int w = Mathf.Max(h, Mathf.RoundToInt(h * Mathf.Max(1f, dotSpacing)));
         s_dash = new Texture2D(w, h, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Bilinear };
         var px = new Color32[w * h];
+        float r = h * 0.5f;
         for (int y = 0; y < h; y++)
-        {
-            float v = Mathf.Abs((y + 0.5f) / h - 0.5f) * 2f;          // 0 centre .. 1 edge
-            float across = Mathf.Clamp01((1f - v) / 0.35f);
             for (int x = 0; x < w; x++)
             {
-                float u = (x + 0.5f) / w;
-                float along = Mathf.Clamp01(Mathf.Min(u, 0.6f - u) / 0.08f);   // dash 0..0.6 with soft ends
-                if (u > 0.6f) along = 0f;
-                byte a = (byte)Mathf.RoundToInt(255f * along * across);
-                px[y * w + x] = new Color32(255, 255, 255, a);
+                float dx = (x + 0.5f) - r, dy = (y + 0.5f) - r;
+                float d = Mathf.Sqrt(dx * dx + dy * dy);
+                float a = Mathf.Clamp01(r - 1f - d + 1f);   // one-pixel soft edge
+                px[y * w + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(255f * a));
             }
-        }
         s_dash.SetPixels32(px);
         s_dash.Apply(false, true);
         return s_dash;
@@ -209,7 +217,7 @@ public class MinimapObjectivePath : MonoBehaviour
         _route.widthMultiplier = width;
         _outline.widthMultiplier = width * 1.7f;
         _flow -= flowSpeed * Time.deltaTime;
-        Vector2 scale = new Vector2(1f / (width * 2.2f), 1f);
+        Vector2 scale = new Vector2(1f / (width * Mathf.Max(1f, dotSpacing)), 1f);
         if (_routeMat.HasProperty("_BaseMap"))
         {
             _routeMat.SetTextureScale("_BaseMap", scale);
@@ -254,7 +262,9 @@ public class MinimapObjectivePath : MonoBehaviour
         // The dark band under the dashes; sortingOrder keeps it beneath them.
         _outline.positionCount = count;
         _outline.SetPositions(_points);
-        _route.enabled = _outline.enabled = true;
+        _route.enabled = true;
+        // No band under the dots any more: the outline stays off.
+        _outline.enabled = false;
     }
 
     private void EnsureCapacity(int n)
