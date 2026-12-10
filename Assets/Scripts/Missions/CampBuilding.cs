@@ -293,8 +293,17 @@ public class CampBuilding : MonoBehaviour
             {
                 realModel.SetActive(true);
                 realModel.transform.localPosition = originalModelPos;
+                FinishAssembly();
             }
         }
+    }
+
+    // The plank-by-plank pieces give way to the real building.
+    private void FinishAssembly()
+    {
+        if (realModel == null) return;
+        var assembly = realModel.GetComponent<BuildAssembly>();
+        if (assembly != null) Destroy(assembly);
     }
 
     private void Update()
@@ -375,8 +384,21 @@ public class CampBuilding : MonoBehaviour
                             if (realModel != null)
                             {
                                 if (!realModel.activeSelf) realModel.SetActive(true);
-                                Vector3 startPos = originalModelPos - new Vector3(0, spawnDepth, 0);
-                                realModel.transform.localPosition = Vector3.Lerp(startPos, originalModelPos, progress);
+                                // Plank by plank (see BuildAssembly). The old
+                                // rise out of the ground is kept only for a
+                                // model whose mesh cannot be split.
+                                var assembly = realModel.GetComponent<BuildAssembly>();
+                                if (assembly == null) assembly = realModel.AddComponent<BuildAssembly>();
+                                if (assembly.Prepare())
+                                {
+                                    realModel.transform.localPosition = originalModelPos;
+                                    assembly.SetProgress(progress);
+                                }
+                                else
+                                {
+                                    Vector3 startPos = originalModelPos - new Vector3(0, spawnDepth, 0);
+                                    realModel.transform.localPosition = Vector3.Lerp(startPos, originalModelPos, progress);
+                                }
                             }
 
                             // SELF-COMPLETE once the build time has elapsed. The
@@ -888,6 +910,7 @@ public class CampBuilding : MonoBehaviour
         {
             realModel.SetActive(true);
             realModel.transform.localPosition = originalModelPos;
+            FinishAssembly();
         }
 
         float popTimer = 0f;
