@@ -38,6 +38,7 @@ GameObject:
   - component: {fileID: 4334483259697736}
   - component: {fileID: 33913004966063572}
   - component: {fileID: 23167336623585912}
+  - component: {fileID: 5541879643111107937}
   m_Layer: 0
   m_Name: Torch
   m_TagString: Untagged
@@ -4742,3 +4743,17 @@ ParticleSystemRenderer:
   m_Mesh2: {fileID: 0}
   m_Mesh3: {fileID: 0}
   m_MaskInteraction: 0
+--- !u!114 &5541879643111107937
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1850256477050470}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb32ea71eda94a6f9a6b9937dc810a43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireSmoke
+  density: 0.6
+  riseSeconds: 4

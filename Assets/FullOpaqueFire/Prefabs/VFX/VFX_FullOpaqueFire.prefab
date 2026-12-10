@@ -19629,6 +19629,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1196607183635266135}
   - component: {fileID: 8550347841338926600}
+  - component: {fileID: 8542917395625820111}
   m_Layer: 0
   m_Name: VFX_FullOpaqueFire
   m_TagString: Untagged
@@ -19671,3 +19672,17 @@ MonoBehaviour:
   fireColor: {r: 1, g: 0.33333334, b: 0, a: 1}
   fireIntensity: 1
   fireWindDirection: {x: 0, y: 0, z: 0}
+--- !u!114 &8542917395625820111
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8851461436730153582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fb32ea71eda94a6f9a6b9937dc810a43, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::FireSmoke
+  density: 1.4
+  riseSeconds: 4

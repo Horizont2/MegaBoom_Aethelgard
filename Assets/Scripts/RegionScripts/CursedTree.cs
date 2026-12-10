@@ -35,7 +35,7 @@ public class CursedTree : MonoBehaviour
     // run once per tree as the region streams in, is a quadratic register. A
     // flag answers the same question in one comparison.
     private bool _registered;
-    private void OnEnable() { if (!_registered) { _registered = true; Active.Add(this); } }
+    private void OnEnable() { if (!_registered) { _registered = true; Active.Add(this); } BlightAshfall.Ensure(); }
     private void OnDisable() { if (_registered) { _registered = false; Active.Remove(this); } }
 
     // Called by WorldGenerator right after spawning the husk.
