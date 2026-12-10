@@ -395,7 +395,6 @@ public class RewardReveal : MonoBehaviour
             _row.SetParent(_subtitle.transform.parent, false);
             _row.anchorMin = _row.anchorMax = new Vector2(0.5f, 0.5f);
             _row.pivot = new Vector2(0.5f, 0.5f);
-            _row.anchoredPosition = _subtitle.rectTransform.anchoredPosition;
             _row.sizeDelta = new Vector2(720f, 74f);
 
             var layout = go.AddComponent<UnityEngine.UI.HorizontalLayoutGroup>();
@@ -407,6 +406,16 @@ public class RewardReveal : MonoBehaviour
             layout.childControlHeight = true;
         }
         _row.gameObject.SetActive(true);
+        // ==== THE ROW SAT ON TOP OF THE SUBTITLE ====
+        //
+        // It was put exactly where the subtitle is, so every haul that also
+        // had a line of text under its title (the cache, the night hunt, the
+        // wagon) drew its numbers and icons straight through that line. It
+        // takes the subtitle's place only when there is no subtitle, and
+        // otherwise sits a line below it.
+        Vector2 sub = _subtitle.rectTransform.anchoredPosition;
+        bool hasSub = !string.IsNullOrEmpty(_subtitle.text);
+        _row.anchoredPosition = hasSub ? sub + new Vector2(0f, -78f) : sub;
 
         foreach (var (sprite, amount) in row)
         {

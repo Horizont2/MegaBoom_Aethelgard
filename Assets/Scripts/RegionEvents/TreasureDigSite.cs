@@ -115,16 +115,40 @@ public class TreasureDigSite : MonoBehaviour
         // ---- the chest climbs out of the hole ----
         if (_set == null || _set.chestPrefab == null) { GrantHaul(pc, transform.position + Vector3.up); yield break; }
 
-        Vector3 rest = RegionEventSites.OnGround(transform.position + transform.forward * 0.2f);
+        // ==== NOT OUT OF THE GROUND UNDER THE PLAYER'S FEET ====
+        //
+        // The player digs standing on the mark, and the chest used to rise
+        // right there, through the hero. The camera boom collides with props,
+        // so with a chest round the hero's legs it snapped in against the back
+        // of his head and stayed there. The chest now comes up at the edge of
+        // the dig, at least 1.8 m in front of the player, and its colliders
+        // are on Ignore Raycast so the camera never treats it as a wall.
+        Vector3 site = transform.position + transform.forward * 0.2f;
+        if (pc != null)
+        {
+            Vector3 away = site - pc.transform.position; away.y = 0f;
+            if (away.sqrMagnitude < 1.8f * 1.8f)
+            {
+                Vector3 dir = away.sqrMagnitude > 0.04f ? away.normalized : pc.transform.forward;
+                dir.y = 0f;
+                if (dir.sqrMagnitude < 0.0001f) dir = Vector3.forward;
+                site = pc.transform.position + dir.normalized * 1.8f;
+            }
+        }
+        Vector3 rest = RegionEventSites.OnGround(site);
         Vector3 face = pc != null ? pc.transform.position - rest : transform.forward;
         face.y = 0f;
         Quaternion rot = face.sqrMagnitude > 0.01f ? Quaternion.LookRotation(face) : transform.rotation;
         var go = Instantiate(_set.chestPrefab, rest - Vector3.up * 1.3f, rot);
+        int ignoreRaycast = LayerMask.NameToLayer("Ignore Raycast");
+        if (ignoreRaycast >= 0)
+            foreach (var col in go.GetComponentsInChildren<Collider>(true))
+                col.gameObject.layer = ignoreRaycast;
         _chest = go.GetComponent<LootChest>();
         if (_chest != null)
         {
             _chest.suppressOwnInteraction = _guards.Count > 0;
-            _chest.Opened += OnChestOpened;
+            _chest.LidOpened += OnChestOpened;
         }
         if (_set.digEffectPrefab != null) Destroy(Instantiate(_set.digEffectPrefab, rest, Quaternion.identity), 3f);
 
@@ -147,7 +171,7 @@ public class TreasureDigSite : MonoBehaviour
 
     private void OnChestOpened()
     {
-        if (_chest != null) _chest.Opened -= OnChestOpened;
+        if (_chest != null) _chest.LidOpened -= OnChestOpened;
         GrantHaul(RegionEventSites.Player, _chest != null ? _chest.LootOrigin : transform.position + Vector3.up);
     }
 
@@ -233,6 +257,6 @@ public class TreasureDigSite : MonoBehaviour
         _barShownAt = -1f;
         if (_promptShown && GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
         _promptShown = false;
-        if (_chest != null) _chest.Opened -= OnChestOpened;
+        if (_chest != null) _chest.LidOpened -= OnChestOpened;
     }
 }
