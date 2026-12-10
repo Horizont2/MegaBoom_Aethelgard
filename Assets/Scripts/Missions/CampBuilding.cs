@@ -295,6 +295,8 @@ public class CampBuilding : MonoBehaviour
                 realModel.transform.localPosition = originalModelPos;
                 FinishAssembly();
             }
+            // What has piled up around it by this level (BuildingDressing).
+            BuildingDressing.Apply(this, currentLevel, false);
         }
     }
 
@@ -997,6 +999,8 @@ public class CampBuilding : MonoBehaviour
 
         ApplyBuildingEffects();
         UpdateGlimmerState();
+        // The new level shows: its props grow in around the building.
+        BuildingDressing.Apply(this, currentLevel, true);
 
         isAnimating = false;
 

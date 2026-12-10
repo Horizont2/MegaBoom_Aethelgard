@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 20fd6baaa2164853b2ae3672985a355d, type: 3}
+  m_Name: BuildingDressingSet
+  m_EditorClassIdentifier: Assembly-CSharp::BuildingDressingSet
+  barrels:
+  - {fileID: 1838849056880800, guid: 08b7d3dcb8d6b9247b1800cd79905e16, type: 3}
+  - {fileID: 750211204992862766, guid: 9de25cb83282c7046b4dc6d17d18c281, type: 3}
+  crates:
+  - {fileID: 6907406269190792576, guid: 6843ae0917d340a40acbc619a1f359e4, type: 3}
+  - {fileID: 3563792095214042153, guid: 762c7ce7ac5a7b84390c6e08365bfa8f, type: 3}
+  - {fileID: 7300603115236842885, guid: a0e0d0d39aadf2a4ebf74d55fc21b558, type: 3}
+  - {fileID: 1678841851965742, guid: 144403e0e442d2a448335e0c845d665b, type: 3}
+  sacks:
+  - {fileID: 3337858875873645003, guid: c305b7f4be3710147a9485b5d3bdf216, type: 3}
+  - {fileID: 1266262423161834, guid: f274f0fb5e5bc294ca9a0ff4cf1f0ff7, type: 3}
+  baskets:
+  - {fileID: 740135015118879361, guid: e4509b8ffa235574993d4e43936eec8d, type: 3}
+  - {fileID: 4099793427080668125, guid: 0142f3c733813684c863b6c7dac15927, type: 3}
+  - {fileID: 1487814745907178, guid: 05723fa5edef5fa4ab72eb90ae0bf7b0, type: 3}
+  logs:
+  - {fileID: 1974105250760466, guid: bbb972e8372282f4093c9484693385fd, type: 3}
+  - {fileID: 5048700157138082603, guid: 5483d89531d4fe8489d8a4190d0d03e4, type: 3}
+  - {fileID: 8094874059207997356, guid: 74a2d3b7b534b064fa056b98d5ea224f, type: 3}
+  tools:
+  - {fileID: 1508616911422656, guid: a463cb358b3f799499b5078f511ef61e, type: 3}
+  - {fileID: 1206538960988716, guid: b44415eef131de742a4190453fc4d68e, type: 3}
+  benches:
+  - {fileID: 1460466803834280, guid: 94003cdd02bfa0849b07108d63f10e24, type: 3}
+  - {fileID: 8460440737736996342, guid: 0b4e174fd778c74418d2b3a6e66f0822, type: 3}
+  banners:
+  - {fileID: 1998368968366392, guid: e1032c9b5d7d362489670d42997dceb5, type: 3}
+  - {fileID: 1667062371632208, guid: 002f7a569314a244fb643e8ea8d00376, type: 3}
+  shields:
+  - {fileID: 1988507371774194, guid: 37435aefe5da6f74f8b28c81bb4ffad4, type: 3}
+  - {fileID: 1680521860787764, guid: 0aae23549399ae240aa3fcaf1b7ae6b0, type: 3}
+  doorLightFromLevel: 4
+  doorLightColor: {r: 1, g: 0.72, b: 0.42, a: 1}
+  doorLightRange: 7
+  doorLightIntensity: 1.6
