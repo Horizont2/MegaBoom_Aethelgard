@@ -591,6 +591,26 @@ public class CampGuideDirector : MonoBehaviour
             aim = new Vector3(b.center.x, target.position.y, b.center.z);
         }
 
+        // ==== AIM WHERE THE PLAYER HAS TO STAND, NOT AT THE ROOF ====
+        //
+        // The aim was the middle of the building, snapped to the nearest
+        // walkable point. For a building with a fenced yard the nearest
+        // walkable point to its middle is as likely to be the strip outside
+        // the fence, behind it, as the yard in front of the door — and that is
+        // where the barracks trail ended: along the outside of the fence, round
+        // the side of the house, nowhere near the entrance.
+        //
+        // Every interactable here is entered through a trigger: the prompt
+        // appears, and E works, only inside it. So the trail now ends on
+        // walkable ground INSIDE that trigger, as close to its middle as the
+        // navmesh allows. That is the yard in front of the door by
+        // construction, because that is where the trigger was put.
+        if (TryAimInsideTrigger(target, out Vector3 inside))
+        {
+            aimCache[target] = (target.position, inside);
+            return inside;
+        }
+
         // Snap to the nearest walkable navmesh point so the A* path ends
         // ON ground next to the building, not inside its footprint.
         if (NavMesh.SamplePosition(aim, out NavMeshHit hit, 8f, NavMesh.AllAreas))
@@ -598,6 +618,43 @@ public class CampGuideDirector : MonoBehaviour
 
         aimCache[target] = (target.position, aim);
         return aim;
+    }
+
+    private static bool TryAimInsideTrigger(Transform target, out Vector3 aim)
+    {
+        aim = Vector3.zero;
+        // Buildings and the map table only: they stand still, so the search
+        // below runs once. A person walking about keeps the old aim, which is
+        // simply where they are.
+        if (target.GetComponent<CampBuilding>() == null && target.GetComponent<MapTableInteract>() == null)
+            return false;
+        Collider trigger = null;
+        foreach (var c in target.GetComponents<Collider>())
+            if (c != null && c.enabled && c.isTrigger) { trigger = c; break; }
+        if (trigger == null) return false;
+
+        Bounds tb = trigger.bounds;
+        Vector3 centre = tb.center;
+        float bestSqr = float.MaxValue;
+        bool found = false;
+        const int N = 9;
+        for (int ix = 0; ix < N; ix++)
+        for (int iz = 0; iz < N; iz++)
+        {
+            Vector3 probe = new Vector3(Mathf.Lerp(tb.min.x, tb.max.x, (ix + 0.5f) / N),
+                                        tb.min.y + 0.5f,
+                                        Mathf.Lerp(tb.min.z, tb.max.z, (iz + 0.5f) / N));
+            if (!NavMesh.SamplePosition(probe, out NavMeshHit hit, 2f, NavMesh.AllAreas)) continue;
+            // Inside the trigger itself, not merely inside its bounding box —
+            // a rotated box's bounds reach well past its corners.
+            Vector3 test = hit.position;
+            test.y = Mathf.Clamp(test.y + 0.5f, tb.min.y, tb.max.y);
+            if ((trigger.ClosestPoint(test) - test).sqrMagnitude > 0.0001f) continue;
+            float dx = hit.position.x - centre.x, dz = hit.position.z - centre.z;
+            float d = dx * dx + dz * dz;
+            if (d < bestSqr) { bestSqr = d; aim = hit.position; found = true; }
+        }
+        return found;
     }
 
     private void Update()
