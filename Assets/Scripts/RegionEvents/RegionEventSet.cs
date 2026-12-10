@@ -21,6 +21,10 @@ public class RegionEventSet : ScriptableObject
     public GameObject cratePrefab;
     public GameObject barrelPrefab;
     public GameObject lanternPrefab;
+    [Tooltip("A small flame set inside the merchant's lantern glass.")]
+    public GameObject lanternFlamePrefab;
+    [Tooltip("Scale for the merchant model. The Nolant peasant stands a head taller than the hero at 1.")]
+    public float merchantScale = 0.88f;
     public GameObject bannerPrefab;
     public GameObject signPrefab;
     public GameObject stoolPrefab;

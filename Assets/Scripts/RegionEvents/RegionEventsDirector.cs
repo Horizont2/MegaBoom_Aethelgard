@@ -128,8 +128,9 @@ public class RegionEventsDirector : MonoBehaviour
         RegionEventSites.Place(_set.bannerPrefab, root, new Vector3(-3.0f, 0f, -1.8f), 20f);
         RegionEventSites.Place(_set.signPrefab, root, new Vector3(3.2f, 0f, 3.2f), 200f);
         var lantern = RegionEventSites.Place(_set.lanternPrefab, root, new Vector3(-1.1f, 0f, 0.9f), 0f);
-        AddLanternLight(lantern);
-        var npc = RegionEventSites.Place(_set.merchantPrefab, root, new Vector3(0f, 0f, 0.8f), 0f);
+        AddLanternLight(lantern, _set.lanternFlamePrefab);
+        var npc = RegionEventSites.Place(_set.merchantPrefab, root, new Vector3(0f, 0f, 0.8f), 0f,
+                                         _set.merchantScale > 0.1f ? _set.merchantScale : 1f);
         if (npc == null) { Destroy(root.gameObject); return; }
         // The model ships with root motion on and no collider: he would drift
         // off his spot on the idle loop, and the player would walk through him.
@@ -152,12 +153,27 @@ public class RegionEventsDirector : MonoBehaviour
 
     // A warm light in the merchant's lantern, so the camp is found at night by
     // its glow before anything on the map says it is there.
-    private static void AddLanternLight(GameObject lantern)
+    //
+    // The lantern is 0.52 m tall and the top 0.12 m of it is the carrying
+    // ring. The light sat at 0.45 m, inside the ring, so the handle blazed
+    // and the glass stayed dark. Both the light and a small flame now sit in
+    // the middle of the glass.
+    private const float LanternGlassHeight = 0.19f;
+
+    private static void AddLanternLight(GameObject lantern, GameObject flamePrefab)
     {
         if (lantern == null) return;
+        if (flamePrefab != null)
+        {
+            var flame = Instantiate(flamePrefab, lantern.transform, false);
+            flame.name = "Flame";
+            flame.transform.localPosition = new Vector3(0f, LanternGlassHeight - 0.04f, 0f);
+            flame.transform.localRotation = Quaternion.identity;
+            flame.transform.localScale = Vector3.one * 0.35f;
+        }
         var go = new GameObject("Glow");
         go.transform.SetParent(lantern.transform, false);
-        go.transform.localPosition = new Vector3(0f, 0.45f, 0f);
+        go.transform.localPosition = new Vector3(0f, LanternGlassHeight, 0f);
         var l = go.AddComponent<Light>();
         l.type = LightType.Point;
         l.color = new Color(1f, 0.72f, 0.4f);

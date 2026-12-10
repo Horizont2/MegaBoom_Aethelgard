@@ -18,6 +18,8 @@ MonoBehaviour:
   cratePrefab: {fileID: 107330965301280746, guid: 10144f24d9285ac4e95d6e57d64b01e9, type: 3}
   barrelPrefab: {fileID: 4885867388348757343, guid: 7334adf1919e6a74992b854cd035d745, type: 3}
   lanternPrefab: {fileID: 9105888542923654724, guid: fbd2e5e94f47a404fa2b4cdcfd1113de, type: 3}
+  lanternFlamePrefab: {fileID: 5552329143184161630, guid: 59cc06e47548d9a46b8f9597dabab339, type: 3}
+  merchantScale: 0.88
   bannerPrefab: {fileID: 2954197365772609762, guid: 701bbfe8215af1645865255e9f01423f, type: 3}
   signPrefab: {fileID: 4023568738264474037, guid: 4b70a786868e3454abd45e3722daf949, type: 3}
   stoolPrefab: {fileID: 1909275912492490596, guid: 3507044859ce2cc48b9680e03cd62a47, type: 3}
