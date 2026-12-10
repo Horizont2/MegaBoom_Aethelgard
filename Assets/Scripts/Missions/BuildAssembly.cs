@@ -41,7 +41,12 @@ public class BuildAssembly : MonoBehaviour
         public float started = -1f;
         public bool landed;
         public float bottomY;         // local, for the dust puff
+        public GameObject ghost;      // the plan of this piece, until it lands
     }
+
+    [Tooltip("Translucent plan material. When set, the plan of the building is drawn piece by piece and each piece of it disappears as the real piece lands, so the plan only ever shows what is still to be built.")]
+    public Material ghostMaterial;
+    public bool HasGhost => _ok && ghostMaterial != null;
 
     private readonly List<Piece> _pieces = new List<Piece>();
     private readonly List<Renderer> _hidden = new List<Renderer>();
@@ -283,6 +288,23 @@ public class BuildAssembly : MonoBehaviour
         r.lightProbeUsage = g.mr.lightProbeUsage;
         go.SetActive(false);
 
+        // The plan of this piece, in place from the start.
+        GameObject ghost = null;
+        if (ghostMaterial != null)
+        {
+            ghost = new GameObject("Plan");
+            ghost.layer = g.mf.gameObject.layer;
+            ghost.transform.SetParent(host, false);
+            ghost.transform.localPosition = center;
+            ghost.AddComponent<MeshFilter>().sharedMesh = m;
+            var gr = ghost.AddComponent<MeshRenderer>();
+            var mats = new Material[subs.Length];
+            for (int i = 0; i < mats.Length; i++) mats[i] = ghostMaterial;
+            gr.sharedMaterials = mats;
+            gr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            gr.receiveShadows = false;
+        }
+
         // Where it flies in from: up, out from the middle of the building, and
         // a little turned, all in world terms and converted back to local.
         Vector3 worldHome = host.TransformPoint(center);
@@ -301,6 +323,7 @@ public class BuildAssembly : MonoBehaviour
             from = host.InverseTransformPoint(worldFrom),
             fromRot = Quaternion.Euler(Random.Range(-55f, 55f), Random.Range(-80f, 80f), Random.Range(-55f, 55f)),
             bottomY = minY,
+            ghost = ghost,
         };
     }
 
@@ -348,6 +371,7 @@ public class BuildAssembly : MonoBehaviour
                 p.t.localPosition = p.home;
                 p.t.localRotation = Quaternion.identity;
                 p.landed = true;
+                if (p.ghost != null) p.ghost.SetActive(false);
                 continue;
             }
             p.started = Time.time;
@@ -376,6 +400,7 @@ public class BuildAssembly : MonoBehaviour
                 p.t.localPosition = p.home;
                 p.t.localRotation = Quaternion.identity;
                 p.landed = true;
+                if (p.ghost != null) p.ghost.SetActive(false);
                 Puff(p.t.parent.TransformPoint(p.home + Vector3.up * p.bottomY));
             }
         }

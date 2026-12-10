@@ -298,6 +298,16 @@ public class CampBuilding : MonoBehaviour
         }
     }
 
+    // The translucent plan material, taken from the ghost model, so the
+    // assembly's per-piece plan looks exactly like the whole-building one.
+    private Material GhostMaterial()
+    {
+        if (ghostModel == null) return null;
+        foreach (var r in ghostModel.GetComponentsInChildren<Renderer>(true))
+            if (r != null && r.sharedMaterial != null && !(r is ParticleSystemRenderer)) return r.sharedMaterial;
+        return null;
+    }
+
     // The plank-by-plank pieces give way to the real building.
     private void FinishAssembly()
     {
@@ -380,7 +390,7 @@ public class CampBuilding : MonoBehaviour
                         {
                             float progress = Mathf.Clamp01(elapsed / totalTime);
 
-                            if (ghostModel != null && !ghostModel.activeSelf) ghostModel.SetActive(true);
+                            bool assemblyOwnsGhost = false;
                             if (realModel != null)
                             {
                                 if (!realModel.activeSelf) realModel.SetActive(true);
@@ -388,11 +398,16 @@ public class CampBuilding : MonoBehaviour
                                 // rise out of the ground is kept only for a
                                 // model whose mesh cannot be split.
                                 var assembly = realModel.GetComponent<BuildAssembly>();
-                                if (assembly == null) assembly = realModel.AddComponent<BuildAssembly>();
+                                if (assembly == null)
+                                {
+                                    assembly = realModel.AddComponent<BuildAssembly>();
+                                    assembly.ghostMaterial = GhostMaterial();
+                                }
                                 if (assembly.Prepare())
                                 {
                                     realModel.transform.localPosition = originalModelPos;
                                     assembly.SetProgress(progress);
+                                    assemblyOwnsGhost = assembly.HasGhost;
                                 }
                                 else
                                 {
@@ -400,6 +415,12 @@ public class CampBuilding : MonoBehaviour
                                     realModel.transform.localPosition = Vector3.Lerp(startPos, originalModelPos, progress);
                                 }
                             }
+                            // The assembly draws the plan itself, piece by
+                            // piece, and takes each piece of it away as the real
+                            // one lands — so the whole-building ghost is only
+                            // shown when there is no assembly to do that.
+                            if (ghostModel != null && ghostModel.activeSelf == assemblyOwnsGhost)
+                                ghostModel.SetActive(!assemblyOwnsGhost);
 
                             // SELF-COMPLETE once the build time has elapsed. The
                             // completion used to depend solely on GlobalHUD's
