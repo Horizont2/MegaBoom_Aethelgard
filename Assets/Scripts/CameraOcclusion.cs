@@ -87,8 +87,7 @@ public class CameraOcclusion : MonoBehaviour
             // NEVER fade living things. A boss/enemy (or the player) that happens
             // to sit on — or be scaled/placed onto — a layer inside the foliage
             // mask must not go semi-transparent. Only vegetation fades.
-            if (col.GetComponentInParent<EnemyAI>() != null) continue;
-            if (col.GetComponentInParent<PlayerController>() != null) continue;
+            if (IsLiving(col)) continue;
 
             Vector3 hp = raw.point;
             // SphereCast returns a zero point when the cast starts already
@@ -121,6 +120,23 @@ public class CameraOcclusion : MonoBehaviour
                 currentlyFaded.RemoveAt(i);
             }
         }
+    }
+
+    // ==== EVERYTHING THAT FIGHTS STAYS SOLID ====
+    //
+    // This only skipped EnemyAI and the player. The tutorial boss (its own
+    // TutorialBossAI), allies and anything else that takes damage are on the
+    // same layers and were faded to a ghost whenever they stood between the
+    // camera and the player — the one moment the player most needs to see
+    // them. Anything damageable is left alone except ResourceNode, which is
+    // what the trees and rocks the player chops are, and those should fade.
+    public static bool IsLiving(Collider col)
+    {
+        if (col == null) return false;
+        if (col.GetComponentInParent<PlayerController>() != null) return true;
+        var d = col.GetComponentInParent<IDamageable>();
+        if (d != null) return !(d is ResourceNode);
+        return col.CompareTag("Enemy");
     }
 
     // Locates or attaches a FadingObject to a hit collider's renderable parent.

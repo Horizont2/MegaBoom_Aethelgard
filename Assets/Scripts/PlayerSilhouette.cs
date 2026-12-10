@@ -221,6 +221,15 @@ public class PlayerSilhouette : MonoBehaviour
             if (c == null) continue;
             // The player's own hitboxes sit on a Damageable layer too.
             if (c.transform == transform || c.transform.IsChildOf(transform)) continue;
+            // ==== AN ENEMY IS NOT A BUSH ====
+            //
+            // Enemies, allies and bosses sit on the Damageable layer as well, so
+            // one standing between the camera and the player switched the ghost
+            // on — and the ghost is drawn over everything in front of the player,
+            // which is that enemy. The enemy the player is fighting was painted
+            // over by their own outline. Only things the player can hide in
+            // count: foliage, trees, and the ResourceNode trees and rocks.
+            if (CameraOcclusion.IsLiving(c)) continue;
             // ==== THE GROUND IS NOT A BUSH, BUT A PAINTED BUSH IS ALSO THE TERRAIN ====
             //
             // Rejecting every TerrainCollider outright was my first attempt and
