@@ -772,6 +772,8 @@ public class WorldGenerator : MonoBehaviour
         CursedTree.ResetWave(); // fresh region: don't let a stale bloom wave insta-bloom
         forbiddenZones.Clear();
         locationExclusions.Clear();
+        regionLocationExclusions.Clear();
+        _regionLocation = null;
         eventSpots.Clear();
         generatedRivers.Clear();
 
@@ -1121,6 +1123,9 @@ public class WorldGenerator : MonoBehaviour
         // created again when the game scene loaded. Not a single reliquary ever
         // existed and there was no log to say so, because the code that would
         // have logged it was never running.
+        // Every terrain pass is done by now, so this is the ground the
+        // location's props will actually stand on.
+        SettleLocationProps(_regionLocation);
         ReliquaryDirector.Install();
 
         // Painted trees become real, choppable objects near the player. Only
@@ -2715,6 +2720,26 @@ public class WorldGenerator : MonoBehaviour
         if (!isSelfContained || !HasOwnGround(camp, scPreCheck))
             SnapInstanceToGround(camp, groundYAfterFlatten + locationYOffset);
 
+        // ==== THE PREFAB'S OWN yOffset WAS NEVER READ HERE ====
+        //
+        // POISettings.yOffset is how a location says "sit this much lower than
+        // my lowest part". The POI scatter honours it; this path never did, so
+        // tuning it on a region location changed nothing at all. That is why
+        // Arena_Region_03 kept floating however its -0.5 was set: its lowest
+        // part is a tilted walkway slab that dips half a metre below the rest
+        // of the yard, the rigid snap puts THAT on the ground, and everything
+        // else ends up hanging over the pad.
+        //
+        // Applied only where no LocationGroundSnapper takes over afterwards —
+        // the snapper re-grounds its location by its own rules, and the other
+        // arenas were tuned with this value doing nothing.
+        if (!isSelfContained && camp.GetComponent<LocationGroundSnapper>() == null)
+        {
+            var locSettings = camp.GetComponent<POISettings>();
+            if (locSettings != null && Mathf.Abs(locSettings.yOffset) > 0.001f)
+                camp.transform.position += new Vector3(0f, locSettings.yOffset, 0f);
+        }
+
         // Water alignment: shift the whole location so its own water sits on the
         // world water plane, merging the two into one continuous level (used when
         // the location brings its own water). Supersedes the box-collider grounding.
@@ -2751,6 +2776,7 @@ public class WorldGenerator : MonoBehaviour
         }
 
         spawnedTotemPos = camp.transform.position;
+        _regionLocation = camp;
         forbiddenZones.Add(spawnedTotemPos);
         roadTargets.Add(spawnedTotemPos);
 
@@ -2758,6 +2784,7 @@ public class WorldGenerator : MonoBehaviour
         // point around the centre) — no trees/rocks/bushes inside a village/castle.
         locationExclusions.Add(new Vector4(spawnedTotemPos.x, spawnedTotemPos.y, spawnedTotemPos.z,
                                            ExclusionRadius(camp, flatRadius)));
+        regionLocationExclusions.Add(locationExclusions[locationExclusions.Count - 1]);
 
         // Self-contained locations (own terrain + water, e.g. the medieval
         // market village) drop a hole in the procedural terrain under the
@@ -2833,6 +2860,7 @@ public class WorldGenerator : MonoBehaviour
             roadTargets.Add(extraTotem.transform.position);
             locationExclusions.Add(new Vector4(extraTotem.transform.position.x, extraTotem.transform.position.y, extraTotem.transform.position.z,
                                                ExclusionRadius(extraTotem, flatRadius)));
+            regionLocationExclusions.Add(locationExclusions[locationExclusions.Count - 1]);
 
             var esc = extraTotem.GetComponent<SelfContainedLocation>();
             // Same guard as the main location: no ground of its own, no hole.
@@ -2964,6 +2992,104 @@ public class WorldGenerator : MonoBehaviour
         go.transform.position += new Vector3(0f, delta, 0f);
     }
 
+    // ==== A RIGID SNAP CANNOT FLATTEN A PREFAB AUTHORED ON A HILLSIDE ====
+    //
+    // A region location is placed as one block: its lowest part goes on the
+    // pad and everything else keeps the height it was authored at. Arena 03
+    // was built on uneven ground, so on a flat pad its stones, flowers,
+    // barrels and the cart hung up to 0.7 m in the air. The other arenas
+    // carry a LocationGroundSnapper for this; Arena 03 had it removed because
+    // its first step sank the whole yard, and it cannot see the walkway's
+    // colliders, so the planks fell through.
+    //
+    // This seats each top-level prop on whatever is really under it: the
+    // terrain, or another part of the location it was standing on (planks on
+    // the walkway, a barrel on a barrel). It only ever LOWERS, by at most
+    // 1.5 m, and leaves alone anything already resting inside another piece,
+    // so nothing authored to overlap is pulled apart. Lowest props settle
+    // first so a support is in its final place before anything above it.
+    private GameObject _regionLocation;
+
+    private void SettleLocationProps(GameObject loc)
+    {
+        if (loc == null || terrain == null) return;
+        if (loc.GetComponent<LocationGroundSnapper>() != null) return;
+        if (loc.GetComponent<SelfContainedLocation>() != null) return;
+
+        var props = new List<Transform>();
+        var bounds = new Dictionary<Transform, Bounds>();
+        foreach (Transform c in loc.transform)
+        {
+            if (!c.gameObject.activeInHierarchy) continue;
+            if (c.GetComponentInChildren<ParticleSystem>(true) != null) continue;   // effects, not props
+            if (!TryPropBounds(c, loc.transform, out Bounds b)) continue;
+            props.Add(c);
+            bounds[c] = b;
+        }
+        props.Sort((a, b) => bounds[a].min.y.CompareTo(bounds[b].min.y));
+
+        float terrainY = transform.position.y;
+        int moved = 0;
+        foreach (var p in props)
+        {
+            Bounds b = bounds[p];
+            float low = b.min.y;
+            Vector3 c = b.center;
+            float ex = b.extents.x * 0.5f, ez = b.extents.z * 0.5f;
+
+            // The highest terrain under the footprint, so a prop on a slope
+            // rests on its uphill side instead of sinking into it.
+            float ground = float.MinValue;
+            ground = Mathf.Max(ground, terrain.SampleHeight(c) + terrainY);
+            ground = Mathf.Max(ground, terrain.SampleHeight(c + new Vector3( ex, 0f,  ez)) + terrainY);
+            ground = Mathf.Max(ground, terrain.SampleHeight(c + new Vector3(-ex, 0f,  ez)) + terrainY);
+            ground = Mathf.Max(ground, terrain.SampleHeight(c + new Vector3( ex, 0f, -ez)) + terrainY);
+            ground = Mathf.Max(ground, terrain.SampleHeight(c + new Vector3(-ex, 0f, -ez)) + terrainY);
+
+            bool resting = false;
+            foreach (var other in props)
+            {
+                if (other == p) continue;
+                Bounds o = bounds[other];
+                if (c.x < o.min.x || c.x > o.max.x || c.z < o.min.z || c.z > o.max.z) continue;
+                // Already standing in or on it: authored that way, leave it.
+                if (low >= o.min.y - 0.05f && low <= o.max.y + 0.05f) { resting = true; break; }
+                // Something of the location underneath: that is the floor.
+                if (o.max.y < low) ground = Mathf.Max(ground, o.max.y);
+            }
+            if (resting) continue;
+
+            float gap = low - ground;
+            if (gap > 0.05f && gap < 1.5f)
+            {
+                p.position -= new Vector3(0f, gap, 0f);
+                b.center -= new Vector3(0f, gap, 0f);
+                bounds[p] = b;
+                moved++;
+            }
+        }
+        if (moved > 0)
+        {
+            Physics.SyncTransforms();
+            GameLog.Info($"[WorldGen] '{loc.name}': seated {moved} floating prop(s) on the ground.");
+        }
+    }
+
+    private bool TryPropBounds(Transform t, Transform root, out Bounds bounds)
+    {
+        bounds = default;
+        bool any = false;
+        if (IsBelowGradeDecor(t, root)) return false;
+        foreach (var r in t.GetComponentsInChildren<Renderer>(false))
+        {
+            if (!(r is MeshRenderer || r is SkinnedMeshRenderer) || !r.enabled) continue;
+            if (IsBelowGradeDecor(r.transform, root)) continue;
+            if (!any) { bounds = r.bounds; any = true; }
+            else bounds.Encapsulate(r.bounds);
+        }
+        return any;
+    }
+
     // Clear every terrain hole so holes punched for a self-contained location in
     // a previous region don't persist into the next generated world (terrain
     // holes live on the shared TerrainData asset).
@@ -3088,6 +3214,23 @@ public class WorldGenerator : MonoBehaviour
     //
     // Published, so the one system that was placing blind can stop.
     /// <summary>True when a world point falls inside any placed location's footprint.</summary>
+    // Only the region's capture locations, not the small POIs. Used where a
+    // margin wide enough for a location would be absurd around every POI.
+    private readonly List<Vector4> regionLocationExclusions = new List<Vector4>();
+
+    public bool IsInsideRegionLocationFootprint(Vector3 worldPos, float extraClearance = 0f)
+    {
+        for (int i = 0; i < regionLocationExclusions.Count; i++)
+        {
+            Vector4 e = regionLocationExclusions[i];
+            float dx = worldPos.x - e.x;
+            float dz = worldPos.z - e.z;
+            float r = e.w + extraClearance;
+            if (dx * dx + dz * dz < r * r) return true;
+        }
+        return false;
+    }
+
     public bool IsInsideLocationFootprint(Vector3 worldPos, float extraClearance = 0f)
     {
         for (int i = 0; i < locationExclusions.Count; i++)

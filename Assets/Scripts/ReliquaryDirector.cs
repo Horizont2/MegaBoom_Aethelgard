@@ -355,7 +355,17 @@ public class ReliquaryDirector : MonoBehaviour
         // NOT RELAXED BY `ease`, for the same reason as the edge margin above:
         // relaxing it is precisely how a site ends up in the one place it must
         // never be. Everything else gives instead.
-        if (gen != null && gen.IsInsideLocationFootprint(p, locationClearance)) return false;
+        //
+        // And the clearance has to cover the LEVELLING, not just the chest.
+        // LevelGround flattens up to 14 m out and blends the slope over twice
+        // that again, so a barrow reshapes the ground 42 m from its centre. A
+        // 12 m margin let that blend reach well inside a location that was
+        // already grounded, and its props were left hanging over the new
+        // slope. The footprint already carries +6 m, so 36 m more keeps the
+        // largest grade's blend outside it. Only around the capture locations:
+        // that margin round every small POI would leave nowhere to put a site.
+        if (gen != null && (gen.IsInsideLocationFootprint(p, locationClearance)
+                            || gen.IsInsideRegionLocationFootprint(p, 36f))) return false;
 
         // Room for the banners, and flat enough that a shrine does not end up
         // half-buried in a slope.
