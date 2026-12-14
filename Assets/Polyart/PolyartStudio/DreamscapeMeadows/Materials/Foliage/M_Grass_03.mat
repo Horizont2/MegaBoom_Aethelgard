@@ -193,6 +193,8 @@ Material:
     - _Metallic: 0
     - _Mode: 1
     - _NatureRendererDistanceControl: 1
+    - _Near_Fade_Range: 1.5
+    - _Near_Fade_Start: 1
     - _NormalMapScale: 1
     - _Normal_Intensity: 1
     - _ObjectHeight: 0.5

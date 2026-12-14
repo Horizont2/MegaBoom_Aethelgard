@@ -208,6 +208,8 @@ Material:
     - _MaskClip: 0.5
     - _Metallic: 0
     - _Mode: 0
+    - _Near_Fade_Range: 1.5
+    - _Near_Fade_Start: 1
     - _Normal_Intensity: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.02
