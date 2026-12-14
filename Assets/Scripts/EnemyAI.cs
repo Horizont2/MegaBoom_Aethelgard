@@ -155,19 +155,15 @@ public class EnemyAI : MonoBehaviour, IDamageable
     private MeshRenderer[] meshRenderers;
     // ==== THE BODY IS A SKINNED MESH ====
     //
-    // Every colour cue on an enemy — the hit flash, the red wind-up pulse, the
-    // gold "parried, hit me now" glow, the darkening as a corpse sinks — was
-    // written to meshRenderers, which only finds MeshRenderers. The skeletons
-    // are SkinnedMeshRenderers from head to foot (nine of them, no plain mesh
-    // at all), so not one of those cues ever reached a body. These are the
-    // renderers the cues actually paint: both kinds, minimap markers excluded.
+    // The steady colour changes on an enemy — the enraged boss's dark red, the
+    // darkening as a corpse sinks — were written to meshRenderers, which only
+    // finds MeshRenderers, and the skeletons are SkinnedMeshRenderers head to
+    // foot. These are the renderers those changes actually paint: both kinds,
+    // minimap markers excluded. Enemies deliberately do not blink (no hit
+    // flash, no pulsing wind-up or parry glow): it read as cheap.
     private Renderer[] tintRenderers;
     private Color[] originalColors;
     private bool _tintOverridden;
-    // Over-bright on purpose: URP Lit multiplies the texture by _BaseColor and
-    // the skeletons' base colour is already white, so "flash to white" was no
-    // change at all. Past 1 the texture itself lights up and bloom takes the peak.
-    private static readonly Color s_hitFlash = new Color(2.4f, 2.3f, 2.15f, 1f);
     private MaterialPropertyBlock s_mpb;
     private static readonly int s_baseColorID = Shader.PropertyToID("_BaseColor");
     private static readonly int s_colorID = Shader.PropertyToID("_Color");
@@ -2203,7 +2199,6 @@ public class EnemyAI : MonoBehaviour, IDamageable
         PlayVocal(AudioID.Enemy_Telegraph);
         if (ThreatUI.Instance != null) ThreatUI.Instance.ShowThreat(transform, attackTelegraphTime + 0.2f);
 
-        Color baseTele = isElite ? new Color(1f, 0.5f, 0f) : new Color(1f, 0.15f, 0.05f);
         float elapsed = 0f;
         while (elapsed < attackTelegraphTime)
         {
@@ -2215,8 +2210,6 @@ public class EnemyAI : MonoBehaviour, IDamageable
                 if (aim != Vector3.zero)
                     transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(aim), 10f * Time.deltaTime);
             }
-            float pulse = Mathf.PingPong(elapsed * 8f, 1f);
-            SetColor(Color.Lerp(baseTele, Color.white, pulse));
             yield return null;
         }
         ResetColor();
@@ -2791,20 +2784,12 @@ public class EnemyAI : MonoBehaviour, IDamageable
             animator.ResetTrigger("Attack");
             animator.SetTrigger("Hit");
         }
-        SetColor(Color.white);
+        ResetColor();
 
         if (damageMultiplier > 1f && vulnerableFor > 0f)
         {
             _vulnerableMult = damageMultiplier;
             _vulnerableUntil = Time.time + vulnerableFor;
-            // MARK THE TARGET, NOT JUST THE SCREEN.
-            //
-            // The player is told they parried by a flash, a word and a freeze —
-            // but none of those say WHO is now open, and in a crowd that is the
-            // only part they have to act on. A parried enemy pulses gold for as
-            // long as it is vulnerable, so the answer to "where do I swing" is
-            // on the enemy itself.
-            StartCoroutine(VulnerableGlowRoutine());
         }
 
         // Shoved back off the shield, so the recoil is visible and not just a
@@ -2820,21 +2805,6 @@ public class EnemyAI : MonoBehaviour, IDamageable
     private float _vulnerableUntil = -1f;
 
     public bool IsVulnerable => Time.time < _vulnerableUntil;
-
-    private IEnumerator VulnerableGlowRoutine()
-    {
-        var gold = new Color(1f, 0.85f, 0.35f);
-        while (!isDead && IsVulnerable)
-        {
-            // Pulsing rather than a steady tint: a static colour on one enemy in
-            // a crowd is easy to miss, and it also reads as a status the enemy
-            // always had rather than one the player just created.
-            float k = 0.45f + 0.55f * Mathf.Abs(Mathf.Sin(Time.unscaledTime * 9f));
-            SetColor(Color.Lerp(Color.white, gold, k));
-            yield return null;
-        }
-        if (!isDead) SetColor(Color.white);
-    }
 
     private IEnumerator RecoilRoutine(Vector3 dir, float seconds)
     {
@@ -3036,29 +3006,18 @@ public class EnemyAI : MonoBehaviour, IDamageable
                 ObjectPoolManager.Instance.SpawnFromPool(weaponGlintVFX, transform.position + Vector3.up * 1.5f, Quaternion.identity);
         }
 
-        // An unblockable swing announces itself in a colour nothing else uses.
-        // The player has to be able to read "shield will not save you" from
-        // across the fight, before the swing commits.
-        Color baseTele = _thisSwingUnblockable
-            ? new Color(0.85f, 0.05f, 0.45f)
-            : isEnraged ? Color.black : (isElite ? new Color(1f, 0.5f, 0f) : new Color(1f, 0.15f, 0.05f));
-        Color flashTele = Color.white;
+        // No colour pulse on the body during the wind-up: flashing enemies read
+        // as cheap. The wind-up is carried by the animation, the body gathering
+        // itself below, the threat indicator and the audio tell.
         float elapsed = 0f;
-        // A heavy swing pulses SLOWER than a light one. The flash rate is the
-        // first thing the eye picks up in a crowd, long before the animation
-        // reads, so it has to carry the same information the length does.
-        float pulseRate = Mathf.Lerp(13f, 5f, Mathf.InverseLerp(0.6f, 1.8f, TelegraphScale));
         Transform body = animator != null ? animator.transform : null;
         Vector3 bodyRest = body != null ? body.localScale : Vector3.one;
         while (elapsed < telegraph)
         {
             elapsed += Time.deltaTime;
-            float pulse = Mathf.PingPong(elapsed * pulseRate, 1f);
-            SetColor(Color.Lerp(baseTele, flashTele, pulse));
 
-            // The body winds up as well as the colour. A heavy attacker visibly
-            // gathers itself — colour alone is a HUD effect painted on a model,
-            // and players read silhouettes far faster than they read tints.
+            // The body winds up: a heavy attacker visibly gathers itself, and
+            // players read silhouettes far faster than they read tints.
             if (body != null && TelegraphScale > 0.9f)
             {
                 float k = Mathf.Clamp01(elapsed / Mathf.Max(0.01f, telegraph));
@@ -3241,7 +3200,6 @@ public class EnemyAI : MonoBehaviour, IDamageable
         // -------------------------------------------------------------
 
         if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX3DAttached(AudioID.Enemy_Hurt, transform);
-        StartCoroutine(HitFlashRoutine());
 
         // Cached across enemies. This ran on EVERY hit on EVERY enemy — an AoE
         // swing into a crowd was one marshalled PlayerPrefs lookup per body — to
@@ -3349,16 +3307,6 @@ public class EnemyAI : MonoBehaviour, IDamageable
             Material m = tintRenderers[i].sharedMaterial;
             originalColors[i] = m.HasProperty(s_baseColorID) ? m.GetColor(s_baseColorID) : m.GetColor(s_colorID);
         }
-    }
-
-    private IEnumerator HitFlashRoutine()
-    {
-        SetColor(s_hitFlash);
-        yield return new WaitForSeconds(0.05f);
-        if (isDead) yield break;
-        if (!isPreparingAttack && !IsVulnerable) SetColor(Color.Lerp(Color.white, s_hitFlash, 0.4f));
-        yield return new WaitForSeconds(0.05f);
-        if (!isDead && !isPreparingAttack && !IsVulnerable) ResetColor();
     }
 
     private void SetColor(Color c)
