@@ -70,6 +70,27 @@ public class MinimapObjectivePath : MonoBehaviour
 
     private static Texture2D s_dash;
 
+    // ==== A GUIDE CAN NAME THE TARGET ====
+    //
+    // The first level has no totems and its objectives are a person and then a
+    // horse, so it drew its own dotted trail on the ground to them. That trail
+    // is gone; the level hands its target to this route instead, so the way is
+    // shown once, on the minimap, the same way it is everywhere else.
+    private static Transform s_guide;
+    private static bool s_guideChanged;
+
+    public static void SetGuideTarget(Transform target)
+    {
+        if (s_guide == target) return;
+        s_guide = target;
+        s_guideChanged = true;
+    }
+
+    public static void ClearGuideTarget(Transform ifTarget)
+    {
+        if (ifTarget == null || s_guide == ifTarget) { s_guide = null; s_guideChanged = true; }
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
     {
@@ -182,7 +203,14 @@ public class MinimapObjectivePath : MonoBehaviour
         }
 
         _retarget -= Time.deltaTime;
-        if (_retarget <= 0f) { _retarget = targetRefreshSeconds; _target = PickTarget(); }
+        if (_retarget <= 0f || s_guideChanged)
+        {
+            s_guideChanged = false;
+            _retarget = targetRefreshSeconds;
+            var picked = PickTarget();
+            if (picked != _target) _repath = 0f;   // a new destination redraws at once
+            _target = picked;
+        }
 
         // During a capture fight the route used to vanish outright, on the
         // grounds that the player is standing on the objective. They often are
@@ -209,6 +237,15 @@ public class MinimapObjectivePath : MonoBehaviour
         {
             _repath = repathSeconds;
             Rebuild();
+        }
+        // The start of the route stays on the player every frame. It used to
+        // be fixed where the player stood at the last repath, so between
+        // repaths the line hung behind the arrow and then jumped to catch up.
+        else if (_route.positionCount > 1)
+        {
+            Vector3 head = _player.position;
+            head.y = _routeY;
+            _route.SetPosition(0, head);
         }
 
         // Width follows the minimap zoom; the dashes flow toward the objective.
@@ -255,7 +292,16 @@ public class MinimapObjectivePath : MonoBehaviour
         // Lift the whole route to just under the minimap camera, above every
         // roof and canopy, so the top-down view always shows it.
         float y = _miniCam.transform.position.y - Mathf.Max(2f, _miniCam.nearClipPlane + 1.5f);
+        _routeY = y;
         for (int i = 0; i < count; i++) _points[i].y = y;
+
+        // ==== A ROUTE, NOT A ZIGZAG ====
+        //
+        // Navmesh corners are hard angles, and the dots turned each one like a
+        // ruler. Corner cutting (Chaikin, three passes) rounds every bend into a
+        // curve while keeping both ends where they are, so the dotted trail
+        // reads as a path someone would walk.
+        count = Smooth(count, 3);
 
         _route.positionCount = count;
         _route.SetPositions(_points);
@@ -267,6 +313,34 @@ public class MinimapObjectivePath : MonoBehaviour
         _outline.enabled = false;
     }
 
+    private float _routeY;
+    private Vector3[] _smoothBuf = new Vector3[256];
+
+    private int Smooth(int count, int passes)
+    {
+        if (count < 3) return count;
+        for (int pass = 0; pass < passes; pass++)
+        {
+            int n = 2 * (count - 1);
+            if (n + 2 > 1024) break;   // long enough already
+            if (_smoothBuf.Length < n + 2) _smoothBuf = new Vector3[Mathf.NextPowerOfTwo(n + 2)];
+            int o = 0;
+            _smoothBuf[o++] = _points[0];
+            for (int i = 0; i < count - 1; i++)
+            {
+                Vector3 a = _points[i], b = _points[i + 1];
+                // Keep the very first and last segment ends exact.
+                if (i > 0) _smoothBuf[o++] = Vector3.Lerp(a, b, 0.25f);
+                if (i < count - 2) _smoothBuf[o++] = Vector3.Lerp(a, b, 0.75f);
+            }
+            _smoothBuf[o++] = _points[count - 1];
+            EnsureCapacity(o);
+            System.Array.Copy(_smoothBuf, _points, o);
+            count = o;
+        }
+        return count;
+    }
+
     private void EnsureCapacity(int n)
     {
         if (_points.Length < n) _points = new Vector3[Mathf.NextPowerOfTwo(n)];
@@ -274,6 +348,7 @@ public class MinimapObjectivePath : MonoBehaviour
 
     private Transform PickTarget()
     {
+        if (s_guide != null && s_guide.gameObject.activeInHierarchy) return s_guide;
         Vector3 here = _player.position;
 
         // 1. The nearest main totem still to purify.

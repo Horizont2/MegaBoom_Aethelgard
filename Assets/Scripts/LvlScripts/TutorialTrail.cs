@@ -15,6 +15,16 @@ using System.Collections.Generic;
 [DisallowMultipleComponent]
 public class TutorialTrail : MonoBehaviour
 {
+    // ==== THE WAY IS SHOWN ON THE MINIMAP, NOT PAINTED ON THE GROUND ====
+    //
+    // The ground trail is off: the dashes on the grass were the loudest thing
+    // in the first level's frame and told the player nothing the minimap did
+    // not. SetTarget now hands the target to MinimapObjectivePath, which draws
+    // a smooth dotted route there, as it does in every other region. Turning
+    // drawOnGround back on restores the old dashes alongside it.
+    [Tooltip("Also lay the animated dashes on the ground. Off: the route is shown on the minimap only.")]
+    public bool drawOnGround = false;
+
     [Header("Setup")]
     [Tooltip("Quad prefab used for each dash. Should have a Renderer with an emissive/unlit material and lie flat on the ground.")]
     public GameObject dashPrefab;
@@ -73,17 +83,25 @@ public class TutorialTrail : MonoBehaviour
 
     public void SetTarget(Transform t)
     {
+        if (target != null && target != t) MinimapObjectivePath.ClearGuideTarget(target);
         target = t;
-        visible = t != null;
+        MinimapObjectivePath.SetGuideTarget(t);
+        visible = t != null && drawOnGround;
         rebuildTimer = 0f;
         SetActiveAll(visible);
     }
 
     public void Hide()
     {
+        if (target != null) MinimapObjectivePath.ClearGuideTarget(target);
         visible = false;
         target = null;
         SetActiveAll(false);
+    }
+
+    private void OnDestroy()
+    {
+        if (target != null) MinimapObjectivePath.ClearGuideTarget(target);
     }
 
     private void Update()
