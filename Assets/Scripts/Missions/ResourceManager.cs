@@ -155,7 +155,7 @@ public class ResourceManager : MonoBehaviour
             // Ease-out cubic so the counter races and settles.
             float k = 1f - Mathf.Pow(1f - diamondTweenTimer, 3f);
             int shown = Mathf.RoundToInt(Mathf.Lerp(diamondTweenFrom, diamondTweenTo, k));
-            diamondsText.text = LocalizationManager.Tr("Diamonds: {0}", shown);
+            diamondsText.text = shown.ToString();   // the diamond icon beside it says what it is
             // Small punch on the text when a change fires — modest to avoid
             // motion sickness on repeated pickups.
             float pulseK = diamondTweenTimer < 0.25f ? diamondTweenTimer / 0.25f : 1f - (diamondTweenTimer - 0.25f) / 0.75f;
@@ -455,15 +455,39 @@ public class ResourceManager : MonoBehaviour
         if (!force && fingerprint == _lastShown) return;
         _lastShown = fingerprint;
 
-        // Full backpacks read red, so "the counter stopped going up" is visibly a
-        // capacity problem rather than a bug. Only in a run — the camp stash
-        // overflow is handled by the extraction maths instead.
-        string Mark(int value, int max) =>
-            !camp && value >= max ? $"<color=#8B2E2E>{value}</color>" : value.ToString();
+        // "34 / 100" beside the resource's icon: the count bold, the cap dimmer.
+        // A full backpack row turns red and says so, bar and all, so "the
+        // counter stopped going up" is visibly a capacity problem rather than a
+        // bug. Only in a run — the camp stash overflow is handled by the
+        // extraction maths instead.
+        string full = LocalizationManager.Tr("FULL");
+        string Row(int value, int max) =>
+            !camp && value >= max
+                ? $"<color=#E8A29A>{value}<alpha=#99> / {max}</color><pos=66%><size=11><color=#E8A29A>{full}</color></size>"
+                : $"{value}<alpha=#8C> / {max}";
 
-        if (woodText) woodText.text = $"( {Mark(w, maxW)} / {maxW} )";
-        if (stoneText) stoneText.text = $"( {Mark(s, maxS)} / {maxS} )";
-        if (foodText) foodText.text = $"( {Mark(f, maxF)} / {maxF} )";
+        if (woodText) woodText.text = Row(w, maxW);
+        if (stoneText) stoneText.text = Row(s, maxS);
+        if (foodText) foodText.text = Row(f, maxF);
+        TintFullBars(!camp && w >= maxW, !camp && s >= maxS, !camp && f >= maxF);
+    }
+
+    private static readonly Color FullBarColor = new Color(0.71f, 0.28f, 0.28f);
+    private Color _woodBar, _stoneBar, _foodBar;
+    private bool _barsCaptured;
+
+    private void TintFullBars(bool woodFull, bool stoneFull, bool foodFull)
+    {
+        if (!_barsCaptured)
+        {
+            if (woodFill) _woodBar = woodFill.color;
+            if (stoneFill) _stoneBar = stoneFill.color;
+            if (foodFill) _foodBar = foodFill.color;
+            _barsCaptured = true;
+        }
+        if (woodFill) woodFill.color = woodFull ? FullBarColor : _woodBar;
+        if (stoneFill) stoneFill.color = stoneFull ? FullBarColor : _stoneBar;
+        if (foodFill) foodFill.color = foodFull ? FullBarColor : _foodBar;
     }
 
     // -------- Diamond count animation --------
@@ -483,7 +507,7 @@ public class ResourceManager : MonoBehaviour
             diamondTweenFrom = diamondTweenTo = newValue;
             diamondTweenTimer = 1f;
             diamondDisplayInitialised = true;
-            diamondsText.text = LocalizationManager.Tr("Diamonds: {0}", newValue);
+            diamondsText.text = newValue.ToString();
             return;
         }
 
@@ -530,7 +554,7 @@ public class ResourceManager : MonoBehaviour
         // Coalescing toast: passive income trickles in every tick, so this
         // accumulates into ONE growing "+N Wood" line instead of spawning a
         // fresh popup per tick (which stacked/overlapped bottom-left).
-        GlobalHUD.Instance.ShowResourceGain(amount, LocalizationManager.Tr(label), color);
+        GlobalHUD.Instance.ShowResourceGain(amount, LocalizationManager.Tr(label), color, label);
     }
 
     // --- ������� �Ͳ��ֲ� UI (JUICE) ---

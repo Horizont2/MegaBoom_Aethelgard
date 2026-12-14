@@ -125,6 +125,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     public TextMeshProUGUI levelText;
     public TextMeshProUGUI crystalText;
     public TextMeshProUGUI hpText;
+    [Tooltip("Label just above the HP bar where gained XP adds up into one '+N XP' line and fades.")]
+    public TextMeshProUGUI xpGainText;
     public Image hpCatchupFill;
     public float uiLerpSpeed = 5f;
     private float visualXP = 0f;
@@ -1201,6 +1203,8 @@ public class PlayerController : MonoBehaviour, IDamageable
                 lastHpCatchupFill = targetHpFill;
             }
         }
+
+        TickXpGain();
 
         float targetXpFill = currentXP / xpToNextLevel;
         if (xpFill != null && visualXP < currentXP)
@@ -2854,7 +2858,11 @@ public class PlayerController : MonoBehaviour, IDamageable
         //
         // ShowResourceGain coalesces by label, exactly as wood and diamonds
         // already do: a burst becomes one "+N XP" line that grows.
-        if (GlobalHUD.Instance != null && scaled > 0f)
+        // With the bar cluster's own label in the scene it lands right above the
+        // XP bar it is filling; otherwise in the pickup feed as before.
+        if (xpGainText != null && scaled > 0f)
+            ShowXpGain(Mathf.CeilToInt(scaled));
+        else if (GlobalHUD.Instance != null && scaled > 0f)
             GlobalHUD.Instance.ShowResourceGain(Mathf.CeilToInt(scaled), "XP", new Color(0.4f, 0.85f, 1f));
 
         // Loop in case a single huge gain crosses multiple thresholds.
@@ -2882,7 +2890,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             // which is what wood and stone have always done. The label matches
             // ResourceManager.AddDiamonds, so a chest's purse and the diamonds
             // the player walks over add into the SAME line.
-            GlobalHUD.Instance.ShowResourceGain(finalAmount, LocalizationManager.Tr("Diamonds"), new Color(0.85f, 0.55f, 1f));
+            GlobalHUD.Instance.ShowResourceGain(finalAmount, LocalizationManager.Tr("Diamonds"), new Color(0.85f, 0.55f, 1f), "Diamonds");
 
         UpdateHUD();
         if (MissionManager.Instance != null) MissionManager.Instance.AddProgress(MissionType.CollectCrystals, finalAmount);
@@ -2992,6 +3000,32 @@ public class PlayerController : MonoBehaviour, IDamageable
         UpdateHUD();
     }
 
+    private static bool InBadge(Component c, string parentName) =>
+        c.transform.parent != null && c.transform.parent.name == parentName;
+
+    // ---- XP gained, above the bars ----
+    private int _xpGainTotal;
+    private float _xpGainUntil;
+    private const float XP_GAIN_HOLD = 1.6f;
+
+    private void ShowXpGain(int amount)
+    {
+        _xpGainTotal += amount;
+        _xpGainUntil = Time.unscaledTime + XP_GAIN_HOLD;
+        xpGainText.text = "+" + _xpGainTotal + " " + LocalizationManager.Tr("XP");
+        Color c = xpGainText.color; c.a = 1f; xpGainText.color = c;
+    }
+
+    private void TickXpGain()
+    {
+        if (xpGainText == null || _xpGainTotal == 0) return;
+        float remain = _xpGainUntil - Time.unscaledTime;
+        Color c = xpGainText.color;
+        if (remain <= 0f) { _xpGainTotal = 0; xpGainText.text = ""; c.a = 1f; }
+        else c.a = remain < 0.4f ? remain / 0.4f : 1f;
+        xpGainText.color = c;
+    }
+
     public void UpdateHUD()
     {
         float hpRatio = currentHealth / maxHealth;
@@ -2999,8 +3033,17 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (hpCatchupFill != null && hpCatchupFill.fillAmount < hpRatio) hpCatchupFill.fillAmount = hpRatio;
         if (hpText != null) hpText.text = Mathf.CeilToInt(currentHealth) + " / " + Mathf.CeilToInt(maxHealth);
         if (xpFill != null) xpFill.fillAmount = currentXP / xpToNextLevel;
-        if (levelText != null) levelText.text = LocalizationManager.Tr("LVL: {0}", currentLevel);
-        if (crystalText != null) { int displayDiamonds = ResourceManager.Instance != null ? ResourceManager.Instance.diamonds : crystalsCollected; crystalText.text = LocalizationManager.Tr("Diamonds: {0}", displayDiamonds); }
+        // In the level badge the number stands alone (the badge carries the
+        // "LVL" caption); a bare label elsewhere still says what it is.
+        if (levelText != null)
+            levelText.text = InBadge(levelText, "LevelBadge") ? currentLevel.ToString() : LocalizationManager.Tr("LVL: {0}", currentLevel);
+        if (crystalText != null)
+        {
+            int displayDiamonds = ResourceManager.Instance != null ? ResourceManager.Instance.diamonds : crystalsCollected;
+            crystalText.text = crystalText.transform.parent != null && crystalText.transform.parent.Find("Icon_Diamond") != null
+                ? displayDiamonds.ToString()
+                : LocalizationManager.Tr("Diamonds: {0}", displayDiamonds);
+        }
     }
 
     // Level-up "Attack Speed" pick. The orbit weapon it used to modify was

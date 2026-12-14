@@ -1764,7 +1764,48 @@ public class GlobalHUD : MonoBehaviour
     // bottom-left and they piled up overlapping. Instead, resource gains COALESCE
     // by label: one growing "+N Wood" toast that accumulates and only fades once
     // that resource stops flowing.
-    private class ResourceToast { public RectTransform rt; public TextMeshProUGUI tmp; public int total; public float expire; public Color color; }
+    private class ResourceToast { public RectTransform rt; public TextMeshProUGUI tmp; public int total; public float expire; public Color color; public bool iconOnly; }
+
+    // ==== THE FEED LIVES UNDER THE BACKPACK ====
+    //
+    // Gains used to print bottom-left, in the same column as the objective
+    // cards, and ran over them. They now come up right under the backpack
+    // panel they are filling, from a row authored in HUD_Canvas (PickupFeed /
+    // FeedRow): the resource's own icon and "+N", stacking downward. Anything
+    // without an icon (a heal, a one-off message) uses the same row as text.
+    // Without the authored feed the old bottom-left column is built as before.
+    [Header("Pickup feed (under the backpack)")]
+    public RectTransform pickupFeed;
+    public GameObject feedRowTemplate;
+    public Sprite woodIcon, stoneIcon, foodIcon, diamondIcon;
+
+    private bool UseAuthoredFeed => pickupFeed != null && feedRowTemplate != null;
+
+    private Sprite IconFor(string key)
+    {
+        switch (key)
+        {
+            case "Wood": return woodIcon;
+            case "Stone": return stoneIcon;
+            case "Food": return foodIcon;
+            case "Diamond":
+            case "Diamonds": return diamondIcon;
+            default: return null;
+        }
+    }
+
+    private RectTransform NewFeedRow(string name, Sprite icon, out TextMeshProUGUI label)
+    {
+        GameObject go = Instantiate(feedRowTemplate, pickupPopupContainer, false);
+        go.name = name;
+        go.SetActive(true);
+        label = go.GetComponentInChildren<TextMeshProUGUI>(true);
+        Image img = go.GetComponentInChildren<Image>(true);
+        if (img != null) { img.sprite = icon; img.enabled = icon != null; }
+        // Text-only rows use the room the icon would have taken.
+        if (label != null && icon == null) label.rectTransform.offsetMax = new Vector2(0f, label.rectTransform.offsetMax.y);
+        return (RectTransform)go.transform;
+    }
     private readonly Dictionary<string, ResourceToast> resourceToasts = new Dictionary<string, ResourceToast>();
     private const float RESOURCE_TOAST_HOLD = 1.6f;
 
@@ -1825,7 +1866,11 @@ public class GlobalHUD : MonoBehaviour
         tmp.fontSharedMaterial = src.fontSharedMaterial;
     }
 
-    public void ShowResourceGain(int amount, string label, Color color)
+    public void ShowResourceGain(int amount, string label, Color color) => ShowResourceGain(amount, label, color, null);
+
+    // iconKey: "Wood", "Stone", "Food" or "Diamonds" — with an icon the row
+    // reads "+N [icon]" and the word is not needed.
+    public void ShowResourceGain(int amount, string label, Color color, string iconKey)
     {
         if (!gameObject.activeInHierarchy || amount == 0) return;
         CreatePickupPopupContainerIfNeeded();
@@ -1837,6 +1882,18 @@ public class GlobalHUD : MonoBehaviour
             existing.color = color;
             existing.expire = Time.unscaledTime + RESOURCE_TOAST_HOLD;
             ApplyResourceToastText(existing, label);
+            return;
+        }
+
+        if (UseAuthoredFeed)
+        {
+            Sprite icon = IconFor(iconKey);
+            RectTransform row = NewFeedRow("ResourceToast_" + label, icon, out TextMeshProUGUI rowText);
+            var rowToast = new ResourceToast { rt = row, tmp = rowText, total = amount, color = color, iconOnly = icon != null,
+                                               expire = Time.unscaledTime + RESOURCE_TOAST_HOLD };
+            resourceToasts[label] = rowToast;
+            ApplyResourceToastText(rowToast, label);
+            RestackResourceToasts();
             return;
         }
 
@@ -1863,7 +1920,7 @@ public class GlobalHUD : MonoBehaviour
     {
         if (t == null || t.tmp == null) return;
         string sign = t.total > 0 ? "+" : "";
-        t.tmp.text = $"{sign}{t.total} {label}";
+        t.tmp.text = t.iconOnly ? $"{sign}{t.total}" : $"{sign}{t.total} {label}";
         Color c = t.color; c.a = 1f; t.tmp.color = c;
     }
 
@@ -1914,19 +1971,22 @@ public class GlobalHUD : MonoBehaviour
         for (int i = activePickupPopups.Count - 1; i >= 0; i--)
             if (activePickupPopups[i] == null) activePickupPopups.RemoveAt(i);
 
+        // The authored feed hangs under the backpack and grows downward; the
+        // old bottom-left column grows upward.
+        float step = UseAuthoredFeed ? -FEED_ROW_HEIGHT : FEED_ROW_HEIGHT;
         int row = 0;
         foreach (var kv in resourceToasts)
         {
             var t = kv.Value;
             if (t == null || t.rt == null) continue;
-            t.rt.anchoredPosition = new Vector2(0f, row * FEED_ROW_HEIGHT);
+            t.rt.anchoredPosition = new Vector2(0f, row * step);
             row++;
         }
         for (int i = 0; i < activePickupPopups.Count; i++)
         {
             var rt = activePickupPopups[i];
             if (rt == null) continue;
-            rt.anchoredPosition = new Vector2(0f, row * FEED_ROW_HEIGHT);
+            rt.anchoredPosition = new Vector2(0f, row * step);
             row++;
         }
     }
@@ -2038,6 +2098,7 @@ public class GlobalHUD : MonoBehaviour
     private void CreatePickupPopupContainerIfNeeded()
     {
         if (pickupPopupContainer != null) return;
+        if (UseAuthoredFeed) { pickupPopupContainer = pickupFeed; return; }
         RectTransform hudRect = GetComponent<RectTransform>();
         if (hudRect == null) return;
 
@@ -2081,23 +2142,35 @@ public class GlobalHUD : MonoBehaviour
 
     private IEnumerator PickupPopupRoutine(string text, Color color)
     {
-        GameObject go = new GameObject("PickupPopup");
-        RectTransform rt = go.AddComponent<RectTransform>();
-        rt.SetParent(pickupPopupContainer, false);
-        rt.pivot = new Vector2(0f, 0.5f);
-        rt.anchorMin = new Vector2(0f, 0f);
-        rt.anchorMax = new Vector2(0f, 0f);
-        rt.sizeDelta = new Vector2(400f, 36f);
-        rt.anchoredPosition = new Vector2(0f, 0f);
+        GameObject go;
+        RectTransform rt;
+        TextMeshProUGUI tmp;
+        if (UseAuthoredFeed)
+        {
+            rt = NewFeedRow("PickupPopup", null, out tmp);
+            go = rt.gameObject;
+            if (tmp != null) { tmp.text = text; tmp.color = color; }
+        }
+        else
+        {
+            go = new GameObject("PickupPopup");
+            rt = go.AddComponent<RectTransform>();
+            rt.SetParent(pickupPopupContainer, false);
+            rt.pivot = new Vector2(0f, 0.5f);
+            rt.anchorMin = new Vector2(0f, 0f);
+            rt.anchorMax = new Vector2(0f, 0f);
+            rt.sizeDelta = new Vector2(400f, 36f);
+            rt.anchoredPosition = new Vector2(0f, 0f);
 
-        TextMeshProUGUI tmp = go.AddComponent<TextMeshProUGUI>();
-        AdoptHudFontStyle(tmp);
-        tmp.text = text;
-        tmp.fontSize = 26f;
-        tmp.fontStyle = FontStyles.Bold;
-        tmp.color = color;
-        tmp.alignment = TextAlignmentOptions.Left;
-        tmp.raycastTarget = false;
+            tmp = go.AddComponent<TextMeshProUGUI>();
+            AdoptHudFontStyle(tmp);
+            tmp.text = text;
+            tmp.fontSize = 26f;
+            tmp.fontStyle = FontStyles.Bold;
+            tmp.color = color;
+            tmp.alignment = TextAlignmentOptions.Left;
+            tmp.raycastTarget = false;
+        }
 
         activePickupPopups.Add(rt);
         RestackPickupPopups();
@@ -2188,7 +2261,11 @@ public class GlobalHUD : MonoBehaviour
         if (pickupPopupContainer != null)
         {
             for (int i = pickupPopupContainer.childCount - 1; i >= 0; i--)
-                Destroy(pickupPopupContainer.GetChild(i).gameObject);
+            {
+                GameObject child = pickupPopupContainer.GetChild(i).gameObject;
+                if (child == feedRowTemplate) continue;   // the authored row everything is cloned from
+                Destroy(child);
+            }
         }
         resourceToasts.Clear(); // coalescing toasts live in the same container
     }
