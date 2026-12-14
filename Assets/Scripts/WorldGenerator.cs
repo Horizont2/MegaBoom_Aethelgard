@@ -4307,6 +4307,12 @@ public class WorldGenerator : MonoBehaviour
                     if (vfxInst != null)
                     {
                         vfxInst.transform.localScale *= GetRandomRange(ambientVFXScale.x, ambientVFXScale.y);
+                        // Haze from afar, nothing underfoot: see NearCameraFade.
+                        string vn = vfxPrefab.name;
+                        if (vn.IndexOf("fog", System.StringComparison.OrdinalIgnoreCase) >= 0
+                            || vn.IndexOf("mist", System.StringComparison.OrdinalIgnoreCase) >= 0
+                            || vn.IndexOf("cloud", System.StringComparison.OrdinalIgnoreCase) >= 0)
+                            vfxInst.AddComponent<NearCameraFade>();
                         foreach (var col in vfxInst.GetComponentsInChildren<Collider>(true))
                             if (col != null && !col.isTrigger) Destroy(col);
                     }
