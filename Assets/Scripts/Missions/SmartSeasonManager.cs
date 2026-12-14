@@ -88,6 +88,9 @@ public class SmartSeasonManager : MonoBehaviour
 
     private Coroutine activePropsCoroutine;
     private bool isMissionMode = false;
+    // True while this manager is actually running the camp's day and night,
+    // so the camp clock (CampSchedule) can follow the sky the player sees.
+    public bool DayNightRunning => enableDayNight && !isMissionMode;
 
     [Header("AAA Transitions")]
     public float transitionDuration = 12f;

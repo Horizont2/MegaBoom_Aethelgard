@@ -27,7 +27,13 @@ public class BuildingDressingSet : ScriptableObject
     public GameObject[] shields;
 
     [Header("Night")]
-    [Tooltip("Warm light by the door from this level on. 0 turns it off.")]
+    [Tooltip("Lantern stood on the doorstep of every built building and lit at dusk (CampHearth).")]
+    public GameObject doorLantern;
+    [Tooltip("The flame set inside the lantern glass.")]
+    public GameObject lanternFlame;
+    [Tooltip("Height of the lantern's glass above its base, where the flame and the light sit.")]
+    public float lanternGlassHeight = 0.19f;
+    [Tooltip("From this level on the household is bigger and the door light brighter. 0 = the same at every level.")]
     public int doorLightFromLevel = 4;
     public Color doorLightColor = new Color(1f, 0.72f, 0.42f);
     public float doorLightRange = 7f;

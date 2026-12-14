@@ -6,7 +6,8 @@ using UnityEngine;
 // singleton in practice, so a stale cache is only possible on scene reload
 // which invalidates the reference automatically.
 //
-// When no DayNightCycle exists in the scene (CampScene, ShopScene, menu…),
+// In the camp the sky is SmartSeasonManager's, and the clock follows it.
+// When neither exists (ShopScene, menu…),
 // CampSchedule falls back to a self-driven synthetic time-of-day so camp
 // NPCs still cycle between day work and night gathering. The synthetic
 // day length matches DayNightCycle's default (300 s), so time flows the
@@ -25,6 +26,13 @@ public static class CampSchedule
     {
         var dnc = GetCycle();
         if (dnc != null) return dnc.timeOfDay;
+
+        // The camp's sky is run by SmartSeasonManager (0..1, noon at 0.5).
+        // Follow it when it is running, so the camp's people and its lanterns
+        // keep the same hours as the sun the player is looking at, instead of
+        // a separate five-minute day of their own.
+        var ssm = SmartSeasonManager.Instance;
+        if (ssm != null && ssm.DayNightRunning) return Mathf.Repeat(ssm.timeOfDay, 1f) * 24f;
 
         // No cycle in the scene — synthesize one so IsDusk / IsDeepNight
         // actually flip. Uses Time.time (scaled) so camp pauses freeze

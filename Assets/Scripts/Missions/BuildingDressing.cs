@@ -12,8 +12,8 @@ using UnityEngine;
 //   level 1  the bare building, as built
 //   level 2  stores by one front corner, firewood along a side
 //   level 3  stores by the other corner, a bench along the other side
-//   level 4  a banner on the front wall either side of the door, a warm
-//            light by the door
+//   level 4  a banner on the front wall either side of the door, and a
+//            brighter door light
 //   level 5  shields on both side walls, more stores and firewood round the
 //            back, a tool by the wall
 //
@@ -79,7 +79,89 @@ public class BuildingDressing : MonoBehaviour
             _placedTiers.Add(tier);
             PlaceTier(tier, spawned);
         }
+        EnsureHearth(level);
         if (animate && spawned.Count > 0) StartCoroutine(PopIn(spawned));
+    }
+
+    // ---- after dark ---------------------------------------------------------
+    //
+    // Every built building gets a lantern on its doorstep and smoke from its
+    // roof, both following the camp clock (CampHearth). Placed without the
+    // layout's random stream, so the props above land where they always have.
+
+    private CampHearth _hearth;
+
+    private void EnsureHearth(int level)
+    {
+        float intensity = _set.doorLightIntensity *
+            (_set.doorLightFromLevel > 0 && level >= _set.doorLightFromLevel ? 1.25f : 0.85f);
+        if (_hearth != null) { _hearth.SetIntensity(intensity); return; }
+        if (level < 1) return;
+
+        Transform lantern = null;
+        if (_set.doorLantern != null)
+        {
+            // Beside the door, not in it: try one side, then the other.
+            float side = Mathf.Min(1.15f, _hw * 0.45f);
+            lantern = PlaceLantern(new Vector2(side, _hd + 0.55f));
+            if (lantern == null) lantern = PlaceLantern(new Vector2(-side, _hd + 0.55f));
+        }
+
+        // The smoke rises from the highest point of the middle of the roof: the
+        // chimney where the building has one, the ridge's smoke hole where not.
+        BeginWallProbe();
+        bool roof = RoofTop(out Vector3 top);
+        EndWallProbe();
+        if (!roof) top = _origin + _rot * new Vector3(_center.x, 0f, _center.z) + Vector3.up * (_baseY - _origin.y + _height);
+
+        float width = Mathf.Clamp(Mathf.Min(_hw, _hd) * 0.22f, 0.45f, 1.1f);
+        _hearth = CampHearth.Create(_root, top + Vector3.up * 0.15f, width, lantern,
+                                    _set.lanternFlame, _set.lanternGlassHeight,
+                                    _set.doorLightColor, _set.doorLightRange, intensity);
+    }
+
+    private Transform PlaceLantern(Vector2 at)
+    {
+        Vector3 local = new Vector3(_center.x + at.x, 0f, _center.z + at.y);
+        Vector3 world = _origin + _rot * local;
+        if (!GroundAt(world, out Vector3 ground)) return null;
+        if (!IsFree(ground)) return null;
+
+        var go = Instantiate(_set.doorLantern, ground, _rot * Quaternion.Euler(0f, 20f, 0f), _root);
+        go.name = "DoorLantern";
+        Bounds b = default; bool any = false;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            if (r is ParticleSystemRenderer) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        if (any) go.transform.position += Vector3.up * (ground.y - b.min.y - 0.01f);
+        return go.transform;
+    }
+
+    private bool RoofTop(out Vector3 top)
+    {
+        top = default;
+        float best = float.MinValue, bestOff = 0f;
+        float startY = _baseY + _height + 3f;
+        for (int ix = -2; ix <= 2; ix++)
+        for (int iz = -2; iz <= 2; iz++)
+        {
+            Vector3 local = new Vector3(_center.x + ix * 0.2f * _hw, 0f, _center.z + iz * 0.2f * _hd);
+            Vector3 w = _origin + _rot * local;
+            w.y = startY;
+            foreach (var h in Physics.RaycastAll(w, Vector3.down, _height + 6f, ~0, QueryTriggerInteraction.Ignore))
+            {
+                if (_b.realModel == null || !h.collider.transform.IsChildOf(_b.realModel.transform)) continue;
+                float off = Mathf.Abs(ix) + Mathf.Abs(iz);
+                // Highest wins; on a level ridge the sample nearest the middle.
+                if (h.point.y > best + 0.05f || (Mathf.Abs(h.point.y - best) <= 0.05f && off < bestOff))
+                {
+                    best = h.point.y; bestOff = off; top = h.point;
+                }
+            }
+        }
+        return best > float.MinValue;
     }
 
     private void PlaceTier(int tier, List<Transform> outList)
@@ -114,7 +196,6 @@ public class BuildingDressing : MonoBehaviour
                 Put(Pick(_set.tools), new Vector2(-(hw + 0.3f), -hd * 0.45f), 90f, outList, false, leanToWall: true);
                 break;
         }
-        if (_set.doorLightFromLevel > 0 && tier == _set.doorLightFromLevel) AddDoorLight(hd, outList);
     }
 
     private GameObject Pick(GameObject[] list)
@@ -217,21 +298,6 @@ public class BuildingDressing : MonoBehaviour
         Vector3 n = best.normal; n.y = 0f; n.Normalize();
         var go = Instantiate(prefab, best.point + n * 0.06f, Quaternion.LookRotation(n, Vector3.up), _root);
         outList.Add(go.transform);
-    }
-
-    private void AddDoorLight(float hd, List<Transform> outList)
-    {
-        Vector3 local = new Vector3(_center.x, 0f, _center.z + hd + 0.45f);
-        Vector3 world = _origin + _rot * local;
-        var go = new GameObject("DoorLight");
-        go.transform.SetParent(_root, false);
-        go.transform.position = new Vector3(world.x, _baseY + 2.2f, world.z);
-        var l = go.AddComponent<Light>();
-        l.type = LightType.Point;
-        l.color = _set.doorLightColor;
-        l.range = _set.doorLightRange;
-        l.intensity = _set.doorLightIntensity;
-        l.shadows = LightShadows.None;
     }
 
     // ---- where things are ---------------------------------------------------
