@@ -118,6 +118,17 @@ public class DayNightCycle : MonoBehaviour
     public float minNightIntensity = 0.16f;
     [Tooltip("Extra ambient added at night so silhouettes stay legible without washing the darkness out.")]
     public float nightAmbientBoost = 0.06f;
+    [Tooltip("Volumetric fog density at deep night, as a share of the scene's own value. Moonlight is far too weak to light a full-strength fog, so at night it turned into a near-black haze that swallowed the road and the enemies at mid range. Full density returns with the sun.")]
+    [Range(0.3f, 1f)] public float nightVolumetricFogScale = 0.6f;
+    [Tooltip("Colour the stylised pink daytime ambient fades through as the sun goes down (multiplied by its brightness). Fading pink straight into night blue passed through purple every evening.")]
+    public Color duskAmbientTint = new Color(1.06f, 0.95f, 0.84f);
+
+    // The volumetric fog's density, reached by reflection for the same reason
+    // VolumetricFogPresent looks the type up by name.
+    private Component _volFog;
+    private System.Reflection.FieldInfo _volFogDensity;
+    private float _volFogBaseDensity = -1f;
+    private float _volFogWritten = -1f;
 
     [Header("AAA Storm Effects")]
     public GameObject lightningVFXPrefab;
@@ -232,6 +243,7 @@ public class DayNightCycle : MonoBehaviour
             Debug.Log("[DayNightCycle] Pure Volumetric Fog found — the built-in linear fog is off so the two do " +
                       "not stack. Uncheck 'Suppress Built In Fog When Volumetric' to get the old behaviour back.");
         RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        CacheVolumetricFog();
 
         if (lightningLight != null) lightningLight.intensity = 0f;
         if (moonLight != null) moonLight.color = new Color(0.6f, 0.7f, 1f);
@@ -418,6 +430,48 @@ public class DayNightCycle : MonoBehaviour
         return Mathf.Clamp01(Mathf.Sin((timePercent - 0.25f) * Mathf.PI * 2f));
     }
 
+    private Color DuskNeutral(Color c)
+    {
+        float l = c.r * 0.299f + c.g * 0.587f + c.b * 0.114f;
+        return new Color(l * duskAmbientTint.r, l * duskAmbientTint.g, l * duskAmbientTint.b);
+    }
+
+    private void CacheVolumetricFog()
+    {
+        System.Type t = System.Type.GetType("BKPureNature.PureVolumetricFog, BKPureNature.PureVolumetricFog");
+        if (t == null) return;
+        _volFog = Object.FindFirstObjectByType(t) as Component;
+        if (_volFog == null) return;
+        _volFogDensity = t.GetField("density", System.Reflection.BindingFlags.Instance |
+                                               System.Reflection.BindingFlags.Public |
+                                               System.Reflection.BindingFlags.NonPublic);
+        if (_volFogDensity != null && _volFogDensity.FieldType == typeof(float))
+            _volFogBaseDensity = (float)_volFogDensity.GetValue(_volFog);
+        else
+            _volFogDensity = null;
+    }
+
+    // Thins the volumetric fog toward night and restores it with the sun.
+    // Written only when the value has moved a visible amount. If something else
+    // has changed the density since the last write (a trailer shot driving the
+    // fog itself), this stands down for good rather than fight it every frame.
+    private void UpdateVolumetricFogDensity(float dayAmount)
+    {
+        if (_volFogDensity == null || _volFog == null || _volFogBaseDensity <= 0f) return;
+
+        float target = _volFogBaseDensity * Mathf.Lerp(nightVolumetricFogScale, 1f, dayAmount);
+        if (_volFogWritten >= 0f && Mathf.Abs(target - _volFogWritten) < _volFogBaseDensity * 0.004f) return;
+
+        if (_volFogWritten >= 0f)
+        {
+            float current = (float)_volFogDensity.GetValue(_volFog);
+            if (Mathf.Abs(current - _volFogWritten) > 1e-6f) { _volFogDensity = null; return; }
+        }
+
+        _volFogDensity.SetValue(_volFog, target);
+        _volFogWritten = target;
+    }
+
     private void Update()
     {
         FollowWeatherToPlayer();
@@ -508,9 +562,20 @@ public class DayNightCycle : MonoBehaviour
             RenderSettings.fogDensity = _baseFogDensity;
         }
 
+        UpdateVolumetricFogDensity(DaylightAt(timePercent));
+
         float dayMultiplier = DaylightAt(timePercent);
-        Color skyColorDay = new Color(0.88f, 0.68f, 0.81f);
-        Color equatorColorDay = new Color(0.53f, 0.45f, 0.61f);
+
+        // ==== DUSK IS WARM, NOT PURPLE ====
+        //
+        // The day ambient is a stylised pink and the night one a cold blue, and a
+        // straight blend between the two is purple — the whole evening, and the
+        // first half of every night with it, sat in a violet wash. The pink now
+        // gives way to a warm neutral of the same brightness as the sun drops,
+        // so the evening runs pink -> amber -> blue. Midday is untouched.
+        float pinkKeep = Mathf.Sqrt(dayMultiplier);
+        Color skyColorDay = Color.Lerp(DuskNeutral(new Color(0.88f, 0.68f, 0.81f)), new Color(0.88f, 0.68f, 0.81f), pinkKeep);
+        Color equatorColorDay = Color.Lerp(DuskNeutral(new Color(0.53f, 0.45f, 0.61f)), new Color(0.53f, 0.45f, 0.61f), pinkKeep);
         Color groundColorDay = new Color(0.12f, 0.18f, 0.13f);
         Color skyColorNight = new Color(0.12f, 0.13f, 0.18f);
         Color equatorColorNight = new Color(0.08f, 0.09f, 0.14f);

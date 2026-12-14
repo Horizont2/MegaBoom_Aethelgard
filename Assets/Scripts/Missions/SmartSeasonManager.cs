@@ -23,8 +23,10 @@ public class SmartSeasonManager : MonoBehaviour
     public float nightSpeedMultiplier = 2.5f;
     public float dayDurationMinutes = 15f;
     [Range(0f, 1f)] public float timeOfDay = 0.4f;
-    public Color nightAmbientColor = new Color(0.05f, 0.05f, 0.15f);
-    public Color nightFogColor = new Color(0.02f, 0.02f, 0.08f);
+    [Tooltip("Light colour at night. Kept a cold moonlit blue: equal red and green under a strong blue reads as violet, which is what the camp nights used to be.")]
+    public Color nightAmbientColor = new Color(0.10f, 0.13f, 0.22f);
+    [Tooltip("Fog colour at night. A muted blue, not a saturated indigo, so the distance fades into night rather than into a purple wash.")]
+    public Color nightFogColor = new Color(0.07f, 0.09f, 0.15f);
     private float defaultSunIntensity;
 
     private Color currentSeasonSunColor;
