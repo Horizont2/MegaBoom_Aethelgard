@@ -113,6 +113,8 @@ public class PlayerController : MonoBehaviour, IDamageable
     public ParticleSystem hardLandingVFX;
     public float hardLandingVelocityThreshold = -12f;
     public GameObject hitSparkVFXPrefab;
+    [Tooltip("Impact burst for a critical hit. A crit already hits harder, shakes harder and freezes longer; the burst at the blade is where the eye actually is, so it changes colour too. Empty = the normal spark, scaled up.")]
+    public GameObject critSparkVFXPrefab;
     public Image damageFlashImage;
     private TrailRenderer weaponTrail;
 
@@ -2414,7 +2416,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (cameraFollow != null) cameraFollow.SetCombatState();
 
         int hitCount = Physics.OverlapSphereNonAlloc(meleePoint.position, meleeRadius, s_overlapBuffer);
-        bool hitEnemy = false; bool hitResource = false;
+        bool hitEnemy = false; bool hitResource = false; bool killedEnemy = false;
         bool isCriticalHit = isNextAttackGuaranteedCrit || Random.value <= globalCritChance;
 
         // AAA blade trail — a short, tapered ribbon along the swing arc. Warmer/
@@ -2518,6 +2520,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 if (isEnemy)
                 {
                     hitEnemy = true; totalLifestealDealt += dmgForThis;
+                    if (damageable is EnemyAI struck && struck.IsDead) killedEnemy = true;
                     if (AudioManager.Instance != null) AudioManager.Instance.NotifyCombat();
                 }
                 else
@@ -2532,10 +2535,11 @@ public class PlayerController : MonoBehaviour, IDamageable
                     // event. This block is left only for camera-shake.
                 }
 
-                if (hitSparkVFXPrefab != null && ObjectPoolManager.Instance != null)
+                GameObject sparkPrefab = (isCriticalHit && critSparkVFXPrefab != null) ? critSparkVFXPrefab : hitSparkVFXPrefab;
+                if (sparkPrefab != null && ObjectPoolManager.Instance != null)
                 {
                     Quaternion hitRot = pushDir != Vector3.zero ? Quaternion.LookRotation(pushDir) : Quaternion.identity;
-                    GameObject vfx = ObjectPoolManager.Instance.SpawnFromPool(hitSparkVFXPrefab, hitInfo.HitPoint, hitRot);
+                    GameObject vfx = ObjectPoolManager.Instance.SpawnFromPool(sparkPrefab, hitInfo.HitPoint, hitRot);
                     if (vfx != null) vfx.transform.localScale = isNextAttackGuaranteedCrit ? Vector3.one * 3f : (isCriticalHit ? Vector3.one * 1.5f : Vector3.one);
                 }
             }
@@ -2554,7 +2558,12 @@ public class PlayerController : MonoBehaviour, IDamageable
             // Extra crunch layer on a critical hit so crits read audibly.
             if (isCriticalHit && AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioID.Player_Crit);
             Vector3 recoilDir = -transform.forward;
+            // A KILLING BLOW lands heavier than a normal one even when it is not
+            // a crit: the last hit is the one the player remembers, and a 40 ms
+            // tick on it read exactly like the nine before it. Crits keep their
+            // own, longer freeze.
             if (isCriticalHit) { if (cameraFollow != null) cameraFollow.TriggerDirectionalShake(recoilDir, 1.5f, 0.3f, 0.2f); StartCoroutine(HitStopRoutine(0.12f)); }
+            else if (killedEnemy) { if (cameraFollow != null) cameraFollow.TriggerDirectionalShake(recoilDir, 0.85f, 0.16f, 0.09f); StartCoroutine(HitStopRoutine(0.075f)); }
             else { if (cameraFollow != null) cameraFollow.TriggerDirectionalShake(recoilDir, 0.5f, 0.1f, 0.05f); StartCoroutine(HitStopRoutine(0.04f)); }
             // ==== ON A PAD THE SWORD NEVER HIT ANYTHING ====
             //

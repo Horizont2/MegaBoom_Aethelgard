@@ -12157,6 +12157,7 @@ MonoBehaviour:
   hardLandingVFX: {fileID: 8215338388012856399}
   hardLandingVelocityThreshold: -12
   hitSparkVFXPrefab: {fileID: 3912242300694112348, guid: 9e59038de397032448cf9b329c247777, type: 3}
+  critSparkVFXPrefab: {fileID: 2656840789729323889, guid: bf9bc06cc47a0424f89c625ea632660c, type: 3}
   damageFlashImage: {fileID: 0}
   hpFill: {fileID: 0}
   xpFill: {fileID: 0}

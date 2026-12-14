@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 4900681250790719422}
   - component: {fileID: 1798287521342186611}
   - component: {fileID: 4679352568216191025}
+  - component: {fileID: 2777914729485140300}
   m_Layer: 0
   m_Name: Hit_4_Blue
   m_TagString: Untagged
@@ -14693,3 +14694,15 @@ ParticleSystemRenderer:
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
   m_MaskInteraction: 0
+--- !u!114 &2777914729485140300
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3912242300694112348}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 704c54fc7b6322b4cadb9d5d5b2bf0ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReturnToPoolOnStop

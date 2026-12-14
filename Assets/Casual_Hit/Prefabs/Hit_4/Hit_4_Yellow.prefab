@@ -4914,6 +4914,7 @@ GameObject:
   - component: {fileID: 6933008591593426540}
   - component: {fileID: 383219524286715352}
   - component: {fileID: 6273260370031339186}
+  - component: {fileID: 8646096922830753873}
   m_Layer: 0
   m_Name: Hit_4_Yellow
   m_TagString: Untagged
@@ -14702,3 +14703,15 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &8646096922830753873
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2656840789729323889}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 704c54fc7b6322b4cadb9d5d5b2bf0ce, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ReturnToPoolOnStop

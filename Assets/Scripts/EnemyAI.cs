@@ -153,7 +153,21 @@ public class EnemyAI : MonoBehaviour, IDamageable
     private DayNightCycle dayNightCycle;
 
     private MeshRenderer[] meshRenderers;
+    // ==== THE BODY IS A SKINNED MESH ====
+    //
+    // Every colour cue on an enemy — the hit flash, the red wind-up pulse, the
+    // gold "parried, hit me now" glow, the darkening as a corpse sinks — was
+    // written to meshRenderers, which only finds MeshRenderers. The skeletons
+    // are SkinnedMeshRenderers from head to foot (nine of them, no plain mesh
+    // at all), so not one of those cues ever reached a body. These are the
+    // renderers the cues actually paint: both kinds, minimap markers excluded.
+    private Renderer[] tintRenderers;
     private Color[] originalColors;
+    private bool _tintOverridden;
+    // Over-bright on purpose: URP Lit multiplies the texture by _BaseColor and
+    // the skeletons' base colour is already white, so "flash to white" was no
+    // change at all. Past 1 the texture itself lights up and bloom takes the peak.
+    private static readonly Color s_hitFlash = new Color(2.4f, 2.3f, 2.15f, 1f);
     private MaterialPropertyBlock s_mpb;
     private static readonly int s_baseColorID = Shader.PropertyToID("_BaseColor");
     private static readonly int s_colorID = Shader.PropertyToID("_Color");
@@ -662,14 +676,10 @@ public class EnemyAI : MonoBehaviour, IDamageable
         int minimapLayer = LayerMask.NameToLayer("MinimapOnly");
 
         meshRenderers = GetComponentsInChildren<MeshRenderer>();
-        originalColors = new Color[meshRenderers.Length];
         s_mpb = new MaterialPropertyBlock();
         for (int i = 0; i < meshRenderers.Length; i++)
         {
             if (meshRenderers[i].gameObject.layer != minimapLayer) meshRenderers[i].gameObject.layer = 9;
-            originalColors[i] = meshRenderers[i].sharedMaterial != null
-                ? meshRenderers[i].sharedMaterial.color
-                : Color.white;
             meshRenderers[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
         SkinnedMeshRenderer[] skinned = GetComponentsInChildren<SkinnedMeshRenderer>();
@@ -677,6 +687,7 @@ public class EnemyAI : MonoBehaviour, IDamageable
         {
             if (skinned[i] != null) skinned[i].shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
+        CollectTintRenderers(skinned, minimapLayer);
 
         Rigidbody rb = GetComponent<Rigidbody>();
         if (rb == null) rb = gameObject.AddComponent<Rigidbody>();
@@ -3314,20 +3325,46 @@ public class EnemyAI : MonoBehaviour, IDamageable
         SetAnimTriggerSafe("Enrage");
         CameraShakeUtil.TryShake(0.35f, 0.18f);
         for (int i = 0; i < originalColors.Length; i++) originalColors[i] = new Color(0.2f, 0f, 0f);
+        _tintOverridden = true;
         ResetColor();
+    }
+
+    private void CollectTintRenderers(SkinnedMeshRenderer[] skinned, int minimapLayer)
+    {
+        var list = new System.Collections.Generic.List<Renderer>(meshRenderers.Length + skinned.Length);
+        void Add(Renderer r)
+        {
+            if (r == null || r.gameObject.layer == minimapLayer) return;
+            Material m = r.sharedMaterial;
+            if (m == null || !(m.HasProperty(s_baseColorID) || m.HasProperty(s_colorID))) return;
+            list.Add(r);
+        }
+        for (int i = 0; i < meshRenderers.Length; i++) Add(meshRenderers[i]);
+        for (int i = 0; i < skinned.Length; i++) Add(skinned[i]);
+
+        tintRenderers = list.ToArray();
+        originalColors = new Color[tintRenderers.Length];
+        for (int i = 0; i < tintRenderers.Length; i++)
+        {
+            Material m = tintRenderers[i].sharedMaterial;
+            originalColors[i] = m.HasProperty(s_baseColorID) ? m.GetColor(s_baseColorID) : m.GetColor(s_colorID);
+        }
     }
 
     private IEnumerator HitFlashRoutine()
     {
-        SetColor(Color.white);
-        yield return new WaitForSeconds(0.1f);
-        if (!isPreparingAttack) ResetColor();
+        SetColor(s_hitFlash);
+        yield return new WaitForSeconds(0.05f);
+        if (isDead) yield break;
+        if (!isPreparingAttack && !IsVulnerable) SetColor(Color.Lerp(Color.white, s_hitFlash, 0.4f));
+        yield return new WaitForSeconds(0.05f);
+        if (!isDead && !isPreparingAttack && !IsVulnerable) ResetColor();
     }
 
     private void SetColor(Color c)
     {
-        if (meshRenderers == null || s_mpb == null) return;
-        foreach (var r in meshRenderers)
+        if (tintRenderers == null || s_mpb == null) return;
+        foreach (var r in tintRenderers)
         {
             if (r == null) continue;
             r.GetPropertyBlock(s_mpb);
@@ -3339,11 +3376,15 @@ public class EnemyAI : MonoBehaviour, IDamageable
 
     private void ResetColor()
     {
-        if (meshRenderers == null || originalColors == null || s_mpb == null) return;
-        for (int i = 0; i < meshRenderers.Length; i++)
+        if (tintRenderers == null || originalColors == null || s_mpb == null) return;
+        for (int i = 0; i < tintRenderers.Length; i++)
         {
-            Renderer r = meshRenderers[i];
+            Renderer r = tintRenderers[i];
             if (r == null) continue;
+            // Back to the material's own colour: drop the block entirely so the
+            // renderer returns to the SRP Batcher instead of staying on the slow
+            // path for the rest of its life after its first hit.
+            if (!_tintOverridden) { r.SetPropertyBlock(null); continue; }
             r.GetPropertyBlock(s_mpb);
             s_mpb.SetColor(s_baseColorID, originalColors[i]);
             s_mpb.SetColor(s_colorID, originalColors[i]);
