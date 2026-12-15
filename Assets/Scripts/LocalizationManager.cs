@@ -2359,7 +2359,7 @@ public static class LocalizationManager
         Add5("CREDITS_HEADER_ART",          "АРТ",            "ARTE",            "GRAFIK",             "ART",                 "GRAFIKA");
         Add5("CREDITS_HEADER_ENGINE",       "ДВИЖОК",         "MOTOR",           "ENGINE",             "MOTEUR",              "SILNIK");
         Add5("CREDITS_HEADER_AUDIO",        "АУДИО",          "AUDIO",           "AUDIO",              "AUDIO",               "DŹWIĘK");
-        Add5("CREDITS_HEADER_ASSETS",       "АССЕТЫ И ПЛАГИНЫ","ASSETS Y PLUGINS","ASSETS & PLUG-INS", "ASSETS & PLUG-INS",   "ASSETY I WTYCZKI");
+        Add5("CREDITS_HEADER_ASSETS",       "РЕСУРСЫ И ПЛАГИНЫ","RECURSOS Y PLUGINS","ASSETS & PLUG-INS", "ASSETS & PLUG-INS",   "ZASOBY I WTYCZKI");
         Add5("CREDITS_HEADER_LOCALISATION", "ЛОКАЛИЗАЦИЯ",    "LOCALIZACIÓN",    "LOKALISIERUNG",      "LOCALISATION",        "LOKALIZACJA");
         Add5("CREDITS_HEADER_THANKS",       "ОСОБАЯ БЛАГОДАРНОСТЬ","AGRADECIMIENTOS ESPECIALES","BESONDERER DANK","REMERCIEMENTS SPÉCIAUX","SPECJALNE PODZIĘKOWANIA");
         Add5("CREDITS_HEADER_COPYRIGHT",    "АВТОРСКИЕ ПРАВА","DERECHOS DE AUTOR","COPYRIGHT",         "COPYRIGHT",           "PRAWA AUTORSKIE");
@@ -3925,7 +3925,7 @@ public static class LocalizationManager
         Add("CREDITS_HEADER_ART",          "ART",                "АРТ");
         Add("CREDITS_HEADER_ENGINE",       "ENGINE",             "РУШІЙ");
         Add("CREDITS_HEADER_AUDIO",        "AUDIO",              "АУДІО");
-        Add("CREDITS_HEADER_ASSETS",       "ASSETS & PLUGINS",   "АССЕТИ ТА ПЛАГІНИ");
+        Add("CREDITS_HEADER_ASSETS",       "ASSETS & PLUGINS",   "РЕСУРСИ ТА ПЛАГІНИ");
         Add("CREDITS_HEADER_LOCALISATION", "LOCALISATION",       "ЛОКАЛІЗАЦІЯ");
         Add("CREDITS_HEADER_THANKS",       "SPECIAL THANKS",     "ОСОБЛИВА ПОДЯКА");
         Add("CREDITS_HEADER_COPYRIGHT",    "COPYRIGHT",          "АВТОРСЬКІ ПРАВА");

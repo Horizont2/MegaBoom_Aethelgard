@@ -221,12 +221,12 @@ public class CreditsUI : MonoBehaviour
 
         H("CREDITS_HEADER_ASSETS");
         L("Facepunch.Steamworks © Garry Newman (MIT License)");
-        L("KayKit by Kay Lousberg — kaylousberg.com");
-        L("Stylized Nature MegaKit by Quaternius — quaternius.com");
-        L("Dreamscape by Polyart Studio");
-        L("Pure Volumetric Fog by BK");
+        L("KayKit — Kay Lousberg · kaylousberg.com");
+        L("Stylized Nature MegaKit — Quaternius · quaternius.com");
+        L("Dreamscape — Polyart Studio");
+        L("Pure Volumetric Fog — BK");
         L("Additional models, textures and effects from the Unity Asset Store");
-        L("Emoji artwork by EmojiOne — emojione.com (CC BY 4.0)");
+        L("Emoji: EmojiOne · emojione.com (CC BY 4.0)");
 
         H("CREDITS_HEADER_FONTS");
         L("Cinzel © The Cinzel Project Authors");
