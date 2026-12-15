@@ -40,6 +40,7 @@ public class ShopManager : MonoBehaviour
     // by GlobalHUD's Esc handler so Esc backs out of a category before
     // it ever toggles the pause menu.
     public bool IsInsideCategory { get; private set; }
+    public bool IsViewingArmorCategory(ArmorCategory c) => IsInsideCategory && !isViewingWeapon && currentArmorCat == c;
 
     // Read by ShopTutorialDirector. Exposed as state rather than as an event so
     // the tutorial can WATCH the shop instead of the shop having to tell it —
@@ -62,6 +63,30 @@ public class ShopManager : MonoBehaviour
     public Button btnCategoryBelts;
     public Button btnCategoryLegs;
     public Button btnCategoryFeet;
+
+    // ==== ONE SCREEN: RAIL, LIST, CARD ====
+    //
+    // The category grid used to be a screen of its own that the list replaced,
+    // with a small "back to categories" button to get out again. The categories
+    // are now a rail that stays on the left, the list beside it says what it
+    // is, and the shop opens straight onto the first category, so the screen is
+    // never an empty grid and switching is one click.
+    [Header("Rail / list / card (one-screen layout)")]
+    public TextMeshProUGUI listTitleText;
+    public TextMeshProUGUI sectionWeaponsText;
+    public TextMeshProUGUI sectionArmorText;
+    [Tooltip("Rarity and type under the item name, in the rarity's colour.")]
+    public TextMeshProUGUI rarityText;
+    [Tooltip("Diamond icon + price on the buy button; hidden once the item is owned.")]
+    public GameObject buyPriceGroup;
+    public TextMeshProUGUI buyPriceText;
+    [Tooltip("Diamond icon + cost on the upgrade button; hidden at MAX.")]
+    public GameObject upgradePriceGroup;
+    public TextMeshProUGUI upgradeCostText;
+    [Tooltip("The whole crit row (bar, label, value): weapons have crit, armour does not, so the row goes rather than sitting empty.")]
+    public GameObject stat3Row;
+    private static readonly Color PrimaryButton = new Color(0.59f, 0.19f, 0.17f, 0.95f);
+    private static readonly Color SecondaryButton = new Color(0.086f, 0.075f, 0.07f, 0.6f);
 
     [Header("UI Labels & Theme Colors")]
     public TextMeshProUGUI stat1Label;
@@ -194,8 +219,10 @@ public class ShopManager : MonoBehaviour
     private void Awake()
     {
         ColorUtility.TryParseHtmlString("#EAE5D9", out textNormalColor);
-        ColorUtility.TryParseHtmlString("#8B2E2E", out textErrorColor);
-        ColorUtility.TryParseHtmlString("#758B2E", out textSuccessColor);
+        // Read on the dark shop panels and on the red upgrade button: the old
+        // dark red vanished on both, and the olive "equipped" looked like dirt.
+        ColorUtility.TryParseHtmlString("#E8A29A", out textErrorColor);
+        ColorUtility.TryParseHtmlString("#E8C46B", out textSuccessColor);
     }
 
     private void Start()
@@ -237,6 +264,57 @@ public class ShopManager : MonoBehaviour
 
         AutoResolveScrollRect();
         EnsureVerticalScrollbar();
+
+        if (sectionWeaponsText != null) sectionWeaponsText.text = LocalizationManager.Tr("SHOP_SECTION_WEAPONS");
+        if (sectionArmorText != null) sectionArmorText.text = LocalizationManager.Tr("SHOP_SECTION_ARMOR");
+        // Never an empty screen: open on the swords.
+        if (!IsInsideCategory) OpenWeaponCategory(ItemCategory.Sword);
+    }
+
+    // The rail shows which category the list belongs to, and the list's band
+    // carries its name.
+    private void MarkCategory(Button selected)
+    {
+        Button[] all = { btnCategorySwords, btnCategoryAxes, btnCategoryShields, btnCategoryHelmets, btnCategoryArmor,
+                         btnCategoryGloves, btnCategoryBelts, btnCategoryLegs, btnCategoryFeet };
+        foreach (var b in all)
+        {
+            if (b == null) continue;
+            var mark = b.transform.Find("Selected");
+            if (mark != null) mark.gameObject.SetActive(b == selected);
+            var stroke = b.transform.Find("Stroke")?.GetComponent<Image>();
+            if (stroke != null) { var c = stroke.color; c.a = b == selected ? 0.6f : 0.22f; stroke.color = c; }
+        }
+        if (listTitleText != null && selected != null)
+        {
+            var label = selected.transform.Find("CategoryText")?.GetComponent<TextMeshProUGUI>();
+            if (label != null)
+            {
+                // The rail label may not have been through the scene localizer
+                // yet on the first frame, so translate it here rather than copy
+                // whatever it shows.
+                string name = label.text;
+                if (LocalizationManager.HasKey(name)) name = LocalizationManager.Tr(name);
+                MarkNoAutoLocalize(listTitleText);
+                listTitleText.text = name.ToUpperInvariant();
+            }
+        }
+    }
+
+    private static readonly string[] TierKeys = { "SHOP_TIER_0", "SHOP_TIER_1", "SHOP_TIER_2", "SHOP_TIER_3", "SHOP_TIER_4" };
+    private void ShowRarity(int price, Color tierColor)
+    {
+        if (rarityText == null) return;
+        MarkNoAutoLocalize(rarityText);
+        string type = listTitleText != null ? listTitleText.text : "";
+        rarityText.text = LocalizationManager.Tr(TierKeys[TierIndex(price)]).ToUpperInvariant() + (type.Length > 0 ? "  ·  " + type : "");
+        rarityText.color = tierColor;
+    }
+
+    private static void SetButtonLook(Button b, bool primary)
+    {
+        if (b == null || b.image == null) return;
+        b.image.color = primary ? PrimaryButton : SecondaryButton;
     }
 
     private void OnEnable()
@@ -407,7 +485,7 @@ public class ShopManager : MonoBehaviour
                 if (lastDisplayedDiamonds >= 0)
                     StartCoroutine(DiamondCounterRoutine(lastDisplayedDiamonds, live));
                 else
-                    diamondBalanceText.text = LocalizationManager.Tr("Diamonds:") + " " + live.ToString("N0");
+                    diamondBalanceText.text = live.ToString("N0");
                 lastDisplayedDiamonds = live;
             }
         }
@@ -430,10 +508,10 @@ public class ShopManager : MonoBehaviour
             t += Time.unscaledDeltaTime / dur;
             float e = 1f - (1f - Mathf.Clamp01(t)) * (1f - Mathf.Clamp01(t));
             int shown = Mathf.RoundToInt(Mathf.Lerp(from, to, e));
-            diamondBalanceText.text = LocalizationManager.Tr("Diamonds:") + " " + shown.ToString("N0");
+            diamondBalanceText.text = shown.ToString("N0");
             yield return null;
         }
-        diamondBalanceText.text = LocalizationManager.Tr("Diamonds:") + " " + to.ToString("N0");
+        diamondBalanceText.text = to.ToString("N0");
 
         // Quick scale pulse punch after the roll.
         Transform tr = diamondBalanceText.transform;
@@ -520,7 +598,7 @@ public class ShopManager : MonoBehaviour
         currentSelectedButton = null;
         SetupDynamicUI(true);
 
-        FadeGroup(arsenalGridGroup, 0f);
+        MarkCategory(cat == ItemCategory.Shield ? btnCategoryShields : cat == ItemCategory.Axe ? btnCategoryAxes : cat == ItemCategory.Bow ? btnCategoryBows : btnCategorySwords);
 
         ClearItemList();
 
@@ -616,7 +694,8 @@ public class ShopManager : MonoBehaviour
         currentSelectedButton = null;
         SetupDynamicUI(false);
 
-        FadeGroup(arsenalGridGroup, 0f);
+        MarkCategory(cat == ArmorCategory.Head ? btnCategoryHelmets : cat == ArmorCategory.Chest ? btnCategoryArmor : cat == ArmorCategory.Arms ? btnCategoryGloves
+                   : cat == ArmorCategory.Belt ? btnCategoryBelts : cat == ArmorCategory.Legs ? btnCategoryLegs : btnCategoryFeet);
 
         ClearItemList();
 
@@ -790,35 +869,38 @@ public class ShopManager : MonoBehaviour
         return itemSlot;
     }
 
-    // Rarity/tier tint driven by the item's base Power. Muted palette
-    // (desaturated + light-mid brightness) so the tint is still readable
-    // as text on dark card backgrounds without screaming for attention.
-    // Mapping: <30 common, <60 uncommon, <100 rare, <160 epic, else legendary.
+    // Rarity/tier tint. Muted palette (desaturated + light-mid brightness)
+    // so the tint is still readable as text on dark card backgrounds
+    // without screaming for attention.
+    //
+    // The tier comes from the PRICE. It used to come from total power at max
+    // level, on thresholds (30/60/100/160) that every weapon is past: the
+    // starter Rusty Peasant Sword came out "rare", the shields "common" and
+    // every armour set but the first "legendary". Price is the one number
+    // the shop sets on the same scale for swords, shields and armour, and the
+    // row's rarity stripe and the card's rarity line now say it out loud.
+    // Mapping: free..150 common, ..450 uncommon, ..950 rare, ..1500 epic, above legendary.
     private static readonly Color TIER_COMMON     = new Color(0.88f, 0.85f, 0.78f); // parchment
     private static readonly Color TIER_UNCOMMON   = new Color(0.65f, 0.82f, 0.60f); // moss
     private static readonly Color TIER_RARE       = new Color(0.62f, 0.78f, 0.95f); // steel-blue
     private static readonly Color TIER_EPIC       = new Color(0.82f, 0.68f, 0.95f); // dusty violet
     private static readonly Color TIER_LEGENDARY  = new Color(0.95f, 0.82f, 0.50f); // muted honey
 
-    private Color GetWeaponTierColor(WeaponData w)
-    {
-        int p = w.basePower + w.powerPerLevel * w.maxUpgradeLevel;
-        return PickTier(p);
-    }
+    private static int TierIndex(int price) => price <= 150 ? 0 : price <= 450 ? 1 : price <= 950 ? 2 : price <= 1500 ? 3 : 4;
 
-    private Color GetArmorTierColor(ArmorData a)
-    {
-        int p = a.basePower + a.powerPerLevel * a.maxUpgradeLevel;
-        return PickTier(p);
-    }
+    private Color GetWeaponTierColor(WeaponData w) => PickTier(TierIndex(w.price));
+    private Color GetArmorTierColor(ArmorData a) => PickTier(TierIndex(a.price));
 
-    private Color PickTier(int totalPower)
+    private static Color PickTier(int tier)
     {
-        if (totalPower < 30) return TIER_COMMON;
-        if (totalPower < 60) return TIER_UNCOMMON;
-        if (totalPower < 100) return TIER_RARE;
-        if (totalPower < 160) return TIER_EPIC;
-        return TIER_LEGENDARY;
+        switch (tier)
+        {
+            case 0: return TIER_COMMON;
+            case 1: return TIER_UNCOMMON;
+            case 2: return TIER_RARE;
+            case 3: return TIER_EPIC;
+            default: return TIER_LEGENDARY;
+        }
     }
 
     // Hover previews compare the hovered item's stats against the currently
@@ -988,6 +1070,7 @@ public class ShopManager : MonoBehaviour
             if (stat3Label) { stat3Label.gameObject.SetActive(true); stat3Label.text = LocalizationManager.Tr("CRIT"); }
             if (stat3Fill) stat3Fill.gameObject.SetActive(true);
             if (stat3PercentText) stat3PercentText.gameObject.SetActive(true);
+            if (stat3Row) stat3Row.SetActive(true);
         }
         else
         {
@@ -996,6 +1079,7 @@ public class ShopManager : MonoBehaviour
             if (stat3Label) stat3Label.gameObject.SetActive(false);
             if (stat3Fill) stat3Fill.gameObject.SetActive(false);
             if (stat3PercentText) stat3PercentText.gameObject.SetActive(false);
+            if (stat3Row) stat3Row.SetActive(false);
         }
         if (powerLabel) powerLabel.text = LocalizationManager.Tr("POWER");
     }
@@ -1284,7 +1368,7 @@ public class ShopManager : MonoBehaviour
     private void UpdateUI(bool animateText)
     {
         if (buyButton) buyButton.gameObject.SetActive(true);
-        if (diamondBalanceText != null) diamondBalanceText.text = LocalizationManager.Tr("Diamonds:") + " " + ReadDiamonds().ToString("N0");
+        if (diamondBalanceText != null) diamondBalanceText.text = ReadDiamonds().ToString("N0");
         int myDiamonds = ReadDiamonds();
 
         if (isViewingWeapon && selectedWeaponData != null)
@@ -1306,6 +1390,7 @@ public class ShopManager : MonoBehaviour
             bool isEquipped = equippedID == w.weaponID;
 
             UpdateItemDetails(w.weaponName, w.description, w.icon, lvl, w.maxUpgradeLevel, w.price, isBought, isEquipped, myDiamonds, w.GetUpgradeCost(lvl));
+            ShowRarity(w.price, GetWeaponTierColor(w));
             bool wPreview = isBought && lvl < w.maxUpgradeLevel;
             int nl = lvl + 1;
 
@@ -1338,6 +1423,7 @@ public class ShopManager : MonoBehaviour
             bool isEquipped = PlayerPrefs.GetInt($"EquippedArmor_{a.category}", 0) == a.prefabIndex;
 
             UpdateItemDetails(a.armorName, a.description, a.icon, lvl, a.maxUpgradeLevel, a.price, isBought, isEquipped, myDiamonds, a.GetUpgradeCost(lvl));
+            ShowRarity(a.price, GetArmorTierColor(a));
             RestoreWeaponStatLabels();
             bool aPreview = isBought && lvl < a.maxUpgradeLevel;
             int nla = lvl + 1;
@@ -1398,11 +1484,27 @@ public class ShopManager : MonoBehaviour
             descriptionItemIcon.color = Color.white;
         }
 
+        // Buying is the main action until the item is owned; then upgrading is.
+        SetButtonLook(buyButton, !isBought);
+        SetButtonLook(upgradeButton, true);
+        if (buyPriceGroup != null) buyPriceGroup.SetActive(!isBought);
+
         if (!isBought)
         {
-            priceText.text = price.ToString("N0");
+            if (buyPriceText != null)
+            {
+                MarkNoAutoLocalize(buyPriceText);
+                buyPriceText.text = price.ToString("N0");
+                buyPriceText.color = (myDiamonds >= price) ? textNormalColor : textErrorColor;
+                priceText.text = LocalizationManager.Tr("SHOP_BUY");
+                priceText.color = textNormalColor;
+            }
+            else
+            {
+                priceText.text = price.ToString("N0");
+                priceText.color = (myDiamonds >= price) ? textNormalColor : textErrorColor;
+            }
             buyButton.interactable = (myDiamonds >= price);
-            priceText.color = (myDiamonds >= price) ? textNormalColor : textErrorColor;
             if (upgradeButton != null) upgradeButton.gameObject.SetActive(false);
 
             SetAffordabilityHint(myDiamonds >= price ? "" :
@@ -1447,8 +1549,16 @@ public class ShopManager : MonoBehaviour
             bool interactable;
             if (lvl < maxLvl)
             {
-                label = LocalizationManager.Tr("Upgrade for {0}", upgCost.ToString("N0"));
-                col = (myDiamonds >= upgCost) ? textNormalColor : textErrorColor;
+                // With the cost beside it on the button the label is just the verb.
+                label = upgradeCostText != null ? LocalizationManager.Tr("UPGRADE") : LocalizationManager.Tr("Upgrade for {0}", upgCost.ToString("N0"));
+                col = upgradeCostText != null ? textNormalColor : ((myDiamonds >= upgCost) ? textNormalColor : textErrorColor);
+                if (upgradeCostText != null)
+                {
+                    MarkNoAutoLocalize(upgradeCostText);
+                    upgradeCostText.text = upgCost.ToString("N0");
+                    upgradeCostText.color = (myDiamonds >= upgCost) ? textNormalColor : textErrorColor;
+                }
+                if (upgradePriceGroup != null) upgradePriceGroup.SetActive(true);
                 interactable = (myDiamonds >= upgCost);
                 if (myDiamonds < upgCost)
                     SetAffordabilityHint(LocalizationManager.Tr("SHOP_NEED_MORE_DIAMONDS", (upgCost - myDiamonds).ToString("N0")));
@@ -1458,6 +1568,7 @@ public class ShopManager : MonoBehaviour
                 label = LocalizationManager.Tr("MAX");
                 col = new Color(0.95f, 0.80f, 0.45f);
                 interactable = false;
+                if (upgradePriceGroup != null) upgradePriceGroup.SetActive(false);
             }
 
             if (upgradePriceText != null) { upgradePriceText.text = label; upgradePriceText.color = col; }

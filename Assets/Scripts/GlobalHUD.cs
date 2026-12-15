@@ -239,10 +239,13 @@ public class GlobalHUD : MonoBehaviour
             string sceneName = SceneManager.GetActiveScene().name;
             if (sceneName == "ShopScene")
             {
+                // The shop is one screen now (rail, list, card) with no grid
+                // to back out to, and its exit button carries an "Esc" chip:
+                // the key leaves for the camp, as the button says.
                 ShopManager shop = FindFirstObjectByType<ShopManager>();
-                if (shop != null && shop.IsInsideCategory)
+                if (shop != null)
                 {
-                    shop.ReturnToArsenalGrid();
+                    shop.GoToCampScene();
                     return;
                 }
             }

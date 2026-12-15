@@ -73,7 +73,9 @@ public class ShopTutorialDirector : MonoBehaviour
         yield return Step(
             () => RectOf(_shop.btnCategoryHelmets),
             "STEP_HELMET_CATEGORY_TITLE", "STEP_HELMET_CATEGORY_BODY",
-            () => _shop.IsInsideCategory);
+            // The helmets specifically: the shop now opens straight onto the
+            // swords, so "some category is open" is true before the first click.
+            () => _shop.IsViewingArmorCategory(ArmorCategory.Head));
 
         // STEP 2 — a piece in the list. The first tile is the target, but any
         // selection satisfies it: the point is that they learn the list is

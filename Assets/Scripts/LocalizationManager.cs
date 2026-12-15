@@ -520,6 +520,16 @@ public static class LocalizationManager
         Add7("DESTROY THE ANCHORS FIRST","DESTROY THE ANCHORS FIRST","СПОЧАТКУ ЗНИЩ ЯКОРІ","СНАЧАЛА УНИЧТОЖЬ ЯКОРЯ","DESTRUYE PRIMERO LOS ANCLAJES","ZUERST DIE ANKER ZERSTÖREN","DÉTRUIS D'ABORD LES ANCRAGES","NAJPIERW ZNISZCZ KOTWICE");
         Add7("THE SHIELD IS DOWN — PURIFY THE TOTEM","THE SHIELD IS DOWN — PURIFY THE TOTEM","ЩИТ ЗНЯТО — ОЧИСТИ ТОТЕМ","ЩИТ СНЯТ — ОЧИСТИ ТОТЕМ","EL ESCUDO CAYÓ — PURIFICA EL TÓTEM","SCHILD UNTEN — TOTEM REINIGEN","LE BOUCLIER EST TOMBÉ — PURIFIE LE TOTEM","TARCZA ZDJĘTA — OCZYŚĆ TOTEM");
         // Tutorial cards (Tutor): a few words each, keys drawn as keys.
+        // Shop: one-screen layout
+        Add7("SHOP_SECTION_WEAPONS", "WEAPONS",       "ЗБРОЯ",        "ОРУЖИЕ",        "ARMAS",          "WAFFEN",        "ARMES",       "BROŃ");
+        Add7("SHOP_SECTION_ARMOR",   "ARMOR",         "ОБЛАДУНОК",    "ДОСПЕХИ",       "ARMADURA",       "RÜSTUNG",       "ARMURE",      "PANCERZ");
+        Add7("SHOP_ROW_LEVEL",       "Lv. {0}/{1}",   "Рів. {0}/{1}", "Ур. {0}/{1}",   "Nv. {0}/{1}",    "Stufe {0}/{1}", "Niv. {0}/{1}", "Poz. {0}/{1}");
+        Add7("SHOP_BUY",             "BUY",           "КУПИТИ",       "КУПИТЬ",        "COMPRAR",        "KAUFEN",        "ACHETER",     "KUP");
+        Add7("SHOP_TIER_0",          "Common",        "Звичайний",    "Обычный",       "Común",          "Gewöhnlich",    "Commun",      "Pospolity");
+        Add7("SHOP_TIER_1",          "Uncommon",      "Незвичайний",  "Необычный",     "Poco común",     "Ungewöhnlich",  "Peu commun",  "Niepospolity");
+        Add7("SHOP_TIER_2",          "Rare",          "Рідкісний",    "Редкий",        "Raro",           "Selten",        "Rare",        "Rzadki");
+        Add7("SHOP_TIER_3",          "Epic",          "Епічний",      "Эпический",     "Épico",          "Episch",        "Épique",      "Epicki");
+        Add7("SHOP_TIER_4",          "Legendary",     "Легендарний",  "Легендарный",   "Legendario",     "Legendär",      "Légendaire",  "Legendarny");
         Add7("TUT_CAPTION_STEP", "TRAINING", "НАВЧАННЯ", "ОБУЧЕНИЕ", "ENTRENAMIENTO", "TRAINING", "ENTRAÎNEMENT", "SZKOLENIE");
         Add7("TUT_CAPTION_TIP",  "TIP",      "ПІДКАЗКА", "ПОДСКАЗКА", "CONSEJO",      "TIPP",     "ASTUCE",       "WSKAZÓWKA");
         Add7("TUT_CAPTION_DONE", "DONE",     "ГОТОВО",   "ГОТОВО",    "HECHO",        "ERLEDIGT", "FAIT",         "GOTOWE");

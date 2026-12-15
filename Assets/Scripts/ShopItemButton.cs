@@ -34,6 +34,10 @@ public class ShopItemButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
     public TextMeshProUGUI priceBadgeText;
     [Tooltip("The parent GameObject of priceBadgeText — toggled off when the item is Owned/Equipped and not at MAX so we don't show a stray price.")]
     public GameObject priceBadgeRoot;
+    [Tooltip("The diamond beside the price; hidden when the badge reads MAX.")]
+    public GameObject priceBadgeIcon;
+    [Tooltip("Second line under the name: EQUIPPED, or the item's level when it is owned.")]
+    public TextMeshProUGUI stateText;
     public Color affordableColor = new Color(0.92f, 0.85f, 0.55f);
     public Color unaffordableColor = new Color(0.90f, 0.55f, 0.55f);
     public Color maxColor = new Color(0.95f, 0.80f, 0.45f);
@@ -140,6 +144,21 @@ public class ShopItemButton : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         }
 
         bool atMax = currentLevel >= maxLevel;
+        if (stateText != null)
+        {
+            if (state == OwnedState.Equipped)
+            {
+                stateText.text = LocalizationManager.Tr("EQUIPPED");
+                stateText.color = new Color(0.91f, 0.77f, 0.42f);
+            }
+            else if (state == OwnedState.Owned)
+            {
+                stateText.text = LocalizationManager.Tr("SHOP_ROW_LEVEL", currentLevel, maxLevel);
+                stateText.color = new Color(0.66f, 0.62f, 0.56f);
+            }
+            else stateText.text = "";
+        }
+        if (priceBadgeIcon != null) priceBadgeIcon.SetActive(state == OwnedState.Locked);
         if (priceBadgeText != null)
         {
             if (state == OwnedState.Locked)
