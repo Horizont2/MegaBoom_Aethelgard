@@ -56,6 +56,12 @@ public class BarracksUnitAI : MonoBehaviour
                               // the camp NPCs' low one.
                               avoidance: UnityEngine.AI.ObstacleAvoidanceType.MedQualityObstacleAvoidance);
 
+            // The camp units are the hero models at 0.45 scale, so the agent's
+            // default radius shrank to 0.22 m and they brushed through corners
+            // and each other. A world radius of about 0.3 m keeps them clear.
+            float s = Mathf.Max(0.05f, transform.lossyScale.x);
+            agent.radius = Mathf.Max(agent.radius, 0.3f / s);
+
             NavMeshHit hit;
             if (NavMesh.SamplePosition(transform.position, out hit, 4f, NavMesh.AllAreas))
                 agent.Warp(hit.position);
@@ -74,7 +80,10 @@ public class BarracksUnitAI : MonoBehaviour
         NPCGait.Sync(agent, anim, agentSpeed);
     }
 
-    private void LateUpdate() => NPCGait.GroundSnap(transform);
+    // The agent-aware snap, as the camp workers use: the plain one lifted a unit
+    // onto any prop it brushed (the highest ray hit wins), so mercenaries
+    // climbed over barrels and benches instead of walking round them.
+    private void LateUpdate() => NPCGait.GroundSnap(transform, agent);
 
     private IEnumerator WanderRoutine()
     {

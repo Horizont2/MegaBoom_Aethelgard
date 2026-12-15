@@ -247,7 +247,24 @@ public class BuildingDressing : MonoBehaviour
             if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
         }
         if (any) go.transform.position += Vector3.up * (ground.y - b.min.y - 0.02f);
-        if (solid) RegionEventSites.AddMeshBoxes(go);
+        if (solid)
+        {
+            RegionEventSites.AddMeshBoxes(go);
+            // Camp NPCs walk the baked NavMesh, and agents steer only round
+            // other agents and NavMesh obstacles, never round colliders: the
+            // barrels, crates and benches set out here at runtime were walked
+            // straight through. Each solid box carves its own hole in the mesh.
+            foreach (var box in go.GetComponentsInChildren<BoxCollider>())
+            {
+                if (box.isTrigger || box.GetComponent<UnityEngine.AI.NavMeshObstacle>() != null) continue;
+                var ob = box.gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+                ob.center = box.center;
+                ob.size = box.size;
+                ob.carving = true;
+                ob.carveOnlyStationary = true;
+            }
+        }
         outList.Add(go.transform);
     }
 
