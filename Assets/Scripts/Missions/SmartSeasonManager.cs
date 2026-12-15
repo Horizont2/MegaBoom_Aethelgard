@@ -294,12 +294,25 @@ public class SmartSeasonManager : MonoBehaviour
         }
     }
 
+    private float _authoredShadowStrength = -1f;
+
     private void UpdateDayNightVisuals()
     {
         if (directionalLight == null) return;
 
         float sunAngle = (timeOfDay * 360f) - 90f;
-        directionalLight.transform.localRotation = Quaternion.Euler(sunAngle, 170f, 0f);
+        // The light never points up from below the horizon (it is still lit in
+        // the small hours, and a light from below throws the player's shadow up
+        // into the trees). Below the horizon it takes the moon's path instead,
+        // never lower than 8 degrees, and its shadows fade near the horizon.
+        float raw = Mathf.Repeat(sunAngle, 360f);
+        bool night = raw > 180f;
+        float arc = night ? raw - 180f : raw;
+        float elevation = Mathf.Min(arc, 180f - arc);
+        directionalLight.transform.localRotation = Quaternion.Euler(Mathf.Clamp(arc, 8f, 172f), 170f, 0f);
+        if (_authoredShadowStrength < 0f) _authoredShadowStrength = directionalLight.shadowStrength;
+        directionalLight.shadowStrength = _authoredShadowStrength
+            * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4f, 18f, elevation)) * (night ? 0.45f : 1f);
 
         float intensityMultiplier = Mathf.Clamp01(Mathf.Sin(timeOfDay * Mathf.PI));
         directionalLight.intensity = defaultSunIntensity * intensityMultiplier;
