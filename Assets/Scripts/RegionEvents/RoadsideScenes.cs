@@ -144,11 +144,12 @@ public static class RoadsideScenes
     {
         s_root = root;
         var cart = P(set.brokenCartPrefab, 0f, 0f, 0f, 1f, 0.18f, 0f, -14f, solid: true, jitter: 0f);
-        RegionEventSites.AddMeshBoxes(cart);
+        RegionEventSites.AddMeshBoxes(cart, replaceExact: true);
         P(set.looseWheelPrefab, 2.1f, 0.9f, 70f, 1f, 0.02f, 90f, 0f);             // the wheel that came off
-        P(set.cratePrefab, 2.2f, -1.3f, 15f, 1f, 0.02f, 0f, 90f);
-        P(set.cratePrefab, 3.1f, 0.2f, 50f, 1f, 0.02f);
-        P(set.barrelPrefab, 1.6f, 1.9f, 0f, 1f, 0.02f, 0f, 90f);                  // rolled off the back
+        // The cargo is solid: an ambush is fought around it.
+        P(set.cratePrefab, 2.2f, -1.3f, 15f, 1f, 0.02f, 0f, 90f, solid: true);
+        P(set.cratePrefab, 3.1f, 0.2f, 50f, 1f, 0.02f, solid: true);
+        P(set.barrelPrefab, 1.6f, 1.9f, 0f, 1f, 0.02f, 0f, 90f, solid: true);     // rolled off the back
         P(set.prospectorCratePrefab, -1.5f, 1.2f, 33f, 1f, 0.02f, 0f, 90f);       // one went onto the road
         P(set.travellerBottlePrefab, 2.6f, -2.1f, 140f, 1f, 0.01f, 0f, 90f);
         var wreck = root.gameObject.AddComponent<BrokenWagon>();

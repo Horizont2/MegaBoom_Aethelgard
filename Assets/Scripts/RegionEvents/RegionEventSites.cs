@@ -216,12 +216,21 @@ public static class RegionEventSites
     // A prop that should be solid but ships without a collider (the PurePoly
     // cart): a box around each of its meshes, in the mesh's own frame, so a
     // cart tipped on its corner blocks the way it looks.
-    public static void AddMeshBoxes(GameObject go)
+    //
+    // With replaceExact, a mesh that already carries an exact, non-convex mesh
+    // collider gets the box too, in its place: an exact collider follows the
+    // planks, and under a cart bed that leaves a tunnel enemies walked through
+    // (the broken-wagon ambush). A solid box is what a wrecked cart is to
+    // anything on foot. Off by default — an arch or a gate must stay passable.
+    public static void AddMeshBoxes(GameObject go, bool replaceExact = false)
     {
         if (go == null) return;
         foreach (var mf in go.GetComponentsInChildren<MeshFilter>())
         {
-            if (mf.sharedMesh == null || mf.GetComponent<Collider>() != null) continue;
+            if (mf.sharedMesh == null) continue;
+            var existing = mf.GetComponent<Collider>();
+            if (existing != null && !(replaceExact && existing is MeshCollider mc && !mc.convex)) continue;
+            if (existing != null) existing.enabled = false;
             var box = mf.gameObject.AddComponent<BoxCollider>();
             box.center = mf.sharedMesh.bounds.center;
             box.size = mf.sharedMesh.bounds.size;

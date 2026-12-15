@@ -394,6 +394,7 @@ public class PlayerController : MonoBehaviour, IDamageable
     private bool wasGroundedLastFrame = true;
 
     private static readonly Collider[] s_overlapBuffer = new Collider[64];
+    private static readonly System.Collections.Generic.HashSet<IDamageable> s_swingHits = new System.Collections.Generic.HashSet<IDamageable>();
 
     // Բ��� ����̲��ֲ�
     private float stackCheckTimer = 0f;
@@ -2434,6 +2435,10 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (isCriticalHit) finalDmg *= (isNextAttackGuaranteedCrit ? critDamageMultiplier * 1.4f : critDamageMultiplier);
 
         float totalLifestealDealt = 0f;
+        // One swing hits each thing once, however many of its colliders the
+        // blade touches (a rock's solid body is a second collider; some
+        // enemies carry one on a child as well).
+        s_swingHits.Clear();
 
         for (int idx = 0; idx < hitCount; idx++)
         {
@@ -2442,6 +2447,7 @@ public class PlayerController : MonoBehaviour, IDamageable
             // any enemy) whose collider sits on a child would otherwise take no
             // damage at all.
             IDamageable damageable = col.GetComponentInParent<IDamageable>();
+            if (damageable != null && !s_swingHits.Add(damageable)) continue;
             if (damageable != null)
             {
                 GameObject dmgGO = ((MonoBehaviour)damageable).gameObject;

@@ -157,6 +157,59 @@ public class ResourceNode : MonoBehaviour, IDamageable
 
         actualMaxHealth = RollHealth();
         currentHealth = actualMaxHealth;
+        AddSolidBody();
+    }
+
+    // ==== A ROCK IS SOMETHING YOU WALK AROUND ====
+    //
+    // Rocks and large barrels sit on the Damageable layer (9) so grenades and
+    // aim assist find them. The player's controller ignores that layer — it is
+    // the enemies' layer, and the player must not snag on a crowd — and the
+    // enemies' obstacle probe skips it for the same reason. So the one layer
+    // that makes a rock hittable also made it something everybody walked
+    // straight through.
+    //
+    // A copy of the node's solid colliders on the Default layer, as a child,
+    // gives the rock a body without taking it off layer 9. Felling the node
+    // switches off every collider under it, this one included.
+    private void AddSolidBody()
+    {
+        const int DamageableLayer = 9;
+        if (gameObject.layer != DamageableLayer) return;
+        if (transform.Find("SolidBody") != null) return;
+
+        var solid = new GameObject("SolidBody");
+        solid.layer = 0;
+        solid.transform.SetParent(transform, false);
+        bool any = false;
+        foreach (var c in GetComponents<Collider>())
+        {
+            if (c == null || c.isTrigger || !c.enabled) continue;
+            switch (c)
+            {
+                case MeshCollider mc when mc.sharedMesh != null:
+                    var m = solid.AddComponent<MeshCollider>(); m.sharedMesh = mc.sharedMesh; m.convex = mc.convex; any = true; break;
+                case BoxCollider bc:
+                    var b = solid.AddComponent<BoxCollider>(); b.center = bc.center; b.size = bc.size; any = true; break;
+                case CapsuleCollider cc:
+                    var k = solid.AddComponent<CapsuleCollider>(); k.center = cc.center; k.radius = cc.radius; k.height = cc.height; k.direction = cc.direction; any = true; break;
+                case SphereCollider sc:
+                    var s = solid.AddComponent<SphereCollider>(); s.center = sc.center; s.radius = sc.radius; any = true; break;
+            }
+        }
+        if (!any) { Destroy(solid); return; }
+
+        // The distance culler collected this node's colliders when it was
+        // enabled, before the body existed. Without telling it, a rock culled
+        // in the distance would keep its body — an invisible wall in an empty
+        // field, the bug the culler's collider toggle was written to end.
+        var opt = GetComponent<OptimizedObject>();
+        if (opt != null)
+        {
+            opt.colliders = GetComponentsInChildren<Collider>(true);
+            if (opt.disableCollidersWhenHidden && !opt.isCurrentlyVisible)
+                foreach (var c in solid.GetComponents<Collider>()) c.enabled = false;
+        }
     }
 
     private float RollHealth()

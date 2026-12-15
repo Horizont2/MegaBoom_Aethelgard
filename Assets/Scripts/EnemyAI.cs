@@ -3848,6 +3848,109 @@ public class EnemyAI : MonoBehaviour, IDamageable
 #endif
     }
 
+    // ==== PROPS ARE SOLID TO ENEMIES TOO ====
+    //
+    // Enemies have no physical body that the world pushes back on: they move by
+    // writing transform.position (a CharacterController was removed because its
+    // depenetration against the crowd threw them about at twice their speed),
+    // and the only thing keeping them out of props was the steering probe —
+    // which ignores small things, cannot see a collider it starts inside, and is
+    // skipped entirely by knockback, lunges, feints and idle wandering. So they
+    // walked under the broken wagon, through rocks and into buildings.
+    //
+    // After everything has moved this frame, the body is pushed out of any
+    // solid static prop it overlaps — horizontally, a little per frame, never
+    // against other enemies, the player, allies, loot or the ground. A prop it
+    // was spawned inside is left within a few frames.
+    [Header("Props")]
+    [Tooltip("Push the body out of solid props (wagons, rocks, buildings) after moving.")]
+    public bool blockedByProps = true;
+    private CapsuleCollider _propBody;
+    private Vector3 _propCheckedPos = new Vector3(float.NaN, 0f, 0f);
+    private static readonly Collider[] s_propHits = new Collider[16];
+    private static int s_propMask;
+
+    private static int PropMask
+    {
+        get
+        {
+            if (s_propMask != 0) return s_propMask;
+            int m = ~0;
+            m &= ~(1 << 2);   // Ignore Raycast
+            m &= ~(1 << 5);   // UI
+            m &= ~(1 << 8);   // the player
+            m &= ~(1 << 9);   // enemies (crowding is the repulsion pass's job)
+            int mini = LayerMask.NameToLayer("MinimapOnly");
+            if (mini >= 0) m &= ~(1 << mini);
+            s_propMask = m;
+            return m;
+        }
+    }
+
+    private void LateUpdate()
+    {
+        if (!blockedByProps || isDead) return;
+        Vector3 pos = transform.position;
+        // Nothing to do for a body that has not moved, apart from an occasional
+        // look in case a prop appeared around it.
+        if ((pos - _propCheckedPos).sqrMagnitude < 0.0004f && (Time.frameCount + GetInstanceID()) % 20 != 0) return;
+        _propCheckedPos = pos;
+
+        if (_propBody == null)
+        {
+            _propBody = GetComponent<CapsuleCollider>();
+            if (_propBody == null || _propBody.isTrigger) { blockedByProps = false; return; }
+        }
+        if (!_propBody.enabled) return;
+
+        Vector3 ls = transform.lossyScale;
+        float r = _propBody.radius * Mathf.Max(Mathf.Abs(ls.x), Mathf.Abs(ls.z));
+        float h = Mathf.Max(_propBody.height * Mathf.Abs(ls.y), 2f * r);
+        Vector3 c = transform.TransformPoint(_propBody.center);
+        float half = h * 0.5f - r;
+        Vector3 p0 = c - Vector3.up * half, p1 = c + Vector3.up * half;
+        // Keep the lower end off the ground: the terrain and things you step
+        // over are not walls.
+        p0.y = Mathf.Max(p0.y, pos.y + r + 0.3f);
+        if (p1.y < p0.y) p1.y = p0.y;
+
+        int n = Physics.OverlapCapsuleNonAlloc(p0, p1, r, s_propHits, PropMask, QueryTriggerInteraction.Ignore);
+        if (n == 0) return;
+
+        Vector3 push = Vector3.zero;
+        for (int i = 0; i < n; i++)
+        {
+            Collider col = s_propHits[i];
+            if (col == null || col == _propBody || col is TerrainCollider) continue;
+            if (col.transform.IsChildOf(transform)) continue;
+            Rigidbody rb = col.attachedRigidbody;
+            if (rb != null && !rb.isKinematic) continue;                   // loose things get knocked about, not leaned on
+            Bounds b = col.bounds;
+            if (b.max.y < pos.y + 0.45f) continue;                         // low enough to step over
+            if (Mathf.Max(b.size.x, b.size.z) < 0.3f) continue;            // twigs
+            if (col.GetComponentInParent<AllyAI>() != null) continue;
+            if (col.GetComponentInParent<ResourceDrop>() != null) continue;
+
+            if (!Physics.ComputePenetration(_propBody, pos + push, transform.rotation,
+                                            col, col.transform.position, col.transform.rotation,
+                                            out Vector3 dir, out float dist)) continue;
+            Vector3 d = dir * dist; d.y = 0f;
+            if (d.sqrMagnitude < 0.0001f)
+            {
+                // Pushed straight up or down (under a wagon bed, say): go out
+                // sideways, away from the middle of the prop.
+                Vector3 away = pos - b.center; away.y = 0f;
+                if (away.sqrMagnitude < 0.0001f) away = -transform.forward;
+                d = away.normalized * Mathf.Min(Mathf.Max(dist, 0.1f), 0.35f);
+            }
+            push += d;
+        }
+        if (push.sqrMagnitude < 0.000001f) return;
+        push = Vector3.ClampMagnitude(push, 0.6f);
+        transform.position = pos + push;
+        _propCheckedPos = transform.position;
+    }
+
     private void SetPositionSafe(Vector3 newPos)
     {
         if (cc != null && cc.enabled)
