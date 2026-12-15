@@ -2935,6 +2935,19 @@ public static class LocalizationManager
         Add7("DEATH_RECAP_PERFECT_DODGES", "Perfect Dodges",    "Ідеальних ухилів",    "Идеальных уклонов", "Esquivas perfectas","Perfekte Ausweiche","Esquives parfaites","Idealnych uników");
         Add7("DEATH_RECAP_MISSIONS",       "Missions Completed","Місій виконано",      "Миссий выполнено",  "Misiones completadas","Missionen erfüllt","Missions accomplies","Misji ukończono");
         Add7("DEATH_RECAP_SCROLLS",        "Scrolls Recovered", "Сувоїв знайдено",     "Свитков найдено",   "Pergaminos hallados","Rollen geborgen",  "Parchemins trouvés","Zwojów odnaleziono");
+        // Run summary (death recap extras, victory screen)
+        Add7("BACKPACK_LOST",       "BACKPACK LOST",          "РЮКЗАК ВТРАЧЕНО",          "РЮКЗАК ПОТЕРЯН",           "MOCHILA PERDIDA",        "RUCKSACK VERLOREN",      "SAC À DOS PERDU",         "PLECAK STRACONY");
+        Add7("BACKPACK_BANKED",     "BACKPACK TO CAMP STASH", "РЮКЗАК У ЗАПАСИ ТАБОРУ",   "РЮКЗАК В ЗАПАСЫ ЛАГЕРЯ",   "MOCHILA AL ALMACÉN",     "RUCKSACK INS LAGER",     "SAC À DOS À LA RÉSERVE",  "PLECAK DO ZAPASÓW OBOZU");
+        Add7("RECAP_ELITES_BOSSES", "{0} elites, {1} bosses", "еліт: {0}, босів: {1}",    "элит: {0}, боссов: {1}",   "{0} élites, {1} jefes",  "{0} Elite, {1} Bosse",   "{0} élites, {1} boss",    "elity: {0}, bossowie: {1}");
+        Add7("RECAP_LEVELS_GAINED", "+{0} this run",          "+{0} за забіг",            "+{0} за забег",            "+{0} en esta partida",   "+{0} in diesem Lauf",    "+{0} cette partie",       "+{0} w tej wyprawie");
+        Add7("RECAP_LINE",
+             "<b>{0}</b> in battle  ·  <b>{1}</b> enemies  ·  level <b>{2}</b>  ·  <b>{3}</b> perfect dodges",
+             "<b>{0}</b> у бою  ·  <b>{1}</b> ворогів  ·  рівень <b>{2}</b>  ·  <b>{3}</b> ідеальних ухилів",
+             "<b>{0}</b> в бою  ·  <b>{1}</b> врагов  ·  уровень <b>{2}</b>  ·  <b>{3}</b> идеальных уклонов",
+             "<b>{0}</b> en combate  ·  <b>{1}</b> enemigos  ·  nivel <b>{2}</b>  ·  <b>{3}</b> esquivas perfectas",
+             "<b>{0}</b> im Kampf  ·  <b>{1}</b> Gegner  ·  Stufe <b>{2}</b>  ·  <b>{3}</b> perfekte Ausweicher",
+             "<b>{0}</b> au combat  ·  <b>{1}</b> ennemis  ·  niveau <b>{2}</b>  ·  <b>{3}</b> esquives parfaites",
+             "<b>{0}</b> w walce  ·  <b>{1}</b> wrogów  ·  poziom <b>{2}</b>  ·  <b>{3}</b> idealnych uników");
     }
 
     // Add6 fills EN/UK/RU/ES/DE/FR but skips Polish, so Polish fell

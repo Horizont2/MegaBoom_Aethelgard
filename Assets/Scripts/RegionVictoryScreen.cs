@@ -68,6 +68,25 @@ public class RegionVictoryScreen : MonoBehaviour
     [SerializeField] private TextMeshProUGUI _subtitle;
     [SerializeField] private RectTransform _rows;
     [SerializeField] private TextMeshProUGUI _continue;
+    [Tooltip("An award tile (Icon / Amount / Label) cloned per reward. Empty = built in code.")]
+    [SerializeField] private RectTransform _tileTemplate;
+
+    // ==== THE RUN, AND WHERE THE BACKPACK WENT ====
+    //
+    // A region win used to show only the region's fixed reward, while the
+    // backpack the player had filled on the way was silently thrown away on the
+    // load back to camp. It is now banked into the camp stash here (overflow
+    // turned into diamonds, exactly as at an extraction cart) and the screen
+    // says so, with one line on how the run went.
+    [Header("Run summary")]
+    [SerializeField] private TextMeshProUGUI _summary;
+    [SerializeField] private RectTransform _bankStrip;
+    [SerializeField] private TextMeshProUGUI _bankLabel;
+    [Tooltip("Wood, stone, food, overflow diamonds (each with an Icon and a Count).")]
+    [SerializeField] private RectTransform[] _bankSlots = new RectTransform[4];
+    private string _pendingSummary = "";
+    private ResourceManager.BankReport _pendingBank;
+
     private Action _onDone;
     private bool _accepting;
 
@@ -109,6 +128,17 @@ public class RegionVictoryScreen : MonoBehaviour
 
     public static void Show(string title, string subtitle, List<Award> awards, Action onDone)
     {
+        // The bookkeeping comes first and on its own: a screen that fails to
+        // draw must not also cost the player their backpack.
+        string summary = "";
+        ResourceManager.BankReport bank = default;
+        try
+        {
+            summary = SummaryLine();
+            if (ResourceManager.Instance != null) bank = ResourceManager.Instance.EvacuateRunToStashReport();
+        }
+        catch (Exception e) { Debug.LogError("[Victory] Banking the backpack / reading the run failed. " + e); }
+
         // ==== THE DOOR IS NOT ALLOWED TO DEPEND ON THE DECORATION ====
         //
         // Everything below builds a picture. The caller is blocking the
@@ -139,6 +169,8 @@ public class RegionVictoryScreen : MonoBehaviour
             // StartCoroutine on an inactive object throws rather than warning.
             if (!Instance.gameObject.activeSelf) Instance.gameObject.SetActive(true);
 
+            Instance._pendingSummary = summary;
+            Instance._pendingBank = bank;
             Instance.Play(title, subtitle, awards ?? new List<Award>(), onDone);
         }
         catch (Exception e)
@@ -146,6 +178,17 @@ public class RegionVictoryScreen : MonoBehaviour
             Debug.LogError("[Victory] Could not present the victory screen. " + e);
             onDone?.Invoke();
         }
+    }
+
+    private static string SummaryLine()
+    {
+        int secs = Mathf.FloorToInt(RunSession.SecondsElapsed);
+        if (secs <= 0 && RunSession.Kills == 0) return "";
+        string time = secs >= 3600 ? $"{secs / 3600}:{secs / 60 % 60:00}:{secs % 60:00}" : $"{secs / 60}:{secs % 60:00}";
+        int level = RunSession.MaxLevelReached;
+        var pc = RegionEventSites.Player;
+        if (pc != null) level = Mathf.Max(level, pc.currentLevel);
+        return LocalizationManager.Tr("RECAP_LINE", time, RunSession.Kills, level, RunSession.PerfectDodges);
     }
 
     private void Awake()
@@ -296,6 +339,18 @@ public class RegionVictoryScreen : MonoBehaviour
         _subtitle.text = subtitle ?? "";
         _subtitle.color = new Color(0.72f, 0.72f, 0.70f);
         _continue.text = "";
+        if (_summary != null)
+        {
+            _summary.text = _pendingSummary ?? "";
+            _summary.gameObject.SetActive(!string.IsNullOrEmpty(_pendingSummary));
+        }
+        try
+        {
+            var b = _pendingBank;
+            UIIconStrip.Show(_bankStrip, _bankLabel, LocalizationManager.Tr("BACKPACK_BANKED"), _bankSlots,
+                             new[] { b.wood, b.stone, b.food, b.bonusDiamonds }, "+{0}");
+        }
+        catch (Exception e) { Debug.LogError("[Victory] The backpack strip failed to lay out. " + e); }
 
         // Lay the rows out first, invisible, so the block is centred as a whole
         // rather than growing downward and dragging the eye with it.
@@ -406,6 +461,25 @@ public class RegionVictoryScreen : MonoBehaviour
 
     private Row BuildRow(Award a, Vector2 pos)
     {
+        if (_tileTemplate != null)
+        {
+            var tile = Instantiate(_tileTemplate.gameObject, _rows, false);
+            tile.name = "Award";
+            tile.SetActive(true);
+            var trt = (RectTransform)tile.transform;
+            trt.anchoredPosition = pos;
+            var tgroup = tile.GetComponent<CanvasGroup>();
+            if (tgroup == null) tgroup = tile.AddComponent<CanvasGroup>();
+            tgroup.alpha = 0f;
+            var ticon = tile.transform.Find("Icon")?.GetComponent<Image>();
+            if (ticon != null) { ticon.sprite = a.icon; ticon.color = a.tint; ticon.enabled = a.icon != null; }
+            var tamount = tile.transform.Find("Amount")?.GetComponent<TextMeshProUGUI>();
+            if (tamount != null) { tamount.text = "0"; tamount.color = a.tint; }
+            var tlabel = tile.transform.Find("Label")?.GetComponent<TextMeshProUGUI>();
+            if (tlabel != null) tlabel.text = a.label;
+            return new Row { group = tgroup, rt = trt, icon = ticon, amount = tamount };
+        }
+
         var go = new GameObject("Award", typeof(RectTransform));
         var rt = go.GetComponent<RectTransform>();
         rt.SetParent(_rows, false);

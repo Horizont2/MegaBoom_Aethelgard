@@ -341,15 +341,28 @@ public class ResourceManager : MonoBehaviour
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Purchase);
     }
 
-    public void EvacuateRunToStash()
+    // What a bank of the backpack actually did: what went into the stash and
+    // how many diamonds the overflow turned into.
+    public struct BankReport
+    {
+        public int wood, stone, food, bonusDiamonds;
+        public bool Any => wood + stone + food + bonusDiamonds > 0;
+    }
+
+    public void EvacuateRunToStash() => EvacuateRunToStashReport();
+
+    public BankReport EvacuateRunToStashReport()
     {
         int maxW = GetMax("Wood");
         int maxS = GetMax("Stone");
         int maxF = GetMax("Food");
 
-        int woodToStore = Mathf.Min(maxW - stashWood, runWood);
-        int stoneToStore = Mathf.Min(maxS - stashStone, runStone);
-        int foodToStore = Mathf.Min(maxF - stashFood, runFood);
+        // Clamped: a stash already over its cap (the cap can shrink) must not
+        // make "what to store" negative, which took resources OUT of the stash
+        // and counted them twice as overflow diamonds.
+        int woodToStore = Mathf.Clamp(maxW - stashWood, 0, runWood);
+        int stoneToStore = Mathf.Clamp(maxS - stashStone, 0, runStone);
+        int foodToStore = Mathf.Clamp(maxF - stashFood, 0, runFood);
 
         stashWood += woodToStore;
         stashStone += stoneToStore;
@@ -369,6 +382,7 @@ public class ResourceManager : MonoBehaviour
 
         ClearRunInventory();
         SaveStash();
+        return new BankReport { wood = woodToStore, stone = stoneToStore, food = foodToStore, bonusDiamonds = bonusDiamonds };
     }
 
     // Bank the backpack at the cart WITHOUT leaving.

@@ -14,6 +14,7 @@ using UnityEngine;
 public static class RunSession
 {
     private static float s_startTime;
+    private static float s_endTime = -1f;
     private static bool s_active;
 
     public static int Kills;
@@ -30,7 +31,10 @@ public static class RunSession
 
     // Seconds spent in this run — unscaled so slow-mo / pause don't
     // deflate it.
-    public static float SecondsElapsed => s_active ? Time.unscaledTime - s_startTime : 0f;
+    // Still readable once the run has ended, so the death and victory
+    // summaries (shown after End) can say how long it lasted.
+    public static float SecondsElapsed => s_active ? Time.unscaledTime - s_startTime
+                                        : (s_endTime >= s_startTime ? s_endTime - s_startTime : 0f);
     public static bool IsActive => s_active;
 
     // Call when a run starts (mission load / arena spawn).
@@ -38,6 +42,7 @@ public static class RunSession
     {
         s_active = true;
         s_startTime = Time.unscaledTime;
+        s_endTime = -1f;
         Kills = 0;
         Elites = 0;
         Bosses = 0;
@@ -51,7 +56,11 @@ public static class RunSession
         LastDamageSource = null;
     }
 
-    public static void End() => s_active = false;
+    public static void End()
+    {
+        if (s_active) s_endTime = Time.unscaledTime;
+        s_active = false;
+    }
 
     // Fold this run's counters into the persistent career stats.
     // Called on death recap close AND on successful extract.
