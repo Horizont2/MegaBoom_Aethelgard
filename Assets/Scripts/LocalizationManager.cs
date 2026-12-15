@@ -532,6 +532,7 @@ public static class LocalizationManager
         Add7("SHOP_TIER_4",          "Legendary",     "Легендарний",  "Легендарный",   "Legendario",     "Legendär",      "Légendaire",  "Legendarny");
         Add7("LEVELUP_SUBTITLE",     "Level {0}  ·  choose one upgrade", "Рівень {0}  ·  обери одне посилення", "Уровень {0}  ·  выбери одно усиление", "Nivel {0}  ·  elige una mejora", "Stufe {0}  ·  wähle eine Verbesserung", "Niveau {0}  ·  choisis une amélioration", "Poziom {0}  ·  wybierz jedno ulepszenie");
         Add7("PAUSE_TITLE",          "PAUSED",        "ПАУЗА",        "ПАУЗА",         "PAUSA",          "PAUSE",         "PAUSE",       "PAUZA");
+        Add7("CB_HAVE",              "have {0}",      "є {0}",        "есть {0}",      "tienes {0}",     "hast {0}",      "tu as {0}",   "masz {0}");
         Add7("TUT_CAPTION_STEP", "TRAINING", "НАВЧАННЯ", "ОБУЧЕНИЕ", "ENTRENAMIENTO", "TRAINING", "ENTRAÎNEMENT", "SZKOLENIE");
         Add7("TUT_CAPTION_TIP",  "TIP",      "ПІДКАЗКА", "ПОДСКАЗКА", "CONSEJO",      "TIPP",     "ASTUCE",       "WSKAZÓWKA");
         Add7("TUT_CAPTION_DONE", "DONE",     "ГОТОВО",   "ГОТОВО",    "HECHO",        "ERLEDIGT", "FAIT",         "GOTOWE");

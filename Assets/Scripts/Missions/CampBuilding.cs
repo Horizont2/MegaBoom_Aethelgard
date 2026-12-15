@@ -843,7 +843,9 @@ public class CampBuilding : MonoBehaviour
         // Building name + description live on the SO/prefab in English;
         // wrap through Tr so the localisation table can override.
         if (titleTMP != null) titleTMP.text = LocalizationManager.Tr(buildingName).ToUpper();
-        if (lvlTMP != null) lvlTMP.text = currentLevel == 0 ? LocalizationManager.Tr("CB_UNBUILT_LABEL") : LocalizationManager.Tr("CB_LEVEL_LABEL", currentLevel);
+        // The level sits on the panel's band now, so it goes without the
+        // brackets it wore as a line of text.
+        if (lvlTMP != null) lvlTMP.text = (currentLevel == 0 ? LocalizationManager.Tr("CB_UNBUILT_LABEL") : LocalizationManager.Tr("CB_LEVEL_LABEL", currentLevel)).Trim('(', ')', ' ');
         if (descTMP != null) descTMP.text = LocalizationManager.Tr(description);
 
         if (buildingIconImage != null && buildingIconSprite != null)
@@ -853,6 +855,17 @@ public class CampBuilding : MonoBehaviour
         if (levels == null || levels.Length == 0) return;
 
         string prodLabel = (buildingID == "ScoutsLodge") ? LocalizationManager.Tr("CB_FEATURE_LABEL") : LocalizationManager.Tr("CB_PRODUCTION_LABEL");
+
+        // The redesigned panel splits the effect into a caption, the
+        // "now -> next" line and the time, and shows what the player has under
+        // each cost. Older copies of the panel without the view keep the
+        // single combined text.
+        BuildingPanelView view = PanelView();
+        if (view != null && view.effectLabel != null)
+        {
+            UpdateSplitPanel(view, prodLabel);
+            return;
+        }
 
         // 3. БАГФІКС: Якщо будівля вже МАКСИМАЛЬНОГО рівня
         if (currentLevel >= levels.Length)
@@ -914,6 +927,66 @@ public class CampBuilding : MonoBehaviour
                 costFoodTMP.color = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? Color.white : ColorblindPalette.Bad(Color.red);
             }
         }
+    }
+
+    private BuildingPanelView _panelView;
+    private bool _panelViewLooked;
+    private BuildingPanelView PanelView()
+    {
+        if (!_panelViewLooked && aaaPanel != null)
+        {
+            _panelView = aaaPanel.GetComponent<BuildingPanelView>();
+            _panelViewLooked = true;
+        }
+        return _panelView;
+    }
+
+    private void UpdateSplitPanel(BuildingPanelView view, string prodLabel)
+    {
+        view.effectLabel.text = prodLabel;
+        ResourceManager rm = ResourceManager.Instance;
+
+        if (currentLevel >= levels.Length)
+        {
+            BuildingLevel top = levels[levels.Length - 1];
+            if (infoTMP != null) infoTMP.text = $"<color=#A8E6CF>{LocalizationManager.Tr(top.productionDescription)}</color>";
+            if (view.effectTime != null) view.effectTime.text = $"<color=#E8C46B>{LocalizationManager.Tr("CB_MAX_LEVEL")}</color>";
+            if (buildHintTMP != null) buildHintTMP.text = LocalizationManager.Tr("MAX LEVEL");
+            foreach (var c in new[] { costWoodTMP, costStoneTMP, costFoodTMP })
+                if (c != null) { c.text = "-"; c.color = BuildingPanelView.CostOk; }
+            BuildingPanelView.SetHave(view.haveWood, 0, -1);
+            BuildingPanelView.SetHave(view.haveStone, 0, -1);
+            BuildingPanelView.SetHave(view.haveFood, 0, -1);
+            return;
+        }
+
+        BuildingLevel next = levels[currentLevel];
+        if (infoTMP != null)
+        {
+            string nextText = LocalizationManager.Tr(next.productionDescription);
+            infoTMP.text = currentLevel == 0
+                ? $"<color=#A8E6CF>{nextText}</color>"
+                : $"{LocalizationManager.Tr(levels[currentLevel - 1].productionDescription)} <color=#A8E6CF>→ {nextText}</color>";
+        }
+        if (view.effectTime != null)
+            view.effectTime.text = LocalizationManager.Tr(currentLevel == 0 ? "CB_BUILD_TIME" : "CB_UPGRADE_TIME", $"<b><color=#FFFFFF>{next.buildTime}</color></b>");
+        if (buildHintTMP != null)
+            buildHintTMP.text = GamepadGlyphs.Apply(LocalizationManager.Tr(currentLevel == 0 ? "HOLD [E] TO BUILD" : "HOLD [E] TO UPGRADE"));
+
+        if (rm == null) return;
+        SetCost(costWoodTMP, view.haveWood, rm.stashWood, next.costWood);
+        SetCost(costStoneTMP, view.haveStone, rm.stashStone, next.costStone);
+        SetCost(costFoodTMP, view.haveFood, rm.stashFood, next.costFood);
+    }
+
+    private static void SetCost(TextMeshProUGUI cost, TextMeshProUGUI have, int stash, int need)
+    {
+        if (cost != null)
+        {
+            cost.text = need.ToString();
+            cost.color = stash >= need ? BuildingPanelView.CostOk : ColorblindPalette.Bad(BuildingPanelView.CostShort);
+        }
+        BuildingPanelView.SetHave(have, stash, need);
     }
 
     private IEnumerator CompleteUpgradeSequence(int targetLevel)
