@@ -465,6 +465,9 @@ public class PreBattlePanel : MonoBehaviour
 
         // Colour both text and ring based on the win band.
         Color winColor = winPct >= 0.65f ? ColorblindPalette.Good(winColorHigh) : (winPct >= 0.4f ? winColorMid : ColorblindPalette.Bad(winColorLow));
+        // Nothing picked yet is not a bad chance, it is no chance to judge: the
+        // dash stays quiet instead of warning red.
+        if (chosen.Count == 0) winColor = new Color(0.66f, 0.62f, 0.56f, 1f);
         if (winProbabilityText != null) winProbabilityText.color = winColor;
         if (winProbabilityFillImage != null) winProbabilityFillImage.color = winColor;
 
