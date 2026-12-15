@@ -460,7 +460,10 @@ public class RegionManager : MonoBehaviour
         PlayerPrefs.SetInt("RegionState_" + currentRegion.regionID, 2);
         PlayerPrefs.SetInt("AutoOpenMap", 1);
         if (!wasAlreadyConquered)
+        {
             PlayerPrefs.SetInt("TotalConqueredRegions", PlayerPrefs.GetInt("TotalConqueredRegions", 0) + 1);
+            RegionCapture.Mark(currentRegion.regionID);   // the map plays the capture once
+        }
         PlayerPrefs.Save();
 
         if (_rewardsGranted) return;
@@ -546,7 +549,10 @@ public class RegionManager : MonoBehaviour
             PlayerPrefs.SetInt("RegionState_" + currentRegion.regionID, 2);
             PlayerPrefs.SetInt("AutoOpenMap", 1);
             if (!wasAlreadyConquered)
+            {
                 PlayerPrefs.SetInt("TotalConqueredRegions", PlayerPrefs.GetInt("TotalConqueredRegions", 0) + 1);
+                RegionCapture.Mark(currentRegion.regionID);   // the map plays the capture once
+            }
             PlayerPrefs.Save();
 
             if (ResourceManager.Instance != null)

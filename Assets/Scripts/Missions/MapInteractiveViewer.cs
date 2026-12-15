@@ -159,6 +159,12 @@ public class MapInteractiveViewer : MonoBehaviour, IDragHandler, IScrollHandler
 
         RegionUI targetNode = null;
 
+        // A region taken since the map was last open comes first: its capture
+        // plays as the map opens (RegionUI), and it should be on screen for it.
+        targetNode = allRegions.FirstOrDefault(r => r.myRegionData != null &&
+            r.myRegionData.currentState == RegionState.Conquered && RegionCapture.IsPending(r.myRegionData.regionID));
+        if (targetNode != null) { FocusOnNode(targetNode.GetComponent<RectTransform>(), instant); return; }
+
         var availableRegions = allRegions
             .Where(r => r.myRegionData != null && r.myRegionData.currentState == RegionState.Available)
             .OrderByDescending(r => r.myRegionData.regionID)

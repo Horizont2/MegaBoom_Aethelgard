@@ -1107,7 +1107,10 @@ public class RegionTotem : MonoBehaviour
             PlayerPrefs.SetInt("RegionState_" + region.regionID, 2);
             PlayerPrefs.SetInt("AutoOpenMap", 1);
             if (!already)
+            {
                 PlayerPrefs.SetInt("TotalConqueredRegions", PlayerPrefs.GetInt("TotalConqueredRegions", 0) + 1);
+                RegionCapture.Mark(region.regionID);   // the map plays the capture once
+            }
             PlayerPrefs.Save();
 
             if (ResourceManager.Instance != null)

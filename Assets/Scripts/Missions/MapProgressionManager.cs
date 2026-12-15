@@ -100,6 +100,7 @@ public class MapProgressionManager : MonoBehaviour
 
         conqueredRegion.currentState = RegionState.Conquered;
         PlayerPrefs.SetInt(KeyFor(conqueredRegion), (int)RegionState.Conquered);
+        RegionCapture.Mark(conqueredRegion.regionID);   // the map plays the capture once
 
         int currentConquered = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
         PlayerPrefs.SetInt("TotalConqueredRegions", currentConquered + 1);

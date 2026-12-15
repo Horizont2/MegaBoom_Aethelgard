@@ -36,7 +36,8 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     [Header("Colors - Fill States")]
     public Color lockedColor = new Color(0.1f, 0.12f, 0.18f, 0.8f);
     public Color availableColor = new Color(1f, 0.9f, 0.6f, 0.15f);
-    public Color conqueredColor = new Color(0.8f, 0.7f, 1f, 0.25f);
+    [Tooltip("Gold ink: a taken region is the player's, in the same gold as the capture that marked it.")]
+    public Color conqueredColor = new Color(0.87f, 0.69f, 0.28f, 0.30f);
 
     [Header("Colors - Hover")]
     public Color hoverAvailableColor = new Color(0.6f, 0.4f, 1f, 0.4f);
@@ -227,7 +228,8 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         }
         else if (state == RegionState.Conquered)
         {
-            targetImageColor = hover ? hoverConqueredColor : conqueredColor;
+            // Until the ink has spread the region still reads as it was.
+            targetImageColor = InkPending ? availableColor : (hover ? hoverConqueredColor : conqueredColor);
             if (stormLayer != null) stormLayer.gameObject.SetActive(false);
         }
     }
@@ -242,6 +244,9 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
             return;
         }
 
+        // The capture stamps the seal itself; until then it is not there.
+        if (SealPending) { levelIconImage.gameObject.SetActive(false); return; }
+
         levelIconImage.gameObject.SetActive(true);
         int currentLevel = PlayerPrefs.GetInt("RegionLevel_" + myRegionData.regionID, 1);
 
@@ -249,6 +254,12 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         {
             levelIconImage.sprite = levelSprites[currentLevel - 1];
         }
+
+        // An upgrade bought on the map re-stamps the seal with the new level,
+        // the same press that put the first one down.
+        if (_shownLevel > 0 && currentLevel > _shownLevel && isActiveAndEnabled)
+            StartCoroutine(StampSeal());
+        _shownLevel = currentLevel;
     }
 
     public void DoLightningFlash()
@@ -281,11 +292,240 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     private void TriggerRevealAnimation()
     {
-        if (myRegionData != null && myRegionData.currentState == RegionState.Available && myRegionData.isNewlyUnlocked)
+        if (myRegionData == null) return;
+
+        if (myRegionData.currentState == RegionState.Conquered && RegionCapture.IsPending(myRegionData.regionID))
         {
+            if (!_capturing) StartCoroutine(CaptureRoutine());
+            return;
+        }
+
+        if (myRegionData.currentState == RegionState.Available && myRegionData.isNewlyUnlocked)
+        {
+            // A neighbour that was just taken opens this one as part of its
+            // own capture — the storm waits for it rather than lifting first.
+            if (RegionCapture.PendingCaptorOf(myRegionData) != null) return;
             if (stormLayer != null) StartCoroutine(DissolveStormRoutine());
             myRegionData.isNewlyUnlocked = false;
         }
+    }
+
+    // ==== THE CAPTURE, SHOWN ONCE ====
+    //
+    // When the map opens on a region the player has just taken (RegionCapture):
+    // the map glides to it (MapInteractiveViewer), gold ink spreads out from its
+    // centre to its borders, and the region's level seal — the same icon that
+    // stays there and changes with upgrades — is pressed down onto it with a
+    // puff of dust and a "CAPTURED" line that fades. Then the storms over the
+    // neighbours it opened lift one after another, each with a flash and a
+    // dotted path drawn to it. All of it is the authored RegionCaptureFX.
+    private const string CaptureFxPath = "UI/RegionCaptureFX";
+    private bool _capturing;
+    private bool _inkDone;
+    private bool _sealStamped;
+
+    private bool CapturePending => _capturing || (myRegionData != null && RegionCapture.IsPending(myRegionData.regionID));
+    // Until the ink and the seal have each had their moment, the region looks
+    // as it did before it was taken — including in the frames before the map
+    // has finished opening.
+    private bool InkPending => !_inkDone && CapturePending;
+    private bool SealPending => !_sealStamped && CapturePending;
+    private int _shownLevel = -1;
+
+    private static float Ease(float k) { k = Mathf.Clamp01(k); return 1f - Mathf.Pow(1f - k, 3f); }
+
+    private IEnumerator Wait(float seconds)
+    {
+        float t = 0f;
+        while (t < seconds) { t += Time.unscaledDeltaTime; yield return null; }
+    }
+
+    private IEnumerator CaptureRoutine()
+    {
+        _capturing = true;
+        _inkDone = false;
+        _sealStamped = false;
+        int id = myRegionData.regionID;
+        regionImage.color = availableColor;
+        UpdateRegionVisuals(false);
+        if (levelIconImage != null) levelIconImage.gameObject.SetActive(false);
+
+        GameObject fxPrefab = Resources.Load<GameObject>(CaptureFxPath);
+        GameObject fx = null;
+        try
+        {
+            if (fxPrefab != null)
+            {
+                fx = Instantiate(fxPrefab, transform, false);
+                // Above the region fill and its border, beneath the seal and the name.
+                int under = levelIconImage != null ? levelIconImage.transform.GetSiblingIndex() : transform.childCount - 1;
+                fx.transform.SetSiblingIndex(Mathf.Max(0, under));
+            }
+        }
+        catch (System.Exception e) { Debug.LogError("[Map] Capture effect failed to build. " + e); fx = null; }
+
+        RectTransform self = (RectTransform)transform;
+        Vector2 size = self.rect.size;
+        Image shape = fx != null ? fx.transform.Find("ShapeMask")?.GetComponent<Image>() : null;
+        CanvasGroup shapeGroup = shape != null ? shape.GetComponent<CanvasGroup>() : null;
+        RectTransform circle = fx != null ? fx.transform.Find("ShapeMask/InkCircle") as RectTransform : null;
+        RectTransform fill = fx != null ? fx.transform.Find("ShapeMask/InkCircle/InkFill") as RectTransform : null;
+        Image ring = fx != null ? fx.transform.Find("ShapeMask/InkRing")?.GetComponent<Image>() : null;
+        Image dust = fx != null ? fx.transform.Find("Dust")?.GetComponent<Image>() : null;
+        TextMeshProUGUI label = fx != null ? fx.transform.Find("CapturedLabel")?.GetComponent<TextMeshProUGUI>() : null;
+        if (shape != null) { shape.sprite = regionImage.sprite; shape.preserveAspect = regionImage.preserveAspect; }
+        if (fill != null) fill.sizeDelta = size;
+        if (label != null) label.text = LocalizationManager.Tr("REGION_CAPTURED_STAMP");
+
+        // The map's glide onto the region gets a moment first.
+        yield return Wait(0.45f);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_QuestComplete);
+
+        // Ink, from the centre out to the far corner.
+        float maxR = size.magnitude * 0.5f + 20f;
+        const float spread = 1.15f;
+        for (float t = 0f; t < spread; t += Time.unscaledDeltaTime)
+        {
+            float r = maxR * Ease(t / spread);
+            if (circle != null) circle.sizeDelta = new Vector2(r * 2f, r * 2f);
+            if (ring != null)
+            {
+                ((RectTransform)ring.transform).sizeDelta = new Vector2(r * 2f + 26f, r * 2f + 26f);
+                Color rc = ring.color; rc.a = 0.95f * (1f - Mathf.Clamp01((t / spread - 0.75f) / 0.25f)); ring.color = rc;
+            }
+            yield return null;
+        }
+
+        // The region takes the gold for itself; the ink layer bows out.
+        _inkDone = true;
+        UpdateRegionVisuals(false);
+        StartCoroutine(FadeGroup(shapeGroup, 0.45f));
+
+        // The seal.
+        _sealStamped = true;
+        RefreshLevelIcon();
+        yield return StampSeal(dust);
+
+        if (label != null) StartCoroutine(FadeLabel(label, 0.3f, 2.2f));
+
+        // The neighbours it opened, one after another.
+        yield return Wait(0.35f);
+        yield return OpenNeighbours(fx);
+
+        yield return Wait(1.6f);
+        RegionCapture.Clear(id);
+        _capturing = false;
+        if (fx != null) Destroy(fx);
+    }
+
+    private IEnumerator StampSeal(Image dust = null)
+    {
+        if (levelIconImage == null || !levelIconImage.gameObject.activeInHierarchy) yield break;
+        Transform icon = levelIconImage.transform;
+        Vector3 rest = Vector3.one;
+        Color c = levelIconImage.color;
+        const float press = 0.42f;
+        for (float t = 0f; t < press; t += Time.unscaledDeltaTime)
+        {
+            float k = Mathf.Clamp01(t / press);
+            float s = 2.2f - 1.2f * Ease(k) + Mathf.Sin(k * Mathf.PI) * 0.06f;
+            icon.localScale = rest * s;
+            c.a = Mathf.Clamp01(k * 3f); levelIconImage.color = c;
+            yield return null;
+        }
+        icon.localScale = rest;
+        c.a = 1f; levelIconImage.color = c;
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Camp_BuildDone);
+
+        // A ring of dust knocked out by the press.
+        if (dust == null) yield break;
+        var drt = (RectTransform)dust.transform;
+        drt.position = icon.position;
+        Color dc = dust.color;
+        for (float t = 0f; t < 0.6f; t += Time.unscaledDeltaTime)
+        {
+            float k = t / 0.6f;
+            drt.localScale = Vector3.one * (0.6f + 0.9f * Ease(k));
+            dc.a = 0.55f * (1f - k); dust.color = dc;
+            yield return null;
+        }
+        dc.a = 0f; dust.color = dc;
+    }
+
+    private IEnumerator OpenNeighbours(GameObject fx)
+    {
+        if (myRegionData.neighboringRegions == null) yield break;
+        var all = FindObjectsByType<RegionUI>(FindObjectsSortMode.None);
+        foreach (var n in myRegionData.neighboringRegions)
+        {
+            if (n == null || !n.isNewlyUnlocked || n.currentState != RegionState.Available) continue;
+            RegionUI node = null;
+            foreach (var r in all) if (r != null && r.myRegionData == n) { node = r; break; }
+            if (node == null) { n.isNewlyUnlocked = false; continue; }
+
+            node.OpenFromCapture();
+            if (fx != null) StartCoroutine(DrawPath(fx.transform as RectTransform, node));
+            yield return Wait(0.4f);
+        }
+    }
+
+    // Called by the captor: lightning across the storm, then it lifts.
+    public void OpenFromCapture()
+    {
+        if (myRegionData == null) return;
+        myRegionData.isNewlyUnlocked = false;
+        if (lightningFlashImage != null) StartCoroutine(LightningFlashRoutine());
+        if (stormLayer != null) StartCoroutine(DissolveStormRoutine());
+    }
+
+    private IEnumerator DrawPath(RectTransform fx, RegionUI target)
+    {
+        var dotTpl = fx.Find("PathDot")?.gameObject;
+        var labelTpl = fx.Find("OpenedLabel")?.gameObject;
+        Vector2 a = new Vector2(0f, 40f);
+        Vector2 b = fx.InverseTransformPoint(target.transform.position);
+        Vector2 dir = b - a;
+        Vector2 mid = (a + b) * 0.5f + new Vector2(-dir.y, dir.x).normalized * dir.magnitude * 0.12f;
+        b += -dir.normalized * 40f;   // stop short of the name written at its centre
+
+        if (dotTpl != null)
+        {
+            int count = Mathf.Clamp(Mathf.RoundToInt(dir.magnitude / 26f), 4, 40);
+            for (int i = 0; i <= count; i++)
+            {
+                float u = i / (float)count;
+                Vector2 p = (1 - u) * (1 - u) * a + 2 * (1 - u) * u * mid + u * u * b;
+                var dot = Instantiate(dotTpl, fx, false);
+                dot.SetActive(true);
+                ((RectTransform)dot.transform).anchoredPosition = p;
+                yield return Wait(0.8f / count);
+            }
+        }
+        if (labelTpl != null)
+        {
+            var lbl = Instantiate(labelTpl, fx, false);
+            lbl.SetActive(true);
+            ((RectTransform)lbl.transform).anchoredPosition = (Vector2)fx.InverseTransformPoint(target.transform.position) + new Vector2(0f, 46f);
+            var tmp = lbl.GetComponent<TextMeshProUGUI>();
+            if (tmp != null) { tmp.text = LocalizationManager.Tr("REGION_OPENED_STAMP"); StartCoroutine(FadeLabel(tmp, 0.3f, 2.4f)); }
+        }
+    }
+
+    private IEnumerator FadeGroup(CanvasGroup g, float seconds)
+    {
+        if (g == null) yield break;
+        for (float t = 0f; t < seconds; t += Time.unscaledDeltaTime) { g.alpha = 1f - t / seconds; yield return null; }
+        g.alpha = 0f;
+    }
+
+    private IEnumerator FadeLabel(TextMeshProUGUI l, float fadeIn, float hold)
+    {
+        Color c = l.color;
+        for (float t = 0f; t < fadeIn; t += Time.unscaledDeltaTime) { c.a = t / fadeIn; l.color = c; yield return null; }
+        c.a = 1f; l.color = c;
+        yield return Wait(hold);
+        for (float t = 0f; t < 0.5f; t += Time.unscaledDeltaTime) { if (l == null) yield break; c.a = 1f - t / 0.5f; l.color = c; yield return null; }
+        if (l != null) { c.a = 0f; l.color = c; }
     }
 
     private IEnumerator DissolveStormRoutine()

@@ -340,6 +340,7 @@ public class MercenaryCampaignManager : MonoBehaviour
                     region.isNewlyUnlocked = true;
                     // Same PlayerPrefs key format MapProgressionManager uses.
                     PlayerPrefs.SetInt("RegionState_" + region.regionID, (int)RegionState.Conquered);
+                    RegionCapture.Mark(region.regionID);   // the map plays the capture once
                     // Bump the total-conquered counter that dialogue triggers
                     // (Elias lore beats) key off.
                     int currentConquered = PlayerPrefs.GetInt("TotalConqueredRegions", 0);

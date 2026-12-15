@@ -8594,7 +8594,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -15760,7 +15760,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -19755,7 +19755,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -21548,7 +21548,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -22426,7 +22426,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -66579,7 +66579,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -71578,7 +71578,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -76298,7 +76298,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -78174,7 +78174,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -100852,7 +100852,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -126120,7 +126120,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -130580,7 +130580,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -135219,7 +135219,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -141746,7 +141746,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -144692,7 +144692,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -147536,7 +147536,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -153430,7 +153430,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -164541,7 +164541,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -183349,7 +183349,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -185061,7 +185061,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -190784,7 +190784,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -201279,7 +201279,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -207457,7 +207457,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
@@ -213476,7 +213476,7 @@ MonoBehaviour:
   winterStorm: {fileID: 0}
   lockedColor: {r: 0.1, g: 0.1, b: 0.1, a: 0.09803922}
   availableColor: {r: 1, g: 0.9, b: 0.6, a: 0.15}
-  conqueredColor: {r: 0.8, g: 0.7, b: 1, a: 0.3}
+  conqueredColor: {r: 0.87, g: 0.69, b: 0.28, a: 0.3}
   hoverAvailableColor: {r: 0.6, g: 0.4, b: 1, a: 0.5}
   hoverLockedColor: {r: 0.8, g: 0.2, b: 0.2, a: 0.5}
   hoverConqueredColor: {r: 1, g: 0.8, b: 0.2, a: 0.6}
