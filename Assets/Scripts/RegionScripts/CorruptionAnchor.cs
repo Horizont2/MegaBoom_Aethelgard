@@ -25,6 +25,17 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
     [Tooltip("Peak emission intensity of the pulse. Was 2.2 (too bright).")]
     public float glowIntensity = 0.9f;
 
+    [Header("Authored visual (prefab)")]
+    [Tooltip("Renderers that carry the corruption glow (the crystals). They pulse and flash through a property block, so the shared material asset is never written to.")]
+    public Renderer[] glowRenderers;
+    [Tooltip("Optional light that breathes with the glow.")]
+    public Light glowLight;
+    [Tooltip("Optional part that hovers and turns above the anchor (a floating shard).")]
+    public Transform floatingPart;
+    [Tooltip("Height the floating part bobs by, and its turn speed in degrees per second.")]
+    public float floatBob = 0.12f;
+    public float floatSpin = 30f;
+
     private float health;
     private bool dead;
     private Transform _visual;
@@ -34,6 +45,9 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
     private float _lightBaseIntensity;
     private Color _baseEmission;
     private bool _flashing;
+    private float _visualBaseY = 1.2f;
+    private MaterialPropertyBlock _mpb;
+    private static readonly int EmissionId = Shader.PropertyToID("_EmissionColor");
 
     public void Setup(float hp)
     {
@@ -52,7 +66,18 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
         // If the prefab already carries a mesh + collider, leave it be.
         if (GetComponentInChildren<Renderer>() != null)
         {
-            _rend = GetComponentInChildren<Renderer>();
+            // An authored anchor names its glowing parts. Nothing else on it is
+            // touched: the old path pulsed whichever renderer came first by
+            // writing to its sharedMaterial, which in the editor rewrites the
+            // material asset itself and could be a stone.
+            if (glowRenderers != null && glowRenderers.Length > 0)
+            {
+                _mpb = new MaterialPropertyBlock();
+                _baseEmission = glowColor * glowIntensity;
+                foreach (var g in glowRenderers) if (g != null) _shards.Add(g);
+            }
+            if (glowLight != null) { _light = glowLight; _lightBaseIntensity = glowLight.intensity; }
+            if (floatingPart != null) { _visual = floatingPart; _visualBaseY = floatingPart.localPosition.y; }
             if (GetComponentInChildren<Collider>() == null)
             {
                 var c = gameObject.AddComponent<CapsuleCollider>();
@@ -144,9 +169,9 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
     {
         if (_visual != null)
         {
-            _visual.Rotate(0f, 30f * Time.deltaTime, 0f, Space.World);
+            _visual.Rotate(0f, (_mpb != null ? floatSpin : 30f) * Time.deltaTime, 0f, Space.World);
             Vector3 p = _visual.localPosition;
-            p.y = 1.2f + Mathf.Sin(Time.time * 1.5f) * 0.15f;
+            p.y = _visualBaseY + Mathf.Sin(Time.time * 1.5f) * (_mpb != null ? floatBob : 0.15f);
             _visual.localPosition = p;
         }
 
@@ -154,7 +179,7 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
         if (!_flashing)
         {
             float pulse = 0.65f + 0.35f * (0.5f + 0.5f * Mathf.Sin(Time.time * 2.2f));
-            if (_rend != null) _rend.sharedMaterial.SetColor("_EmissionColor", _baseEmission * pulse);
+            SetGlow(_baseEmission * pulse);
             if (_light != null) _light.intensity = _lightBaseIntensity * pulse;
         }
     }
@@ -173,12 +198,31 @@ public class CorruptionAnchor : MonoBehaviour, IDamageable
 
     private IEnumerator FlashRoutine()
     {
-        if (_rend == null) yield break;
+        if (_rend == null && _mpb == null) yield break;
         _flashing = true;
-        _rend.sharedMaterial.SetColor("_EmissionColor", Color.white * 2f); // brief hit pop
+        SetGlow(Color.white * 2f); // brief hit pop
         yield return new WaitForSeconds(0.06f);
-        if (_rend != null) _rend.sharedMaterial.SetColor("_EmissionColor", _baseEmission);
+        SetGlow(_baseEmission);
         _flashing = false;
+    }
+
+    // The procedural anchor owns its material and writes to it; an authored one
+    // sets the glow per renderer so the material asset stays as it is.
+    private void SetGlow(Color c)
+    {
+        if (_mpb != null)
+        {
+            for (int i = 0; i < _shards.Count; i++)
+            {
+                var r = _shards[i];
+                if (r == null) continue;
+                r.GetPropertyBlock(_mpb);
+                _mpb.SetColor(EmissionId, c);
+                r.SetPropertyBlock(_mpb);
+            }
+            return;
+        }
+        if (_rend != null) _rend.sharedMaterial.SetColor(EmissionId, c);
     }
 
     private void Die()

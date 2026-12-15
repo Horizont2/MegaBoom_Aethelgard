@@ -24248,7 +24248,7 @@ MonoBehaviour:
   interactionRadius: 4
   useRaidCapture: 1
   anchorCount: 3
-  anchorPrefab: {fileID: 0}
+  anchorPrefab: {fileID: 282707101218145487, guid: 7b7fcd0fb32f4832be42a99ad2aee413, type: 3}
   anchorRadius: 13
   anchorHealth: 120
   anchorGuardPrefabs: []
