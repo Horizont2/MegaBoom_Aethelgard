@@ -110,6 +110,15 @@ public class BlightAshfall : MonoBehaviour
         _ps.Play();
     }
 
+    // Ash falls about a metre a second, so a running player outruns it; the
+    // flakes left behind are moved ahead instead (see WeatherWrap).
+    private void LateUpdate()
+    {
+        if (_ps == null || _player == null) return;
+        Vector2 h = WeatherWrap.HalfFootprint(_ps, 24f);
+        WeatherWrap.Wrap(_ps, _player.position, h.x, h.y);
+    }
+
     private void Update()
     {
         if (_ps == null) return;

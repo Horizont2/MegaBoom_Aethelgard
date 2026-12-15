@@ -412,9 +412,43 @@ public class DayNightCycle : MonoBehaviour
             if (p != null) weatherFollowTarget = p.transform;
             if (weatherFollowTarget == null) return;
         }
-        Vector3 pos = weatherFollowTarget.position + Vector3.up * weatherBoxHeight;
-        if (rainVFX != null) { rainVFX.transform.position = pos; rainVFX.transform.rotation = Quaternion.identity; }
-        if (snowVFX != null) { snowVFX.transform.position = pos; snowVFX.transform.rotation = Quaternion.identity; }
+        // The box is placed a little ahead of where the player is going, so new
+        // drops start falling over the ground they are about to reach. Rain
+        // needs only a short lead (it falls in about a second); snow gets a
+        // longer one, and WrapWeather below keeps it full at any speed.
+        Vector3 hv = Vector3.zero;
+        var pc = weatherFollowTarget.GetComponent<PlayerController>();
+        if (pc != null) { hv = pc.HorizontalVelocity; hv.y = 0f; }
+        Vector3 basePos = weatherFollowTarget.position + Vector3.up * weatherBoxHeight;
+        if (rainVFX != null)
+        {
+            Vector2 h = WeatherWrap.HalfFootprint(rainVFX, weatherBoxSize * 0.5f);
+            rainVFX.transform.SetPositionAndRotation(basePos + Vector3.ClampMagnitude(hv * 0.8f, Mathf.Min(h.x, h.y) * 0.5f), Quaternion.identity);
+        }
+        if (snowVFX != null)
+        {
+            Vector2 h = WeatherWrap.HalfFootprint(snowVFX, weatherBoxSize * 0.5f);
+            snowVFX.transform.SetPositionAndRotation(basePos + Vector3.ClampMagnitude(hv * 3f, Mathf.Min(h.x, h.y) * 0.5f), Quaternion.identity);
+        }
+    }
+
+    // Particles that the player has left more than half a box behind are moved
+    // to the far side of the box (see WeatherWrap). Runs after everything has
+    // moved this frame.
+    private void LateUpdate()
+    {
+        if (weatherFollowTarget == null) return;
+        Vector3 c = weatherFollowTarget.position;
+        if (snowVFX != null)
+        {
+            Vector2 h = WeatherWrap.HalfFootprint(snowVFX, weatherBoxSize * 0.5f);
+            WeatherWrap.Wrap(snowVFX, c, h.x, h.y);
+        }
+        if (rainVFX != null)
+        {
+            Vector2 h = WeatherWrap.HalfFootprint(rainVFX, weatherBoxSize * 0.5f);
+            WeatherWrap.Wrap(rainVFX, c, h.x, h.y);
+        }
     }
 
     // ==== HOW MUCH DAY IT IS — 0 from sunset to sunrise, 1 at noon ====
@@ -703,8 +737,11 @@ public class DayNightCycle : MonoBehaviour
         var em = ps.emission;
         em.rateOverTimeMultiplier = baseRate * blend * (currentWeather == WeatherState.Storm ? 1.5f : 1f);
 
+        // Switched on when needed, but never off again: deactivating wipes every
+        // particle, so the weather vanished at once instead of thinning out,
+        // and came back as an empty sky filling from the top. With the rate at
+        // zero the last flakes simply finish falling.
         if (blend > 0.05f && !ps.gameObject.activeSelf) ps.gameObject.SetActive(true);
-        else if (blend <= 0.05f && ps.gameObject.activeSelf) ps.gameObject.SetActive(false);
     }
 
     private void CheckAndUpdateSkybox()
@@ -840,9 +877,6 @@ public class DayNightCycle : MonoBehaviour
         if (mainCam == null) return;
 
         Vector3 camPos = mainCam.transform.position;
-        Vector3 camForward = mainCam.transform.forward;
-        camForward.y = 0;
-        camForward.Normalize();
 
         if (starsParticles != null)
         {
@@ -850,18 +884,14 @@ public class DayNightCycle : MonoBehaviour
             starsParticles.transform.rotation = Quaternion.identity;
         }
 
-        if (weatherVFXCache != null)
-        {
-            for (int i = 0; i < weatherVFXCache.Length; i++)
-            {
-                ParticleSystem vfx = weatherVFXCache[i];
-                if (vfx != null && vfx.gameObject.activeSelf)
-                {
-                    vfx.transform.position = camPos + (Vector3.up * 15f) + (camForward * 12f);
-                    vfx.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
-                }
-            }
-        }
+        // ==== THE WEATHER IS PLACED IN ONE PLACE ONLY ====
+        //
+        // This loop used to put every weather emitter 12 m in front of the
+        // camera and turn it 90 degrees — written for an old cone emitter. It
+        // ran after FollowWeatherToPlayer in the same Update, so it won every
+        // frame: the flat snow and rain boxes stood on edge as a 1 m thick wall
+        // across the view, which is the "snow falls in a line". The weather is
+        // now positioned by FollowWeatherToPlayer alone.
     }
 
     private void ManageNightVFX(float timePercent)
