@@ -12,6 +12,19 @@ public class MissionUIElement : MonoBehaviour
 
     public Image backgroundImage; // �� ��� ��'��� Bg, ���� �� ������ ������
 
+    [Header("Progress (optional - plates without these keep the inline counter)")]
+    [Tooltip("The \"3/10\" on the right of the objective line.")]
+    public TextMeshProUGUI progressText;
+    [Tooltip("The bar under the objective; hidden for one-step objectives.")]
+    public GameObject progressBar;
+    public Image progressFill;
+    [Tooltip("Shown instead of the counter once the objective is done.")]
+    public GameObject doneChip;
+    public TextMeshProUGUI doneChipText;
+    [Tooltip("The small stroke over the title; turns gold when done.")]
+    public Image accentStroke;
+    public Color doneColour = new Color(0.886f, 0.769f, 0.431f, 1f);
+
     [Header("Settings")]
     [Tooltip("RETIRED — every objective now animates in. Kept only so existing prefabs and scenes do not lose a serialized field; setting it does nothing.")]
     public bool animateAppearance = false;
@@ -128,8 +141,42 @@ public class MissionUIElement : MonoBehaviour
     private void RestoreAuthoredLook()
     {
         if (originalBgCached && backgroundImage != null) backgroundImage.color = originalBgColor;
-        if (_titleCached && titleText != null) titleText.color = _titleColour;
+        if (_titleCached && titleText != null) titleText.color = TitleRestColour();
         if (_sweepRoot != null) { Destroy(_sweepRoot.gameObject); _sweepRoot = null; }
+    }
+
+    // A plate with the progress parts shows "done" in gold (title, stroke,
+    // bar and a chip) rather than by striking the title through; it rests in
+    // that colour once the completion beat is over.
+    private bool HasProgressParts => progressText != null;
+    private Color TitleRestColour() => (isCompleted && HasProgressParts) ? doneColour : _titleColour;
+    private Color _accentColour;
+    private bool _accentCached;
+    private Color _fillColour;
+    private bool _fillCached;
+
+    private void UpdateProgressParts()
+    {
+        if (!HasProgressParts) return;
+        bool counted = _progressTarget > 1;
+        progressText.gameObject.SetActive(counted && !isCompleted);
+        if (counted)
+            progressText.text = $"<b>{_progressCurrent}</b><size=80%><color=#A89F90>/{_progressTarget}</color></size>";
+        if (progressBar != null) progressBar.SetActive(counted);
+        if (progressFill != null)
+        {
+            if (!_fillCached) { _fillColour = progressFill.color; _fillCached = true; }
+            progressFill.fillAmount = isCompleted ? 1f : (counted ? Mathf.Clamp01((float)_progressCurrent / _progressTarget) : 0f);
+            progressFill.color = isCompleted ? doneColour : _fillColour;
+        }
+        if (doneChip != null) doneChip.SetActive(isCompleted);
+        if (doneChipText != null && isCompleted) doneChipText.text = LocalizationManager.Tr("MISSION_DONE_TAG");
+        if (accentStroke != null)
+        {
+            if (!_accentCached) { _accentColour = accentStroke.color; _accentCached = true; }
+            accentStroke.color = isCompleted ? doneColour : _accentColour;
+        }
+        if (titleText != null && _titleCached && !_completing) titleText.color = TitleRestColour();
     }
 
     private void OnDisable()
@@ -241,8 +288,11 @@ public class MissionUIElement : MonoBehaviour
 
     private string ComposeDescription()
     {
+        // The counter and the done mark have parts of their own on the
+        // current plate; the line is then just the objective.
+        if (HasProgressParts) return baseDescription;
         if (isCompleted)
-            return $"{baseDescription} <color=#00FF00>({LocalizationManager.Tr("MISSION_DONE_TAG")})</color>";
+            return $"{baseDescription} <color=#E2C46E>({LocalizationManager.Tr("MISSION_DONE_TAG")})</color>";
         if (_progressTarget > 1)
             return $"{baseDescription} (<color=#FFD700>{_progressCurrent}</color>/{_progressTarget})";
         return baseDescription;
@@ -252,6 +302,7 @@ public class MissionUIElement : MonoBehaviour
     {
         if (descriptionText == null) return;
         WriteDesc(ComposeDescription());
+        UpdateProgressParts();
         // While the typewriter is running it owns the reveal; otherwise the
         // whole line is visible.
         if (_typing == null) descriptionText.maxVisibleCharacters = int.MaxValue;
@@ -341,7 +392,7 @@ public class MissionUIElement : MonoBehaviour
         if (isCompleted) return;
         isCompleted = true;
 
-        if (titleText != null) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
+        if (titleText != null && !HasProgressParts) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
 
         // A half-typed line must not be left half-typed by being ticked off.
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
@@ -357,7 +408,8 @@ public class MissionUIElement : MonoBehaviour
         _setupCalled = true;
         CacheHome();
         if (_homeCached) backgroundImage.transform.localPosition = _home;
-        if (titleText != null) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
+        CacheAuthoredLook();
+        if (titleText != null && !HasProgressParts) WriteTitle($"<s>{(_shownTitle ?? titleText.text)}</s>");
 
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
         ApplyDescription();
