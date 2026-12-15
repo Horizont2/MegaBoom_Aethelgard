@@ -106,7 +106,21 @@ public class MissionUIElement : MonoBehaviour
     {
         if (titleText != null && _shownTitle != null && titleText.text != _shownTitle) titleText.text = _shownTitle;
         if (descriptionText != null && _shownDesc != null && descriptionText.text != _shownDesc) descriptionText.text = _shownDesc;
+
+        // ==== THE PLATE STEPS ASIDE FOR A CONVERSATION ====
+        //
+        // Dialogue choices (the merchant, the scout, Elias) open on the left
+        // half of the screen, right where the objective plates sit, and drew
+        // straight over them. While a choice is open the plates fade out, and
+        // come back when it closes. The entrance animation's own fade is kept
+        // and multiplied in, so neither undoes the other.
+        float target = DialogueChoices.IsOpen ? 0f : 1f;
+        _dialogueFade = Mathf.MoveTowards(_dialogueFade, target, Time.unscaledDeltaTime * 6f);
+        if (canvasGroup != null) canvasGroup.alpha = _appearAlpha * _dialogueFade;
     }
+
+    private float _dialogueFade = 1f;
+    private float _appearAlpha = 1f;
 
     // ==== THE PLATE THAT STAYED WHITE ====
     //
@@ -369,7 +383,7 @@ public class MissionUIElement : MonoBehaviour
             float curve = Mathf.SmoothStep(0, 1, t);
 
             // ������ ���������� �������� ��'���
-            if (canvasGroup != null) canvasGroup.alpha = curve;
+            _appearAlpha = curve;
 
             // ������ �������� �������
             visualTransform.localPosition = Vector3.Lerp(startPos, targetPos, curve);
@@ -414,7 +428,7 @@ public class MissionUIElement : MonoBehaviour
         if (_typing != null) { StopCoroutine(_typing); _typing = null; }
         ApplyDescription();
 
-        if (canvasGroup != null) canvasGroup.alpha = 1f;
+        _appearAlpha = 1f;
     }
 
     // ==== THE COMPLETION BEAT ====
