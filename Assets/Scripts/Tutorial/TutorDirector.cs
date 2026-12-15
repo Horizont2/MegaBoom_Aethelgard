@@ -124,7 +124,7 @@ public sealed class TutorDirector : MonoBehaviour
         string text = !string.IsNullOrEmpty(step.text)
             ? LocalizationManager.Tr(step.text)
             : LocalizationManager.Tr(fallback ?? "");
-        card.Show(SpritesFor(card, step.keys), text, ClipFor(key));
+        card.Show(SpritesFor(card, step.keys), text, ClipFor(key), step.kind == Kind.Action);
 
         _step = step;
         ResetProbe();

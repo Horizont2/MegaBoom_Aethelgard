@@ -520,6 +520,9 @@ public static class LocalizationManager
         Add7("DESTROY THE ANCHORS FIRST","DESTROY THE ANCHORS FIRST","СПОЧАТКУ ЗНИЩ ЯКОРІ","СНАЧАЛА УНИЧТОЖЬ ЯКОРЯ","DESTRUYE PRIMERO LOS ANCLAJES","ZUERST DIE ANKER ZERSTÖREN","DÉTRUIS D'ABORD LES ANCRAGES","NAJPIERW ZNISZCZ KOTWICE");
         Add7("THE SHIELD IS DOWN — PURIFY THE TOTEM","THE SHIELD IS DOWN — PURIFY THE TOTEM","ЩИТ ЗНЯТО — ОЧИСТИ ТОТЕМ","ЩИТ СНЯТ — ОЧИСТИ ТОТЕМ","EL ESCUDO CAYÓ — PURIFICA EL TÓTEM","SCHILD UNTEN — TOTEM REINIGEN","LE BOUCLIER EST TOMBÉ — PURIFIE LE TOTEM","TARCZA ZDJĘTA — OCZYŚĆ TOTEM");
         // Tutorial cards (Tutor): a few words each, keys drawn as keys.
+        Add7("TUT_CAPTION_STEP", "TRAINING", "НАВЧАННЯ", "ОБУЧЕНИЕ", "ENTRENAMIENTO", "TRAINING", "ENTRAÎNEMENT", "SZKOLENIE");
+        Add7("TUT_CAPTION_TIP",  "TIP",      "ПІДКАЗКА", "ПОДСКАЗКА", "CONSEJO",      "TIPP",     "ASTUCE",       "WSKAZÓWKA");
+        Add7("TUT_CAPTION_DONE", "DONE",     "ГОТОВО",   "ГОТОВО",    "HECHO",        "ERLEDIGT", "FAIT",         "GOTOWE");
         Add7("TUT_MOVE", "Move", "Рух", "Движение", "Moverse", "Bewegen", "Se déplacer", "Ruch");
         Add7("TUT_DASH", "Dash through attacks", "Ривок крізь удари", "Рывок сквозь удары", "Esquiva atravesando ataques", "Durch Angriffe sprinten", "Traverse les attaques d'une ruée", "Zryw przez ciosy");
         Add7("TUT_ATTACK", "Hold to chain swings", "Утримуй — серія ударів", "Удерживай — серия ударов", "Mantén para encadenar golpes", "Halten für eine Schlagkette", "Maintiens pour enchaîner les coups", "Przytrzymaj, by wyprowadzić serię");

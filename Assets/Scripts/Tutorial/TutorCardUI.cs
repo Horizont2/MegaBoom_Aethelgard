@@ -20,6 +20,14 @@ public class TutorCardUI : MonoBehaviour
     public Image check;
     public RectTransform videoFrame;
     public RawImage videoImage;
+    [Tooltip("The red band on the card's top edge: TRAINING for a step to do, TIP for one to know, DONE (green) once it is done.")]
+    public Image band;
+    public TextMeshProUGUI bandLabel;
+
+    private static readonly Color BandStep = new Color(0.545f, 0.18f, 0.18f, 0.92f);
+    private static readonly Color BandDone = new Color(0.25f, 0.38f, 0.18f, 0.92f);
+    private static readonly Color LabelColor = new Color(0.953f, 0.925f, 0.878f, 1f);
+    private static readonly Color LabelDone = new Color(0.91f, 0.94f, 0.85f, 1f);
 
     [Header("Key art (Assets/GameUI/Keys)")]
     public Sprite keyW, keyA, keyS, keyD, keyE, keyF, keyQ, keyShift;
@@ -45,8 +53,11 @@ public class TutorCardUI : MonoBehaviour
         return null;
     }
 
-    private const float PadX = 24f, KeyH = 52f, KeyGap = 8f, TextGap = 16f, CheckRoom = 58f;
-    private const float MinWidth = 300f, MaxWidth = 980f;
+    private const float PadX = 26f, KeyH = 46f, KeyGap = 8f, TextGap = 18f, CheckRoom = 52f;
+    private const float MinWidth = 300f, MaxWidth = 820f;
+    // The card grows with its words (up to two lines) instead of letting a
+    // long line spill out of a fixed 86-pixel box.
+    private const float MinHeight = 84f, PadY = 20f;
 
     private Vector2 _home;
     private Coroutine _anim;
@@ -78,13 +89,14 @@ public class TutorCardUI : MonoBehaviour
 
     public bool Visible => group != null && group.alpha > 0.01f;
 
-    public void Show(Sprite[] keys, string text, VideoClip clip)
+    public void Show(Sprite[] keys, string text, VideoClip clip, bool isStep = true)
     {
         if (_anim != null) StopCoroutine(_anim);
         Layout(keys, text);
+        SetBand(isStep ? "TUT_CAPTION_STEP" : "TUT_CAPTION_TIP", BandStep);
         SetVideo(clip);
         if (check != null) check.gameObject.SetActive(false);
-        if (label != null) label.color = new Color(0.96f, 0.91f, 0.8f, 1f);
+        if (label != null) label.color = LabelColor;
         _anim = StartCoroutine(Slide(true));
     }
 
@@ -138,7 +150,31 @@ public class TutorCardUI : MonoBehaviour
         }
 
         float width = Mathf.Clamp(x + textW + CheckRoom + PadX * 0.5f, MinWidth, MaxWidth);
-        if (card != null) card.sizeDelta = new Vector2(width, card.sizeDelta.y);
+        float height = MinHeight;
+        if (label != null)
+        {
+            float textH = label.GetPreferredValues(label.text, Mathf.Max(40f, textW), 0f).y;
+            label.rectTransform.sizeDelta = new Vector2(label.rectTransform.sizeDelta.x, textH + 4f);
+            height = Mathf.Max(MinHeight, textH + PadY * 2f);
+        }
+        if (card != null)
+        {
+            card.sizeDelta = new Vector2(width, height);
+            // The clip, when there is one, sits just above the card and its band.
+            if (videoFrame != null) videoFrame.anchoredPosition = new Vector2(videoFrame.anchoredPosition.x, _home.y + height + 26f);
+        }
+    }
+
+    private void SetBand(string key, Color color)
+    {
+        if (band != null) band.color = color;
+        if (bandLabel == null) return;
+        bandLabel.text = LocalizationManager.Tr(key);
+        if (band != null)
+        {
+            float w = bandLabel.GetPreferredValues(bandLabel.text).x + 38f;
+            band.rectTransform.sizeDelta = new Vector2(w, band.rectTransform.sizeDelta.y);
+        }
     }
 
     private void SetVideo(VideoClip clip)
@@ -201,7 +237,8 @@ public class TutorCardUI : MonoBehaviour
             }
             rt.localScale = Vector3.one;
         }
-        if (label != null) label.color = new Color(0.86f, 0.74f, 0.45f, 1f);
+        if (label != null) label.color = LabelDone;
+        SetBand("TUT_CAPTION_DONE", BandDone);
         if (AudioManager.Instance != null && AudioManager.Instance.HasEvent(AudioID.UI_QuestComplete))
             AudioManager.Instance.PlayUI(AudioID.UI_QuestComplete);
         float wait = 0.85f;
