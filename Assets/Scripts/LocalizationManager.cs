@@ -533,6 +533,10 @@ public static class LocalizationManager
         Add7("LEVELUP_SUBTITLE",     "Level {0}  ·  choose one upgrade", "Рівень {0}  ·  обери одне посилення", "Уровень {0}  ·  выбери одно усиление", "Nivel {0}  ·  elige una mejora", "Stufe {0}  ·  wähle eine Verbesserung", "Niveau {0}  ·  choisis une amélioration", "Poziom {0}  ·  wybierz jedno ulepszenie");
         Add7("PAUSE_TITLE",          "PAUSED",        "ПАУЗА",        "ПАУЗА",         "PAUSA",          "PAUSE",         "PAUSE",       "PAUZA");
         Add7("CB_HAVE",              "have {0}",      "є {0}",        "есть {0}",      "tienes {0}",     "hast {0}",      "tu as {0}",   "masz {0}");
+        Add7("BOARD_TITLE",          "NOTICE BOARD",  "ДОШКА ОГОЛОШЕНЬ", "ДОСКА ОБЪЯВЛЕНИЙ", "TABLÓN DE ANUNCIOS", "ANSCHLAGBRETT", "TABLEAU D'AFFICHAGE", "TABLICA OGŁOSZEŃ");
+        Add7("BOARD_ACTIVE",         "Active contracts: {0} / {1}", "Активні контракти: {0} / {1}", "Активные контракты: {0} / {1}", "Contratos activos: {0} / {1}", "Aktive Aufträge: {0} / {1}", "Contrats actifs : {0} / {1}", "Aktywne kontrakty: {0} / {1}");
+        Add7("MISSION_OBJECTIVE_LABEL", "Objective",  "Завдання",     "Задание",       "Objetivo",       "Ziel",          "Objectif",    "Zadanie");
+        Add7("MISSION_REWARD_CAPTION",  "Reward",     "Нагорода",     "Награда",       "Recompensa",     "Belohnung",     "Récompense",  "Nagroda");
         Add7("TUT_CAPTION_STEP", "TRAINING", "НАВЧАННЯ", "ОБУЧЕНИЕ", "ENTRENAMIENTO", "TRAINING", "ENTRAÎNEMENT", "SZKOLENIE");
         Add7("TUT_CAPTION_TIP",  "TIP",      "ПІДКАЗКА", "ПОДСКАЗКА", "CONSEJO",      "TIPP",     "ASTUCE",       "WSKAZÓWKA");
         Add7("TUT_CAPTION_DONE", "DONE",     "ГОТОВО",   "ГОТОВО",    "HECHO",        "ERLEDIGT", "FAIT",         "GOTOWE");
@@ -4672,13 +4676,13 @@ public static class LocalizationManager
              "Récupère {0} cristaux",
              "Zbierz {0} kryształów");
         Add7("OBJECTIVE_SURVIVE_MINUTES",
-             "Survive for {0} minutes",
-             "Виживи {0} хвилин",
-             "Продержись {0} минут",
-             "Sobrevive {0} minutos",
-             "Überlebe {0} Minuten",
-             "Survis {0} minutes",
-             "Przeżyj {0} minut");
+             "Survive for {0} min",
+             "Виживи {0} хв",
+             "Продержись {0} мин",
+             "Sobrevive {0} min",
+             "Überlebe {0} Min.",
+             "Survis {0} min",
+             "Przeżyj {0} min");
         Add7("OBJECTIVE_SURVIVE_MIN_SEC",
              "Survive for {0}m {1}s",
              "Виживи {0} хв {1} с",
@@ -4688,13 +4692,13 @@ public static class LocalizationManager
              "Survis {0}m {1}s",
              "Przeżyj {0}m {1}s");
         Add7("OBJECTIVE_SURVIVE_SECONDS",
-             "Survive for {0} seconds",
-             "Виживи {0} секунд",
-             "Продержись {0} секунд",
-             "Sobrevive {0} segundos",
-             "Überlebe {0} Sekunden",
-             "Survis {0} secondes",
-             "Przeżyj {0} sekund");
+             "Survive for {0} s",
+             "Виживи {0} с",
+             "Продержись {0} с",
+             "Sobrevive {0} s",
+             "Überlebe {0} Sek.",
+             "Survis {0} s",
+             "Przeżyj {0} s");
         Add7("OBJECTIVE_BUILD_STRUCTURES",
              "Build {0} structures",
              "Збудуй {0} споруд",

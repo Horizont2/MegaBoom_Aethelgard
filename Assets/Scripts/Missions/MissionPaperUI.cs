@@ -2,15 +2,31 @@ using UnityEngine;
 using UnityEngine.UI;
 using TMPro;
 using System.Collections;
+using UnityEngine.EventSystems;
 
 [RequireComponent(typeof(RectTransform), typeof(CanvasGroup))]
-public class MissionPaperUI : MonoBehaviour
+public class MissionPaperUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 {
     [Header("UI Elements")]
     public TextMeshProUGUI titleText;
     public TextMeshProUGUI descText;
     public TextMeshProUGUI rewardText;
     public Button acceptButton;
+
+    [Header("Card layout (optional)")]
+    [Tooltip("What to do, on its own line in its own box. Without it the objective leads the description, as before.")]
+    public TextMeshProUGUI objectiveText;
+    [Tooltip("Wood, stone, food, gems: icon-and-number chips authored on the card. Without them the row is built at runtime, as before.")]
+    public GameObject[] rewardChips;
+    public TextMeshProUGUI[] rewardAmounts;
+    [Tooltip("Card plate, frame and the accept button's plate: warmed while the pointer is over the card.")]
+    public Image cardImage;
+    public Image cardStroke;
+    public Image acceptImage;
+    private static readonly Color CardRest = new Color(0.086f, 0.075f, 0.07f, 0.93f);
+    private static readonly Color CardLit = new Color(0.227f, 0.149f, 0.11f, 0.94f);
+    private static readonly Color ButtonRest = new Color(0.086f, 0.075f, 0.07f, 0.7f);
+    private static readonly Color ButtonLit = new Color(0.59f, 0.19f, 0.17f, 0.95f);
 
     private MissionData myMissionData;
 
@@ -46,11 +62,18 @@ public class MissionPaperUI : MonoBehaviour
                          && flavor != "Mission description..."
                          && flavor != baseData.missionName;
 
-        string primary = $"<size=110%><color=#8B0000><b>{objective}</b></color></size>";
-        if (hasFlavor)
-            descText.text = $"{primary}\n\n<size=90%><color=#5C4033>{flavor}</color></size>";
+        if (objectiveText != null)
+        {
+            objectiveText.text = objective;
+            descText.text = hasFlavor ? flavor : "";
+        }
         else
-            descText.text = primary;
+        {
+            // Light colours: the card is dark. The old dark red and brown were
+            // picked for a parchment card and all but vanished on this one.
+            string primary = $"<size=110%><color=#E9C46A><b>{objective}</b></color></size>";
+            descText.text = hasFlavor ? $"{primary}\n\n<size=90%><color=#CFC6B6>{flavor}</color></size>" : primary;
+        }
 
         BuildRewardRow(finalWood, finalStone, finalFood, finalDiamond);
     }
@@ -72,6 +95,19 @@ public class MissionPaperUI : MonoBehaviour
 
     private void BuildRewardRow(int wood, int stone, int food, int diamond)
     {
+        // Chips authored on the card: show the ones with an amount.
+        if (rewardChips != null && rewardChips.Length >= 4 && rewardAmounts != null && rewardAmounts.Length >= 4)
+        {
+            int[] amounts = { wood, stone, food, diamond };
+            for (int i = 0; i < 4; i++)
+            {
+                if (rewardChips[i] != null) rewardChips[i].SetActive(amounts[i] > 0);
+                if (rewardAmounts[i] != null) rewardAmounts[i].text = amounts[i].ToString();
+            }
+            if (rewardText != null) rewardText.gameObject.SetActive(false);
+            return;
+        }
+
         if (rewardText == null) return;
 
         var set = ReliquarySet.Load();
@@ -175,6 +211,23 @@ public class MissionPaperUI : MonoBehaviour
         tmp.raycastTarget = false;
         tmp.enableWordWrapping = false;
         textGo.AddComponent<ContentSizeFitter>().horizontalFit = ContentSizeFitter.FitMode.PreferredSize;
+    }
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        if (acceptButton != null && acceptButton.interactable) SetLit(true);
+    }
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        SetLit(false);
+    }
+
+    private void SetLit(bool lit)
+    {
+        if (cardImage != null) cardImage.color = lit ? CardLit : CardRest;
+        if (cardStroke != null) { Color c = cardStroke.color; c.a = lit ? 0.6f : 0.3f; cardStroke.color = c; }
+        if (acceptImage != null) acceptImage.color = lit ? ButtonLit : ButtonRest;
     }
 
     private void AcceptMission()

@@ -14,6 +14,10 @@ public class NoticeBoardManager : MonoBehaviour
     public GameObject missionPaperPrefab;
     public TextMeshProUGUI emptyBoardMessage;
     public Button embarkButton;
+    [Tooltip("\"Active contracts: 1 / 3\" under the board's title.")]
+    public TextMeshProUGUI activeCountText;
+    [Tooltip("The panel behind the empty-board message; shown and hidden with it.")]
+    public GameObject emptyBoardPanel;
 
     [Header("Scene Transition")]
     public string worldSceneName = "WorldScene";
@@ -425,6 +429,14 @@ public class NoticeBoardManager : MonoBehaviour
         return Mathf.RoundToInt(value / 5f) * 5;
     }
 
+    // How many contracts the player already carries, of how many they may.
+    private void RefreshActiveCount()
+    {
+        if (activeCountText == null) return;
+        int active = MissionManager.Instance != null ? MissionManager.Instance.GetActiveMissionCount() : 0;
+        activeCountText.text = LocalizationManager.Tr("BOARD_ACTIVE", active, MissionManager.MaxActiveMissions);
+    }
+
     public void UpdateEmptyMessage()
     {
         StartCoroutine(CheckEmptyRoutine());
@@ -435,6 +447,8 @@ public class NoticeBoardManager : MonoBehaviour
         yield return new WaitForEndOfFrame();
         int paperCount = CountAcceptablePapers();
         if (emptyBoardMessage != null) emptyBoardMessage.gameObject.SetActive(paperCount == 0);
+        if (emptyBoardPanel != null) emptyBoardPanel.SetActive(paperCount == 0);
+        RefreshActiveCount();
 
         // ��������� ���� ������, ���� ������� ������ ���
         if (!isBoardOpen) UpdateRuneVisibility();
