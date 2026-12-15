@@ -111,6 +111,18 @@ public class FireSmoke : MonoBehaviour
         size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
             new Keyframe(0f, 0.55f), new Keyframe(0.4f, 1.15f), new Keyframe(1f, 2.1f)));
 
+        // T_Smoke is a 2x2 sheet of four puffs. Shown whole, every particle was
+        // a square tile of four puffs; each now takes one of them at random.
+        var sheet = _smoke.textureSheetAnimation;
+        sheet.enabled = true;
+        sheet.mode = ParticleSystemAnimationMode.Grid;
+        sheet.numTilesX = 2;
+        sheet.numTilesY = 2;
+        sheet.animation = ParticleSystemAnimationType.WholeSheet;
+        sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+        sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 3.999f);
+        sheet.cycleCount = 1;
+
         var rot = _smoke.rotationOverLifetime;
         rot.enabled = true;
         rot.z = new ParticleSystem.MinMaxCurve(-0.35f, 0.35f);

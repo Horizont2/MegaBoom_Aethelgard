@@ -85,9 +85,9 @@ public class BuildingDressing : MonoBehaviour
 
     // ---- after dark ---------------------------------------------------------
     //
-    // Every built building gets a lantern on its doorstep and smoke from its
-    // roof, both following the camp clock (CampHearth). Placed without the
-    // layout's random stream, so the props above land where they always have.
+    // Every built building gets a lantern on its doorstep that follows the camp
+    // clock (CampHearth). Placed without the layout's random stream, so the
+    // props above land where they always have.
 
     private CampHearth _hearth;
 
@@ -107,16 +107,7 @@ public class BuildingDressing : MonoBehaviour
             if (lantern == null) lantern = PlaceLantern(new Vector2(-side, _hd + 0.55f));
         }
 
-        // The smoke rises from the highest point of the middle of the roof: the
-        // chimney where the building has one, the ridge's smoke hole where not.
-        BeginWallProbe();
-        bool roof = RoofTop(out Vector3 top);
-        EndWallProbe();
-        if (!roof) top = _origin + _rot * new Vector3(_center.x, 0f, _center.z) + Vector3.up * (_baseY - _origin.y + _height);
-
-        float width = Mathf.Clamp(Mathf.Min(_hw, _hd) * 0.22f, 0.45f, 1.1f);
-        _hearth = CampHearth.Create(_root, top + Vector3.up * 0.15f, width, lantern,
-                                    _set.lanternFlame, _set.lanternGlassHeight,
+        _hearth = CampHearth.Create(_root, lantern, _set.lanternFlame, _set.lanternGlassHeight,
                                     _set.doorLightColor, _set.doorLightRange, intensity);
     }
 
@@ -137,31 +128,6 @@ public class BuildingDressing : MonoBehaviour
         }
         if (any) go.transform.position += Vector3.up * (ground.y - b.min.y - 0.01f);
         return go.transform;
-    }
-
-    private bool RoofTop(out Vector3 top)
-    {
-        top = default;
-        float best = float.MinValue, bestOff = 0f;
-        float startY = _baseY + _height + 3f;
-        for (int ix = -2; ix <= 2; ix++)
-        for (int iz = -2; iz <= 2; iz++)
-        {
-            Vector3 local = new Vector3(_center.x + ix * 0.2f * _hw, 0f, _center.z + iz * 0.2f * _hd);
-            Vector3 w = _origin + _rot * local;
-            w.y = startY;
-            foreach (var h in Physics.RaycastAll(w, Vector3.down, _height + 6f, ~0, QueryTriggerInteraction.Ignore))
-            {
-                if (_b.realModel == null || !h.collider.transform.IsChildOf(_b.realModel.transform)) continue;
-                float off = Mathf.Abs(ix) + Mathf.Abs(iz);
-                // Highest wins; on a level ridge the sample nearest the middle.
-                if (h.point.y > best + 0.05f || (Mathf.Abs(h.point.y - best) <= 0.05f && off < bestOff))
-                {
-                    best = h.point.y; bestOff = off; top = h.point;
-                }
-            }
-        }
-        return best > float.MinValue;
     }
 
     private void PlaceTier(int tier, List<Transform> outList)
