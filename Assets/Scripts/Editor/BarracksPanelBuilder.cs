@@ -651,6 +651,11 @@ public static class BarracksPanelBuilder
         var owned = AddText(right, "OWNED: 0", 13, TEXT_MUTED, TextAlignmentOptions.Right);
         owned.gameObject.name = "OwnedText";
         owned.characterSpacing = 16f;
+        // One line, always: "В НАЛИЧИИ: 3" wrapped onto two and ran into the cost.
+        owned.enableWordWrapping = false;
+        owned.enableAutoSizing = true;
+        owned.fontSizeMin = 11f;
+        owned.fontSizeMax = 16f;
 
         var costChip = CreateRect("CostChip", right, 90f, 44f);
         var costBg = costChip.gameObject.AddComponent<Image>();
