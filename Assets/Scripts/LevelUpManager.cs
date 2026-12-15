@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
 using System.Collections.Generic;
+using TMPro;
 
 public enum UpgradeType
 {
@@ -35,6 +36,8 @@ public class LevelUpManager : MonoBehaviour
     public UIStarEffect starEffect;
     public UpgradeButtonUI[] uiButtons;
     public Button randomButton;
+    [Tooltip("\"Level 7 · choose one upgrade\" under the title.")]
+    public TextMeshProUGUI subtitleText;
 
     [Header("Database")]
     public List<UpgradeData> allPossibleUpgrades;
@@ -158,6 +161,12 @@ public class LevelUpManager : MonoBehaviour
         Cursor.visible = true;
 
         if (starEffect != null) starEffect.PlayEffect();
+
+        // The level this pick belongs to. Levels are gained one at a time and
+        // each queues its own pick, so while picks are still owed the player's
+        // level is ahead of the one being chosen for by that many.
+        if (subtitleText != null && player != null)
+            subtitleText.text = LocalizationManager.Tr("LEVELUP_SUBTITLE", Mathf.Max(1, player.currentLevel - pendingExtraMenus));
         if (randomButton != null) randomButton.interactable = true;
 
         GenerateRandomChoices();
@@ -187,18 +196,25 @@ public class LevelUpManager : MonoBehaviour
             // description literals double as translation keys.
             uiButtons[i].titleText.text = LocalizationManager.Tr(chosenUpgrade.upgradeName);
 
+            // statDisplay is authored English (e.g. "+10 Max HP") — route
+            // through Tr so a matching UPGRADE_STAT_* key wins, otherwise
+            // the English string falls through unchanged.
+            string stat = string.IsNullOrEmpty(chosenUpgrade.statDisplay) ? "" : LocalizationManager.Tr(chosenUpgrade.statDisplay);
             string finalDescription = LocalizationManager.Tr(chosenUpgrade.description);
-            if (!string.IsNullOrEmpty(chosenUpgrade.statDisplay))
+            if (uiButtons[i].statText != null)
             {
-                // statDisplay is authored English (e.g. "+10 Max HP") — route
-                // through Tr so a matching UPGRADE_STAT_* key wins, otherwise
-                // the English string falls through unchanged.
-                finalDescription += "\n<color=#FFD700><b>" + LocalizationManager.Tr(chosenUpgrade.statDisplay) + "</b></color>";
+                // The bonus is what the player is choosing between, so it has
+                // its own chip above the flavour text instead of trailing it.
+                uiButtons[i].statText.text = stat;
+                if (uiButtons[i].statChip != null) uiButtons[i].statChip.SetActive(stat.Length > 0);
+            }
+            else if (stat.Length > 0)
+            {
+                finalDescription += "\n<color=#FFD700><b>" + stat + "</b></color>";
             }
             uiButtons[i].descriptionText.text = finalDescription;
 
             if (chosenUpgrade.icon != null) uiButtons[i].iconImage.sprite = chosenUpgrade.icon;
-            if (uiButtons[i].statText != null) uiButtons[i].statText.gameObject.SetActive(false);
 
             UpgradeData upgradeToApply = chosenUpgrade;
             int buttonIndex = i;
@@ -241,7 +257,7 @@ public class LevelUpManager : MonoBehaviour
         {
             foreach (var btn in uiButtons) btn.ResetVisuals();
             currentIndex = i % uiButtons.Length;
-            uiButtons[currentIndex].bgImage.color = uiButtons[currentIndex].hoverColor;
+            uiButtons[currentIndex].ShowHover();
 
             if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Hover);
 
