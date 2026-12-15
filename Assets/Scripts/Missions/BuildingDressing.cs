@@ -111,8 +111,60 @@ public class BuildingDressing : MonoBehaviour
                                     _set.doorLightColor, _set.doorLightRange, intensity);
     }
 
+    // ==== A DOOR LAMP HANGS BY THE DOOR ====
+    //
+    // The lantern used to stand on the ground beside the door with its light
+    // inside it, 19 cm off the grass: the light lit a bright disc on the ground
+    // under a lantern that itself stayed dark (its glass is opaque), so the glow
+    // looked like it lay under the lamp rather than came from it. It now hangs
+    // on the front wall at head height, beside the door, where a door lamp
+    // belongs; the standing placement is only the fallback when no wall is hit.
+    private const float LanternHangHeight = 1.75f;
+
+    private Transform HangLantern(float along)
+    {
+        if (_b.realModel == null) return null;
+        // Between the door and the banners (those hang at 45% of the width).
+        along = Mathf.Sign(along) * Mathf.Clamp(_hw * 0.3f, 0.75f, 1.0f);
+        bool probe = _b.realModel.GetComponentInChildren<Collider>() == null;
+        if (probe) BeginWallProbe();
+        try { return HangLanternAt(along); }
+        finally { if (probe) EndWallProbe(); }
+    }
+
+    private Transform HangLanternAt(float along)
+    {
+        Vector3 start = new Vector3(_center.x + along, 0f, _center.z + _hd + 3f);
+        Vector3 wStart = _origin + _rot * start;
+        wStart.y = _baseY + LanternHangHeight + 0.25f;
+        Vector3 wDir = _rot * Vector3.back;
+
+        RaycastHit best = default; float bestD = float.MaxValue; bool found = false;
+        foreach (var h in Physics.RaycastAll(wStart, wDir, 3f + _hd * 2f, ~0, QueryTriggerInteraction.Ignore))
+        {
+            if (!h.collider.transform.IsChildOf(_b.realModel.transform)) continue;
+            if (h.distance < bestD) { bestD = h.distance; best = h; found = true; }
+        }
+        if (!found || Mathf.Abs(best.normal.y) > 0.35f) return null;
+
+        Vector3 n = best.normal; n.y = 0f; n.Normalize();
+        var go = Instantiate(_set.doorLantern, best.point + n * 0.22f, Quaternion.LookRotation(n, Vector3.up), _root);
+        go.name = "DoorLantern";
+        Bounds b = default; bool any = false;
+        foreach (var r in go.GetComponentsInChildren<Renderer>())
+        {
+            if (r is ParticleSystemRenderer) continue;
+            if (!any) { b = r.bounds; any = true; } else b.Encapsulate(r.bounds);
+        }
+        if (any) go.transform.position += Vector3.up * (_baseY + LanternHangHeight - b.min.y);
+        return go.transform;
+    }
+
     private Transform PlaceLantern(Vector2 at)
     {
+        Transform hung = HangLantern(at.x);
+        if (hung != null) return hung;
+
         Vector3 local = new Vector3(_center.x + at.x, 0f, _center.z + at.y);
         Vector3 world = _origin + _rot * local;
         if (!GroundAt(world, out Vector3 ground)) return null;

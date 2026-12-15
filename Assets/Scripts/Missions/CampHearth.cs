@@ -21,6 +21,12 @@ public class CampHearth : MonoBehaviour
     private float _lit;          // 0..1, eased
     private float _check;
     private float _seed;
+    private Color _lightColor = Color.white;
+    private bool _glowOff;
+    private readonly System.Collections.Generic.List<Material> _glowMats = new System.Collections.Generic.List<Material>();
+    private static readonly int s_emissionColor = Shader.PropertyToID("_EmissionColor");
+    private static readonly int s_emissionMap = Shader.PropertyToID("_EmissionMap");
+    private static readonly int s_baseMap = Shader.PropertyToID("_BaseMap");
 
     public static CampHearth Create(Transform parent, Transform lantern, GameObject flamePrefab, float glassHeight,
                                     Color lightColor, float lightRange, float lightIntensity)
@@ -52,6 +58,25 @@ public class CampHearth : MonoBehaviour
             h._light.intensity = 0f;
             h._light.shadows = LightShadows.None;
             h._light.enabled = false;
+
+            // The lantern's glass is opaque and its light sits inside it, so
+            // the lamp itself stayed dark. Its own material now glows with the
+            // flame (one instance per lantern, a handful in the camp).
+            h._lightColor = lightColor;
+            foreach (var r in lantern.GetComponentsInChildren<MeshRenderer>())
+            {
+                var mats = r.materials;
+                foreach (var m in mats)
+                {
+                    if (m == null || !m.HasProperty(s_emissionColor)) continue;
+                    m.EnableKeyword("_EMISSION");
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                    if (m.HasProperty(s_emissionMap) && m.HasProperty(s_baseMap) && m.GetTexture(s_emissionMap) == null)
+                        m.SetTexture(s_emissionMap, m.GetTexture(s_baseMap));
+                    m.SetColor(s_emissionColor, Color.black);
+                    h._glowMats.Add(m);
+                }
+            }
         }
 
         h.Refresh(true);
@@ -59,6 +84,12 @@ public class CampHearth : MonoBehaviour
     }
 
     public void SetIntensity(float intensity) => _baseIntensity = intensity;
+
+    private void OnDestroy()
+    {
+        for (int i = 0; i < _glowMats.Count; i++) if (_glowMats[i] != null) Destroy(_glowMats[i]);
+        _glowMats.Clear();
+    }
 
     // 0 by day, 1 by night, ramping through dusk and dawn.
     private static float LanternAmount(float hours)
@@ -103,6 +134,17 @@ public class CampHearth : MonoBehaviour
             float t = Time.time + _seed;
             float flicker = 0.9f + 0.07f * Mathf.PerlinNoise(t * 1.3f, 0.5f) + 0.03f * Mathf.PerlinNoise(t * 7f, 2.1f);
             _light.intensity = _baseIntensity * _lit * flicker;
+            if (_glowMats.Count > 0)
+            {
+                Color e = _lightColor * (0.9f * _lit * flicker);
+                for (int i = 0; i < _glowMats.Count; i++) if (_glowMats[i] != null) _glowMats[i].SetColor(s_emissionColor, e);
+            }
         }
+        else if (_glowMats.Count > 0 && _lit <= 0.01f && _glowOff == false)
+        {
+            for (int i = 0; i < _glowMats.Count; i++) if (_glowMats[i] != null) _glowMats[i].SetColor(s_emissionColor, Color.black);
+            _glowOff = true;
+        }
+        if (_lit > 0.01f) _glowOff = false;
     }
 }
