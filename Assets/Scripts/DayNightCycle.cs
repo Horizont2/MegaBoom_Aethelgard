@@ -20,6 +20,9 @@ public class DayNightCycle : MonoBehaviour
 
     [Header("Light Sources")]
     public Light sunLight;
+    [Tooltip("The sun/moon light never sits lower than this many degrees above the horizon, so it can never light (or cast shadows) from below.")]
+    public float minLightElevation = 8f;
+    private float _authoredShadowStrength = -1f;
     public Light moonLight;
     public Light lightningLight;
 
@@ -536,7 +539,25 @@ public class DayNightCycle : MonoBehaviour
                 shownAngle = (t < 0.5f) ? elev : 180f - elev;
             }
 
-            sunLight.transform.localRotation = Quaternion.Euler(shownAngle, 170f, 0f);
+            // ==== THE LIGHT NEVER SHINES UP FROM UNDER THE GROUND ====
+            //
+            // After sunset the sun kept turning below the horizon while a floor
+            // on its intensity kept it lit (so night is not pitch black). A lit
+            // directional light pointing upward casts shadows upward: the
+            // player's shadow landed high in the tree canopies, which no light
+            // in the sky could do. At night the same light now follows the
+            // moon's arc across the sky, it never drops below a few degrees of
+            // elevation, and its shadows fade out as it nears the horizon, so
+            // the turn from sun to moon at dusk happens with no shadow to jump.
+            float raw = Mathf.Repeat(shownAngle, 360f);
+            bool night = raw > 180f;
+            float arc = night ? raw - 180f : raw;                 // 0..180 across the sky
+            float elevation = Mathf.Min(arc, 180f - arc);          // 0 at the horizon, 90 overhead
+            float lightAngle = Mathf.Clamp(arc, minLightElevation, 180f - minLightElevation);
+            sunLight.transform.localRotation = Quaternion.Euler(lightAngle, 170f, 0f);
+            if (_authoredShadowStrength < 0f) _authoredShadowStrength = sunLight.shadowStrength;
+            float shadowK = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(4f, 18f, elevation));
+            sunLight.shadowStrength = _authoredShadowStrength * shadowK * (night ? 0.45f : 1f);
 
             Color sunCol = sunColor.Evaluate(timePercent);
             if (IsWinter) sunCol = Color.Lerp(sunCol, winterSunTint, winterSunTintBlend);
