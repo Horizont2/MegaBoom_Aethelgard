@@ -71,6 +71,8 @@ public class BuildAssembly : MonoBehaviour
         }
         if (islandsAll.Count == 0) { _ok = false; return false; }
 
+        islandsAll = SubdivideLargeIslands(islandsAll);
+
         // Group neighbouring islands so the piece count stays sensible.
         var groups = GroupIslands(islandsAll);
 
@@ -171,6 +173,74 @@ public class BuildAssembly : MonoBehaviour
             Bounds wb = TransformBounds(mf.transform, lb);
             outList.Add((mf, mr, mesh, per, lb.center, wb));
         }
+    }
+
+    // ==== A HOUSE THAT IS ONE BOARD ====
+    //
+    // Some models are welded almost whole: in the forge one island holds 86% of
+    // the building, in the hunter's lodge 73%, the lumberjack's is two big
+    // islands. Split by islands alone, such a house went up as a couple of
+    // flights — the whole model dropping into place at once. An island holding
+    // more than an eighth of the building is cut into sections on the same grid
+    // the small pieces are grouped on, by where each triangle sits, so it goes
+    // up section by section from the ground like the rest. Boards, posts and
+    // wall panels that are already their own island are left whole.
+    private const float MaxIslandShare = 0.12f;
+
+    private static List<(MeshFilter mf, MeshRenderer mr, Mesh mesh, List<int>[] perSub, Vector3 center, Bounds b)> SubdivideLargeIslands(
+        List<(MeshFilter mf, MeshRenderer mr, Mesh mesh, List<int>[] perSub, Vector3 center, Bounds b)> islands)
+    {
+        int total = 0;
+        foreach (var isl in islands) foreach (var l in isl.perSub) total += l.Count / 3;
+        if (total == 0) return islands;
+        int limit = Mathf.Max(24, Mathf.RoundToInt(total * MaxIslandShare));
+
+        Bounds all = islands[0].b;
+        foreach (var i in islands) all.Encapsulate(i.b);
+        float vol = Mathf.Max(0.001f, all.size.x * all.size.y * all.size.z);
+        float cell = Mathf.Max(0.35f, Mathf.Pow(vol / (MaxPieces * 2.5f), 1f / 3f));
+
+        var result = new List<(MeshFilter mf, MeshRenderer mr, Mesh mesh, List<int>[] perSub, Vector3 center, Bounds b)>(islands.Count);
+        var vertCache = new Dictionary<Mesh, Vector3[]>();
+        foreach (var isl in islands)
+        {
+            int tris = 0;
+            foreach (var l in isl.perSub) tris += l.Count / 3;
+            if (tris <= limit) { result.Add(isl); continue; }
+
+            if (!vertCache.TryGetValue(isl.mesh, out var v)) { v = isl.mesh.vertices; vertCache[isl.mesh] = v; }
+            Transform tr = isl.mf.transform;
+            int subCount = isl.perSub.Length;
+            var cells = new Dictionary<Vector3Int, List<int>[]>();
+            for (int s = 0; s < subCount; s++)
+            {
+                var list = isl.perSub[s];
+                for (int i = 0; i + 2 < list.Count; i += 3)
+                {
+                    Vector3 c = tr.TransformPoint((v[list[i]] + v[list[i + 1]] + v[list[i + 2]]) / 3f) - all.min;
+                    var key = new Vector3Int(Mathf.FloorToInt(c.x / cell), Mathf.FloorToInt(c.y / cell), Mathf.FloorToInt(c.z / cell));
+                    if (!cells.TryGetValue(key, out var per))
+                    {
+                        per = new List<int>[subCount];
+                        for (int q = 0; q < subCount; q++) per[q] = new List<int>();
+                        cells[key] = per;
+                    }
+                    per[s].Add(list[i]); per[s].Add(list[i + 1]); per[s].Add(list[i + 2]);
+                }
+            }
+            foreach (var per in cells.Values)
+            {
+                Bounds lb = default; bool any = false;
+                foreach (var l in per)
+                    foreach (int idx in l)
+                    {
+                        if (!any) { lb = new Bounds(v[idx], Vector3.zero); any = true; }
+                        else lb.Encapsulate(v[idx]);
+                    }
+                if (any) result.Add((isl.mf, isl.mr, isl.mesh, per, lb.center, TransformBounds(tr, lb)));
+            }
+        }
+        return result;
     }
 
     private sealed class Group
