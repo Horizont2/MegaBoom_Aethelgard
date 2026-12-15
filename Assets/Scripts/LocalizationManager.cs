@@ -3938,6 +3938,11 @@ public static class LocalizationManager
         // Main menu: the line under the logo, and the small second line the
         // Quit button shows while it waits for the second click.
         Add7("MENU_SUBTITLE", "The Kingdom of Aethelgard", "Королівство Етельгард", "Королевство Этельгард", "El Reino de Aethelgard", "Das Königreich Aethelgard", "Le Royaume d'Aethelgard", "Królestwo Aethelgardu");
+        // Loading screen: the stage over the bar (the number is beside it) and
+        // the caption of the tip plate.
+        Add7("LOADING_STAGE_ASSETS", "Loading assets", "Завантаження ресурсів", "Загрузка ресурсов", "Cargando recursos", "Lade Ressourcen", "Chargement", "Ładowanie zasobów");
+        Add7("LOADING_STAGE_WORLD", "Generating world", "Генерація світу", "Генерация мира", "Generando mundo", "Generiere Welt", "Génération du monde", "Generowanie świata");
+        Add7("LOADING_TIP", "Tip", "Порада", "Совет", "Consejo", "Tipp", "Astuce", "Wskazówka");
         Add7("MENU_CONFIRM_QUIT_HINT", "Click again to quit · Esc to cancel", "Натисни ще раз, щоб вийти · Esc — скасувати", "Нажми ещё раз, чтобы выйти · Esc — отмена", "Pulsa otra vez para salir · Esc para cancelar", "Erneut klicken zum Beenden · Esc zum Abbrechen", "Clique encore pour quitter · Échap pour annuler", "Kliknij ponownie, aby wyjść · Esc, aby anulować");
         // Region events: the wandering merchant, the treasure map, the night hunt.
         Add7("PROMPT_TRADE", "[E] Trade", "[E] Торгувати", "[E] Торговать", "[E] Comerciar", "[E] Handeln", "[E] Commercer", "[E] Handluj");

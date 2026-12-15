@@ -14,6 +14,10 @@ public class LoadingManager : MonoBehaviour
     public TextMeshProUGUI hintText;
     public CanvasGroup blackFadeGroup;
     public RectTransform loadingSpinner;
+    [Tooltip("Optional. When set, loadingText shows only the stage (\"Generating world\") and this shows the number.")]
+    public TextMeshProUGUI percentText;
+    [Tooltip("Optional. A Filled image that follows the percentage.")]
+    public Image progressFill;
 
     [Header("Dynamic Backgrounds")]
     public Image loadingArt;
@@ -141,6 +145,10 @@ public class LoadingManager : MonoBehaviour
             loadingCanvasGroup.alpha = 1f;
         }
 
+        // The bar and number start from nothing, not from where the last load
+        // left them (100%).
+        ShowProgress("LOADING_STAGE_ASSETS", "LOADING ASSETS... {0}%", 0);
+
         if (hintCoroutine != null) StopCoroutine(hintCoroutine);
         if (gameHints.Length > 0) hintCoroutine = StartCoroutine(HintRoutine());
 
@@ -168,7 +176,7 @@ public class LoadingManager : MonoBehaviour
         {
             float rawProgress = Mathf.Clamp01(asyncLoad.progress / 0.9f);
             int displayPercent = Mathf.FloorToInt(rawProgress * 50f);
-            if (loadingText != null) loadingText.text = LocalizationManager.Tr("LOADING ASSETS... {0}%", displayPercent);
+            ShowProgress("LOADING_STAGE_ASSETS", "LOADING ASSETS... {0}%", displayPercent);
             yield return null;
         }
 
@@ -209,8 +217,7 @@ public class LoadingManager : MonoBehaviour
                     highestDisplayPercent = currentRealPercent;
                 }
 
-                if (loadingText != null)
-                    loadingText.text = LocalizationManager.Tr("GENERATING WORLD... {0}%", highestDisplayPercent);
+                ShowProgress("LOADING_STAGE_WORLD", "GENERATING WORLD... {0}%", highestDisplayPercent);
 
                 yield return null;
             }
@@ -223,6 +230,8 @@ public class LoadingManager : MonoBehaviour
         // cinematic / pause) is holding its own block.
 
         if (loadingText != null) loadingText.text = LocalizationManager.Tr("READY");
+        if (percentText != null) percentText.text = "100%";
+        if (progressFill != null) progressFill.fillAmount = 1f;
         yield return new WaitForSecondsRealtime(0.5f);
 
         // 4. Fade In (плавне повернення до гри)
@@ -253,6 +262,23 @@ public class LoadingManager : MonoBehaviour
         {
             GameManager.Instance.StartLevelTimer();
         }
+    }
+
+    // The stage and the number are two pieces of text on the current loading
+    // screen (a caption and a big percentage over a bar). A screen wired the
+    // old way, with one text only, still gets the combined line.
+    private void ShowProgress(string stageKey, string combinedKey, int percent)
+    {
+        if (percentText != null)
+        {
+            if (loadingText != null) loadingText.text = LocalizationManager.Tr(stageKey);
+            percentText.text = percent + "%";
+        }
+        else if (loadingText != null)
+        {
+            loadingText.text = LocalizationManager.Tr(combinedKey, percent);
+        }
+        if (progressFill != null) progressFill.fillAmount = Mathf.Clamp01(percent / 100f);
     }
 
     private IEnumerator HintRoutine()
