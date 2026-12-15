@@ -1434,7 +1434,16 @@ public class GlobalHUD : MonoBehaviour
         if (!isConfirmingGiveUp)
         {
             isConfirmingGiveUp = true;
-            if (giveUpText != null) giveUpText.text = LocalizationManager.Tr((currentScene == "GameScene") ? "You sure?\nAll journey progress will be lost" : "Are you sure?");
+            if (giveUpText != null)
+            {
+                // "Sure?" big, the consequence small under it.
+                string[] lines = LocalizationManager.Tr((currentScene == "GameScene") ? "You sure?\nAll journey progress will be lost" : "Are you sure?").Split('\n');
+                string text = "<b>" + lines[0].ToUpperInvariant() + "</b>";
+                for (int i = 1; i < lines.Length; i++) text += "\n<size=70%>" + lines[i] + "</size>";
+                giveUpText.text = text;
+                giveUpText.color = GiveUpLit;
+            }
+            SetGiveUpButtonColor(GiveUpArmed);
             foreach (var btn in pauseButtonGroups) { if (btn != null && btn != giveUpButtonGroup) { btn.alpha = 0.3f; btn.interactable = false; } }
         }
         else
@@ -1452,8 +1461,27 @@ public class GlobalHUD : MonoBehaviour
     {
         isConfirmingGiveUp = false;
         string currentScene = SceneManager.GetActiveScene().name;
-        if (giveUpText != null) giveUpText.text = LocalizationManager.Tr((currentScene == "GameScene") ? "Give Up" : "Back to Menu");
+        if (giveUpText != null)
+        {
+            giveUpText.text = "<b>" + LocalizationManager.Tr((currentScene == "GameScene") ? "Give Up" : "Back to Menu").ToUpperInvariant() + "</b>";
+            giveUpText.color = GiveUpRest;
+        }
+        SetGiveUpButtonColor(GiveUpCalm);
         foreach (var btn in pauseButtonGroups) { if (btn != null) { btn.alpha = 1f; btn.interactable = true; } }
+    }
+
+    // The way out of the run is a plain button with muted red words, and
+    // turns red itself only once it is asking for the second click.
+    private static readonly Color GiveUpRest = new Color(0.91f, 0.64f, 0.6f, 1f);
+    private static readonly Color GiveUpLit = new Color(0.984f, 1f, 0.792f, 1f);
+    private static readonly Color GiveUpCalm = new Color(0.086f, 0.075f, 0.07f, 0.9f);
+    private static readonly Color GiveUpArmed = new Color(0.43f, 0.12f, 0.11f, 0.95f);
+
+    private void SetGiveUpButtonColor(Color c)
+    {
+        if (giveUpButtonGroup == null) return;
+        var img = giveUpButtonGroup.GetComponent<Image>();
+        if (img != null) img.color = c;
     }
 
     // Wire to a "Restart Run" pause-menu button. Only exposed in arena
