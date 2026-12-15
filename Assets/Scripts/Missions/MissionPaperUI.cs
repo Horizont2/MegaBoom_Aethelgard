@@ -240,7 +240,23 @@ public class MissionPaperUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         transform.SetAsLastSibling();
 
         SaveMissionForWorld();
+        _flying = true;
         StartCoroutine(FlyToCornerRoutine());
+    }
+
+    // ==== A TAKEN PAPER NEVER OUTLIVES ITS FLIGHT ====
+    //
+    // The taken paper is moved to the board's root and flies off in a
+    // coroutine. Closing the board mid-flight deactivates that root, which
+    // kills the coroutine before its Destroy — and the half-flown paper was
+    // left on the board, showing again every time it was opened, for good.
+    // The mission is already saved by then, so the paper has no reason left
+    // to exist: if it is switched off while flying, it goes.
+    private bool _flying;
+
+    private void OnDisable()
+    {
+        if (_flying) Destroy(gameObject);
     }
 
     private void SaveMissionForWorld()
@@ -264,8 +280,9 @@ public class MissionPaperUI : MonoBehaviour, IPointerEnterHandler, IPointerExitH
         float timer = 0f;
         while (timer < flyDuration)
         {
-            timer += Time.deltaTime;
-            float progress = timer / flyDuration;
+            // Unscaled: the board can be open while the game clock is stopped.
+            timer += Time.unscaledDeltaTime;
+            float progress = Mathf.Clamp01(timer / flyDuration);
 
             // ���������� ��� ������ ��������� (�������� ����� ����������, ���� ���� ������)
             float easeInBack = progress * progress * (2.70158f * progress - 1.70158f);
