@@ -1186,7 +1186,7 @@ MonoBehaviour:
   player: {fileID: 615663591}
   cameraHeight: 40
   rotateWithPlayer: 1
-  renderHz: 45
+  renderHz: 60
 --- !u!1 &101387163
 GameObject:
   m_ObjectHideFlags: 0

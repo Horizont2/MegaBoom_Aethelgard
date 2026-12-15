@@ -678,6 +678,12 @@ public class PlayerController : MonoBehaviour, IDamageable
         // weapon's combined mesh bounds and anchor at the top-centre, converted
         // to weapon-local so it tracks the blade.
         var tip = new GameObject("BladeTrailPoint");
+        // Straight onto the effects layer the minimap camera does not draw: the
+        // trail faces the camera that renders it, so from the map's camera above
+        // a swing was a wide ribbon across the map - most of all while chopping
+        // trees and rocks, swing after swing.
+        int fx = LayerMask.NameToLayer("TransparentFX");
+        if (fx >= 0) tip.layer = fx;
         tip.transform.SetParent(weapon.transform, false);
         // Anchor at a FIXED ~0.85m up the blade in WORLD units, divided by the
         // weapon's world scale so a large / long / scaled weapon can't blow the

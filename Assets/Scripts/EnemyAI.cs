@@ -664,12 +664,38 @@ public class EnemyAI : MonoBehaviour, IDamageable
         }
     }
 
+    // ==== ONE SIZE OF DOT FOR EVERY ENEMY ====
+    //
+    // The minimap dot is a sprite inside each enemy prefab, so its size is the
+    // product of every scale above it: an enemy model imported small, or a
+    // prefab scaled down, carried a dot a fraction of the others' size - some
+    // enemies were barely a speck on the map. Every dot is brought to the same
+    // world size here (the Skeleton Minion's, which reads well), with bosses a
+    // little larger. The elite enlargement is applied on top of this later.
+    [Tooltip("World width of the minimap dot, as a multiple of its sprite's own width. 1.8 is the Skeleton Minion's.")]
+    public float minimapMarkerScale = 1.8f;
+
+    private void NormaliseMinimapMarkers(int minimapLayer)
+    {
+        if (minimapLayer < 0) return;
+        foreach (var sr in GetComponentsInChildren<SpriteRenderer>(true))
+        {
+            if (sr == null || sr.sprite == null || sr.gameObject.layer != minimapLayer) continue;
+            float spriteW = sr.sprite.bounds.size.x;
+            float have = spriteW * Mathf.Abs(sr.transform.lossyScale.x);
+            if (spriteW <= 0.0001f || have <= 0.0001f) continue;
+            float want = spriteW * minimapMarkerScale * (isBoss ? 1.6f : 1f);
+            sr.transform.localScale *= want / have;
+        }
+    }
+
     private void Awake()
     {
         cc = GetComponent<CharacterController>();
 
         gameObject.layer = 9;
         int minimapLayer = LayerMask.NameToLayer("MinimapOnly");
+        NormaliseMinimapMarkers(minimapLayer);
 
         meshRenderers = GetComponentsInChildren<MeshRenderer>();
         s_mpb = new MaterialPropertyBlock();

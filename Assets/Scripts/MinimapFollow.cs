@@ -34,7 +34,7 @@ public class MinimapCamera : MonoBehaviour
     // The TRANSFORM still follows every frame, in LateUpdate below, so the
     // player blip never lags behind the world. Only the RENDER is rate-limited.
     [Tooltip("How many times a second the minimap image is redrawn. The camera still follows the player every frame; this only limits the render.")]
-    [Range(15f, 60f)] public float renderHz = 45f;
+    [Range(15f, 60f)] public float renderHz = 60f;
 
     private Camera _cam;
     private float _nextRender;
@@ -89,6 +89,18 @@ public class MinimapCamera : MonoBehaviour
         // loop: the frame we switch it on, URP draws this camera exactly once
         // as part of its normal pass, and then we switch it straight back off.
         // Same render, same rate, from inside the frame instead of across it.
+        // ==== SMOOTH MEANS EVERY FRAME ====
+        //
+        // Throttled, the map could only redraw on every other frame (one frame
+        // on, one frame off), so at 60 fps it moved at 30 while the player
+        // arrow and the frame around it moved at 60 - the map visibly stepped
+        // under a smoothly turning arrow. At 60 Hz or more it simply draws
+        // every frame while it is on screen.
+        if (renderHz >= 59.5f)
+        {
+            if (!_cam.enabled) _cam.enabled = true;
+            return;
+        }
         if (_cam.enabled)
         {
             _cam.enabled = false;        // the frame we asked for has been drawn

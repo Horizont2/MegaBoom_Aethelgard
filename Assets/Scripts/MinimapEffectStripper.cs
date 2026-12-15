@@ -72,5 +72,14 @@ public class MinimapEffectStripper : MonoBehaviour
             var g = tr[i] != null ? tr[i].gameObject : null;
             if (g != null && IsMinimapVisibleVfxLayer(g.layer)) g.layer = vfxLayer;
         }
+        // Lines too: a world-space line (the grenade's ground ring and the like)
+        // seen from straight above is a long bright strip across the map. The
+        // minimap's own lines live on MinimapOnly and are left alone.
+        var lr = FindObjectsByType<LineRenderer>(FindObjectsSortMode.None);
+        for (int i = 0; i < lr.Length; i++)
+        {
+            var g = lr[i] != null ? lr[i].gameObject : null;
+            if (g != null && IsMinimapVisibleVfxLayer(g.layer)) g.layer = vfxLayer;
+        }
     }
 }
