@@ -73,6 +73,13 @@ public class MapPanelUI : MonoBehaviour
     public TextMeshProUGUI upgFoodCostText;
     public TextMeshProUGUI upgMaxLevelText;
 
+    [Header("Header band (conquered regions)")]
+    [Tooltip("The red band over the illustration that carries the region's level once it is taken.")]
+    public GameObject regionLevelBand;
+    public TextMeshProUGUI regionLevelText;
+    private static readonly Color PrimaryButton = new Color(0.59f, 0.19f, 0.17f, 0.95f);
+    private static readonly Color SecondaryButton = new Color(0.086f, 0.075f, 0.07f, 0.7f);
+
     [Header("Dynamic UI Colors")]
     public Color affordableColor = new Color(0.298f, 0.686f, 0.314f, 1f);
     public Color unaffordableColor = new Color(0.957f, 0.263f, 0.212f, 1f);
@@ -221,6 +228,17 @@ public class MapPanelUI : MonoBehaviour
 
         int currentLevel = PlayerPrefs.GetInt("RegionLevel_" + currentRegion.regionID, 1);
 
+        bool conquered = currentRegion.currentState == RegionState.Conquered;
+        if (regionLevelBand != null) regionLevelBand.SetActive(conquered);
+        if (regionLevelText != null && conquered)
+        {
+            int maxLevel = currentRegion.upgradeLevels != null && currentRegion.upgradeLevels.Length > 0 ? currentRegion.upgradeLevels.Length : 5;
+            regionLevelText.text = LocalizationManager.Tr("SHOP_ROW_LEVEL", currentLevel, maxLevel);
+        }
+        // Setting out is the main action until the region is taken; after that
+        // it is upgrading, and travelling there becomes the plain button.
+        if (actionButton != null && actionButton.image != null) actionButton.image.color = conquered ? SecondaryButton : PrimaryButton;
+
         // Примусово вмикаємо ВСІ картинки, щоб вони не зникали
         if (passiveWoodIcon) { passiveWoodIcon.gameObject.SetActive(true); passiveWoodIcon.enabled = true; }
         if (passiveStoneIcon) { passiveStoneIcon.gameObject.SetActive(true); passiveStoneIcon.enabled = true; }
@@ -297,8 +315,9 @@ public class MapPanelUI : MonoBehaviour
         int currentPlayerPower = PlayerPrefs.GetInt("PlayerTotalPower", 70);
 
         string powerColor = (currentPlayerPower >= currentRegion.recommendedPower) ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
-        if (recommendedPowerText != null) recommendedPowerText.text = $"<size=50%><color=#D4AF37>{LocalizationManager.Tr("RECOMMENDED")}</color></size>\n{currentRegion.recommendedPower}";
-        if (playerPowerText != null) playerPowerText.text = $"<size=50%><color=#D4AF37>{LocalizationManager.Tr("YOUR POWER")}</color></size>\n<color={powerColor}>{currentPlayerPower}</color>";
+        // Caption small and quiet over the number, as on the other panels.
+        if (recommendedPowerText != null) recommendedPowerText.text = $"<size=46%><color=#A89F90>{LocalizationManager.Tr("RECOMMENDED")}</color></size>\n{currentRegion.recommendedPower}";
+        if (playerPowerText != null) playerPowerText.text = $"<size=46%><color=#A89F90>{LocalizationManager.Tr("YOUR POWER")}</color></size>\n<color={powerColor}>{currentPlayerPower}</color>";
     }
 
     private void UpdateUpgradeUI(int currentLevel)
@@ -321,9 +340,11 @@ public class MapPanelUI : MonoBehaviour
 
             if (ResourceManager.Instance != null)
             {
-                string wCol = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
-                string sCol = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
-                string fCol = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? ColorToHex(ColorblindPalette.Good(affordableColor)) : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
+                // A cost you can pay reads as plain text; only a shortfall is coloured.
+                const string costOk = "#F3ECE0";
+                string wCol = ResourceManager.Instance.stashWood >= nextLevelData.costWood ? costOk : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
+                string sCol = ResourceManager.Instance.stashStone >= nextLevelData.costStone ? costOk : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
+                string fCol = ResourceManager.Instance.stashFood >= nextLevelData.costFood ? costOk : ColorToHex(ColorblindPalette.Bad(unaffordableColor));
 
                 if (upgWoodCostText) upgWoodCostText.text = $"<color={wCol}>{nextLevelData.costWood}</color>";
                 if (upgStoneCostText) upgStoneCostText.text = $"<color={sCol}>{nextLevelData.costStone}</color>";
@@ -559,7 +580,8 @@ public class MapPanelUI : MonoBehaviour
         Color dimColor = new Color(1f, 1f, 1f, targetAlpha);
 
         if (illustrationImage != null) illustrationImage.color = dimColor;
-        if (descriptionText != null) descriptionText.color = dimColor;
+        // Alpha only: the lore keeps its own colour.
+        if (descriptionText != null) descriptionText.alpha = targetAlpha;
         if (recommendedPowerText != null) recommendedPowerText.alpha = targetAlpha;
         if (playerPowerText != null) playerPowerText.alpha = targetAlpha;
     }
