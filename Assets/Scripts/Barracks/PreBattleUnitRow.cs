@@ -13,6 +13,9 @@ public class PreBattleUnitRow : MonoBehaviour
     public TextMeshProUGUI countText;
     public Button plusButton;
     public Button minusButton;
+    [Tooltip("Row plate and the ring round the portrait: brighter on a row someone is going from.")]
+    public Image rowBackground;
+    public Image portraitRing;
 
     private MercenaryUnitData boundData;
     private MercenaryRoster boundRoster;
@@ -55,6 +58,12 @@ public class PreBattleUnitRow : MonoBehaviour
 
         if (plusButton != null) plusButton.interactable = count < idle;
         if (minusButton != null) minusButton.interactable = count > 0;
+
+        bool going = count > 0;
+        if (rowBackground != null) rowBackground.color = new Color(0f, 0f, 0f, going ? 0.38f : 0.24f);
+        if (portraitRing != null) { Color c = portraitRing.color; c.a = going ? 0.75f : 0.25f; portraitRing.color = c; }
+        if (nameText != null) nameText.color = going ? new Color(0.953f, 0.925f, 0.878f, 1f) : new Color(0.81f, 0.776f, 0.714f, 1f);
+        if (countText != null) countText.color = going ? new Color(0.984f, 1f, 0.792f, 1f) : new Color(0.659f, 0.624f, 0.565f, 1f);
     }
 
     private void OnPlus()

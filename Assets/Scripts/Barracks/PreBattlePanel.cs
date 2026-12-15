@@ -43,6 +43,15 @@ public class PreBattlePanel : MonoBehaviour
     public Image tacticAmbushHighlight;
     public Image tacticAssaultHighlight;
     public Image tacticSiegeHighlight;
+    [Tooltip("Tactic tiles, in the order Ambush, Assault, Siege: plate, frame, the red mark under the picked one, and the name.")]
+    public Image[] tacticTiles;
+    public Image[] tacticTileStrokes;
+    public GameObject[] tacticTileMarks;
+    public TextMeshProUGUI[] tacticTileNames;
+    private static readonly Color TileRest = new Color(0f, 0f, 0f, 0.25f);
+    private static readonly Color TilePicked = new Color(0.227f, 0.149f, 0.11f, 0.92f);
+    private static readonly Color NamePicked = new Color(0.984f, 1f, 0.792f, 1f);
+    private static readonly Color NameRest = new Color(0.81f, 0.776f, 0.714f, 1f);
 
     [Header("Forecast (legacy — kept for older prefabs)")]
     public TextMeshProUGUI riskBandText;
@@ -119,7 +128,7 @@ public class PreBattlePanel : MonoBehaviour
         if (titleText != null) titleText.text = LocalizationManager.Tr("MERC_ARMY_DEPLOYMENT");
         if (regionNameText != null) regionNameText.text = LocalizationManager.Tr(region.regionName).ToUpper();
         if (enemyStrengthText != null) enemyStrengthText.text = LocalizationManager.Tr("MERC_ENEMY_STRENGTH", region.enemyStrength);
-        if (enemyPowerText != null) enemyPowerText.text = LocalizationManager.Tr("MERC_ENEMY_POWER", region.enemyStrength);
+        if (enemyPowerText != null) enemyPowerText.text = LocalizationManager.Tr("MERC_ENEMY_POWER", $"<b><color=#E88C80>{region.enemyStrength}</color></b>");
 
         RefreshBarracksPips();
 
@@ -208,6 +217,17 @@ public class PreBattlePanel : MonoBehaviour
         ApplyTacticPressedLook(tacticAmbushButton,  t == CampaignTactic.Ambush);
         ApplyTacticPressedLook(tacticAssaultButton, t == CampaignTactic.Assault);
         ApplyTacticPressedLook(tacticSiegeButton,   t == CampaignTactic.Siege);
+
+        // The picked tactic's tile warms, its frame brightens and it gets the red mark.
+        for (int i = 0; i < 3; i++)
+        {
+            bool picked = i == 0 ? t == CampaignTactic.Ambush : i == 1 ? t == CampaignTactic.Assault : t == CampaignTactic.Siege;
+            if (tacticTiles != null && i < tacticTiles.Length && tacticTiles[i] != null) tacticTiles[i].color = picked ? TilePicked : TileRest;
+            if (tacticTileStrokes != null && i < tacticTileStrokes.Length && tacticTileStrokes[i] != null)
+            { Color c = tacticTileStrokes[i].color; c.a = picked ? 0.55f : 0.18f; tacticTileStrokes[i].color = c; }
+            if (tacticTileMarks != null && i < tacticTileMarks.Length && tacticTileMarks[i] != null) tacticTileMarks[i].SetActive(picked);
+            if (tacticTileNames != null && i < tacticTileNames.Length && tacticTileNames[i] != null) tacticTileNames[i].color = picked ? NamePicked : NameRest;
+        }
 
         // Deselect the just-clicked button so Unity's "Selected" state
         // doesn't stack on top of our own pressed look — otherwise the
@@ -395,7 +415,7 @@ public class PreBattlePanel : MonoBehaviour
         if (travelTimeText != null && MercenaryCampaignManager.Instance != null)
         {
             float sec = MercenaryCampaignManager.Instance.ComputeTravelSeconds(currentRegion, currentTactic);
-            travelTimeText.text = LocalizationManager.Tr("MERC_TRAVEL_TIME", FormatSeconds(sec));
+            travelTimeText.text = LocalizationManager.Tr("MERC_TRAVEL_TIME", $"<b><color=#FFFFFF>{FormatSeconds(sec)}</color></b>");
         }
 
         // Battle forecast.
@@ -485,6 +505,7 @@ public class PreBattlePanel : MonoBehaviour
     {
         int m = Mathf.FloorToInt(s / 60f);
         int sec = Mathf.FloorToInt(s % 60f);
-        return m > 0 ? $"{m}m {sec:D2}s" : $"{sec}s";
+        // Localised units: this read "1m 07s" in every language.
+        return m > 0 ? LocalizationManager.Tr("TIME_MIN_SEC", m, sec.ToString("00")) : LocalizationManager.Tr("TIME_SEC", sec);
     }
 }

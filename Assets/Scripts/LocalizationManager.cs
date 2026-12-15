@@ -537,6 +537,9 @@ public static class LocalizationManager
         Add7("BOARD_ACTIVE",         "Active contracts: {0} / {1}", "Активні контракти: {0} / {1}", "Активные контракты: {0} / {1}", "Contratos activos: {0} / {1}", "Aktive Aufträge: {0} / {1}", "Contrats actifs : {0} / {1}", "Aktywne kontrakty: {0} / {1}");
         Add7("MISSION_OBJECTIVE_LABEL", "Objective",  "Завдання",     "Задание",       "Objetivo",       "Ziel",          "Objectif",    "Zadanie");
         Add7("MISSION_REWARD_CAPTION",  "Reward",     "Нагорода",     "Награда",       "Recompensa",     "Belohnung",     "Récompense",  "Nagroda");
+        Add7("TIME_MIN_SEC",         "{0}m {1}s",     "{0} хв {1} с", "{0} мин {1} с", "{0} min {1} s",  "{0} Min. {1} Sek.", "{0} min {1} s", "{0} min {1} s");
+        Add7("TIME_SEC",             "{0}s",          "{0} с",        "{0} с",         "{0} s",          "{0} Sek.",      "{0} s",       "{0} s");
+        Add7("MERC_SQUAD",           "Squad",         "Загін",        "Отряд",         "Escuadra",       "Trupp",         "Escouade",    "Oddział");
         Add7("TUT_CAPTION_STEP", "TRAINING", "НАВЧАННЯ", "ОБУЧЕНИЕ", "ENTRENAMIENTO", "TRAINING", "ENTRAÎNEMENT", "SZKOLENIE");
         Add7("TUT_CAPTION_TIP",  "TIP",      "ПІДКАЗКА", "ПОДСКАЗКА", "CONSEJO",      "TIPP",     "ASTUCE",       "WSKAZÓWKA");
         Add7("TUT_CAPTION_DONE", "DONE",     "ГОТОВО",   "ГОТОВО",    "HECHO",        "ERLEDIGT", "FAIT",         "GOTOWE");
