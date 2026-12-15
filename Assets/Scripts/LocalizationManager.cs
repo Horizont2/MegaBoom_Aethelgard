@@ -3935,6 +3935,10 @@ public static class LocalizationManager
         // The main menu's New Game button (title case, like the other menu buttons).
         Add7("New Game", "New Game", "Нова гра", "Новая игра", "Nueva partida", "Neues Spiel", "Nouvelle partie", "Nowa gra");
         Add7("MENU_NEW_GAME_YES", "Start Over", "Почати заново", "Начать заново", "Empezar de nuevo", "Neu beginnen", "Recommencer", "Zacznij od nowa");
+        // Main menu: the line under the logo, and the small second line the
+        // Quit button shows while it waits for the second click.
+        Add7("MENU_SUBTITLE", "The Kingdom of Aethelgard", "Королівство Етельгард", "Королевство Этельгард", "El Reino de Aethelgard", "Das Königreich Aethelgard", "Le Royaume d'Aethelgard", "Królestwo Aethelgardu");
+        Add7("MENU_CONFIRM_QUIT_HINT", "Click again to quit · Esc to cancel", "Натисни ще раз, щоб вийти · Esc — скасувати", "Нажми ещё раз, чтобы выйти · Esc — отмена", "Pulsa otra vez para salir · Esc para cancelar", "Erneut klicken zum Beenden · Esc zum Abbrechen", "Clique encore pour quitter · Échap pour annuler", "Kliknij ponownie, aby wyjść · Esc, aby anulować");
         // Region events: the wandering merchant, the treasure map, the night hunt.
         Add7("PROMPT_TRADE", "[E] Trade", "[E] Торгувати", "[E] Торговать", "[E] Comerciar", "[E] Handeln", "[E] Commercer", "[E] Handluj");
         Add7("MERCHANT_GREET", "Merchant: Long roads, and the dead don't sleep. Care to buy something before you go on?", "Торговець: Дороги довгі, а мертві не сплять. Купиш щось, перш ніж іти далі?", "Торговец: Дороги длинные, а мёртвые не спят. Купишь что-нибудь, прежде чем идти дальше?", "Mercader: Los caminos son largos y los muertos no duermen. ¿Compras algo antes de seguir?", "Händler: Lange Wege, und die Toten schlafen nicht. Willst du etwas kaufen, bevor du weiterziehst?", "Marchand : Les routes sont longues et les morts ne dorment pas. Tu achètes quelque chose avant de repartir ?", "Kupiec: Drogi są długie, a umarli nie śpią. Kupisz coś, zanim ruszysz dalej?");

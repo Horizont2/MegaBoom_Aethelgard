@@ -65,10 +65,9 @@ public class MainMenuManager : MonoBehaviour
 
         StartCoroutine(AnimateCrystals());
         CheckContinueStatus();
-        // The primary action — start or continue the journey — gets a warm
-        // glow so it stands apart from the other menu buttons.
-        if (continueButton != null && continueButton.GetComponent<PrimaryButtonGlow>() == null)
-            continueButton.gameObject.AddComponent<PrimaryButtonGlow>();
+        // The primary action stands apart by being the red button of the
+        // column (authored in the scene). The runtime orange glow it used to
+        // get on top of that painted over the button and recoloured its label.
         SpawnSelectedHero();
         WireExtendedMenu();
 
@@ -533,6 +532,15 @@ public class MainMenuManager : MonoBehaviour
     private Canvas quitButtonCanvas = null;
     private GraphicRaycaster quitButtonRaycaster = null;
     private bool quitButtonWasInteractable = true;
+    // How the armed Quit looks: the plate turns dark red and its words light,
+    // exactly as Give Up does in the pause menu. The authored look is kept to
+    // be put back on cancel.
+    private Image quitButtonImage = null;
+    private Color quitOriginalFill;
+    private Color quitOriginalColor;
+    private FontStyles quitOriginalStyle;
+    private static readonly Color QuitArmedFill = new Color(0.43f, 0.12f, 0.11f, 0.95f);
+    private static readonly Color QuitLit = new Color(0.984f, 1f, 0.792f, 1f);
 
     public void QuitGame()
     {
@@ -562,7 +570,22 @@ public class MainMenuManager : MonoBehaviour
         if (quitLabelTMP != null)
         {
             quitOriginalLabel = quitLabelTMP.text;
-            quitLabelTMP.text = LocalizationManager.Tr("MENU_CONFIRM_QUIT");
+            quitOriginalStyle = quitLabelTMP.fontStyle;
+            quitOriginalColor = quitLabelTMP.color;
+            // The question big, how to answer it small under it — the same
+            // two lines the pause menu's Give Up shows when it is armed. The
+            // label's caps style would shout the second line too, so the caps
+            // are written into the first line instead while armed.
+            quitLabelTMP.fontStyle = quitOriginalStyle & ~FontStyles.UpperCase;
+            quitLabelTMP.text = "<b>" + LocalizationManager.Tr("MENU_CONFIRM_QUIT").ToUpperInvariant() + "</b>\n<size=65%>"
+                              + LocalizationManager.Tr("MENU_CONFIRM_QUIT_HINT") + "</size>";
+            quitLabelTMP.color = QuitLit;
+        }
+        quitButtonImage = btn.GetComponent<Image>();
+        if (quitButtonImage != null)
+        {
+            quitOriginalFill = quitButtonImage.color;
+            quitButtonImage.color = QuitArmedFill;
         }
 
         quitArmedButton = btn;
@@ -658,9 +681,15 @@ public class MainMenuManager : MonoBehaviour
     private void RestoreQuitButton()
     {
         quitConfirming = false;
-        if (quitLabelTMP != null && quitOriginalLabel != null) quitLabelTMP.text = quitOriginalLabel;
+        if (quitLabelTMP != null && quitOriginalLabel != null)
+        {
+            quitLabelTMP.text = quitOriginalLabel;
+            quitLabelTMP.fontStyle = quitOriginalStyle;
+            quitLabelTMP.color = quitOriginalColor;
+        }
         quitLabelTMP = null;
         quitOriginalLabel = null;
+        if (quitButtonImage != null) { quitButtonImage.color = quitOriginalFill; quitButtonImage = null; }
         if (quitDimOverlay != null) { Destroy(quitDimOverlay); quitDimOverlay = null; }
 
         // Strip the isolation Canvas + Raycaster we added on entry so
