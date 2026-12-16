@@ -380,7 +380,7 @@ public class SettingsAAARuntime : MonoBehaviour
                 PlayerPrefs.SetInt("Settings_HighContrast", 0);
                 PlayerPrefs.SetInt("Settings_ReduceMotion", 0);
                 PlayerPrefs.SetInt("Settings_Photosensitivity", 0);
-                PlayerPrefs.SetFloat("Settings_UIScale", 1f);
+                PlayerPrefs.SetFloat("Settings_UIScale", SettingsApplier.DefaultUIScale);
                 break;
             case 7: // Language
                 LocalizationManager.CurrentLanguage = 0;   // through the manager, so every label re-translates now

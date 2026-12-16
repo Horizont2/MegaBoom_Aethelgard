@@ -899,9 +899,12 @@ public class SettingsApplier : MonoBehaviour
     private static readonly System.Collections.Generic.Dictionary<UnityEngine.UI.CanvasScaler, Vector3> s_authoredScalers =
         new System.Collections.Generic.Dictionary<UnityEngine.UI.CanvasScaler, Vector3>();
 
+    // The interface was laid out large for 1080p; 90 % is the default size.
+    public const float DefaultUIScale = 0.9f;
+
     public static void ApplyUIScale()
     {
-        float scale = Mathf.Clamp(PlayerPrefs.GetFloat("Settings_UIScale", 1f), 0.5f, 2f);
+        float scale = Mathf.Clamp(PlayerPrefs.GetFloat("Settings_UIScale", DefaultUIScale), 0.5f, 2f);
         PurgeDestroyed(s_authoredScalers);
         foreach (var s in Object.FindObjectsByType<UnityEngine.UI.CanvasScaler>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {

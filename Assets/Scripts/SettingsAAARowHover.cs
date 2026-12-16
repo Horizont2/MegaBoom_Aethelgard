@@ -18,7 +18,7 @@ public class SettingsAAARowHover : MonoBehaviour, IPointerEnterHandler, IPointer
     private void Awake()
     {
         bg = GetComponent<Image>();
-        if (bg != null) { baseColor = bg.color; hoverColor = new Color(1f, 0.82f, 0.24f, 0.10f); }
+        if (bg != null) { baseColor = bg.color; hoverColor = new Color(Mathf.Min(1f, baseColor.r + 0.09f), Mathf.Min(1f, baseColor.g + 0.08f), Mathf.Min(1f, baseColor.b + 0.07f), Mathf.Max(baseColor.a, 0.9f)); }
         initialised = true;
     }
 

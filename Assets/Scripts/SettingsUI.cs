@@ -366,8 +366,10 @@ public class SettingsUI : MonoBehaviour
 
         if (uiScaleSlider)
         {
-            uiScaleSlider.minValue = 80f;
-            uiScaleSlider.maxValue = 150f;
+            // 70-120 %: the HUD was laid out large for 1080p, so the default is
+            // 90 % and there is more room to shrink than to grow.
+            uiScaleSlider.minValue = 70f;
+            uiScaleSlider.maxValue = 120f;
             uiScaleSlider.onValueChanged.AddListener(v =>
             {
                 if (uiScaleInput) uiScaleInput.text = Mathf.RoundToInt(v).ToString();
@@ -657,7 +659,7 @@ public class SettingsUI : MonoBehaviour
             if (autoSaveToggle) autoSaveToggle.isOn = PlayerPrefs.GetInt("Settings_AutoSave", 1) == 1;
             ForceCheckmarkState(autoSaveCheckmark, autoSaveToggle != null && autoSaveToggle.isOn);
 
-            if (uiScaleSlider) uiScaleSlider.value = PlayerPrefs.GetFloat("Settings_UIScale", 1f) * 100f;
+            if (uiScaleSlider) uiScaleSlider.value = PlayerPrefs.GetFloat("Settings_UIScale", SettingsApplier.DefaultUIScale) * 100f;
             if (uiScaleInput && uiScaleSlider) uiScaleInput.text = Mathf.RoundToInt(uiScaleSlider.value).ToString();
             if (subtitleBackgroundToggle) subtitleBackgroundToggle.isOn = PlayerPrefs.GetInt("Settings_SubtitleBg", 1) == 1;
             ForceCheckmarkState(subtitleBackgroundCheckmark, subtitleBackgroundToggle != null && subtitleBackgroundToggle.isOn);
