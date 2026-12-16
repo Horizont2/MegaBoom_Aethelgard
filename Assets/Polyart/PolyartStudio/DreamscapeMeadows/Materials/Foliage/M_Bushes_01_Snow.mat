@@ -184,6 +184,8 @@ Material:
     - _MaskClipValue: 0.5
     - _Metallic: 0
     - _Mode: 0
+    - _Near_Fade_Range: 0.0001
+    - _Near_Fade_Start: 0
     - _Normal_Intensity: 1
     - _OcclusionStrength: 1
     - _Parallax: 0.02
