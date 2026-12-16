@@ -3937,6 +3937,9 @@ public static class LocalizationManager
         Add7("MENU_NEW_GAME_YES", "Start Over", "Почати заново", "Начать заново", "Empezar de nuevo", "Neu beginnen", "Recommencer", "Zacznij od nowa");
         // Main menu: the line under the logo, and the small second line the
         // Quit button shows while it waits for the second click.
+        // Barracks panel captions.
+        Add7("MERC_IN_SQUAD", "In squad", "У загоні", "В отряде", "En la escuadra", "Im Trupp", "Dans l'escouade", "W oddziale");
+        Add7("MERC_NEXT_LEVEL", "Next level", "Наступний рівень", "Следующий уровень", "Siguiente nivel", "Nächste Stufe", "Niveau suivant", "Następny poziom");
         Add7("MENU_SUBTITLE", "The Kingdom of Aethelgard", "Королівство Етельгард", "Королевство Этельгард", "El Reino de Aethelgard", "Das Königreich Aethelgard", "Le Royaume d'Aethelgard", "Królestwo Aethelgardu");
         // Loading screen: the stage over the bar (the number is beside it) and
         // the caption of the tip plate.

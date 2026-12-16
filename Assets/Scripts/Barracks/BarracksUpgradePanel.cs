@@ -281,22 +281,13 @@ public class BarracksUpgradePanel : MonoBehaviour
         // Оригінальна логіка для режиму Color Tint
         else if (btn.transition == Selectable.Transition.ColorTint)
         {
-            btn.interactable = true; // Повертаємо інтерактивність
-            Color tint = active ? tabActiveButtonTint : tabInactiveButtonTint;
-
-            var cb = btn.colors;
-            cb.normalColor = tint;
-            cb.highlightedColor = active
-                ? Color.Lerp(tint, new Color(1f, 1f, 1f, tint.a), 0.15f)
-                : new Color(1f, 1f, 1f, 0.06f);
-            cb.pressedColor = tint;
-            cb.selectedColor = tint;
-            btn.colors = cb;
-
+            // The tab's plate colour carries the state; the button's own
+            // colour block (authored as a hover lift) is left alone. Writing
+            // the same tint into both multiplied it with itself, so the tabs
+            // came out near black or invisible.
+            btn.interactable = true;
             if (btn.targetGraphic is Image img)
-            {
-                img.color = tint;
-            }
+                img.color = active ? tabActiveButtonTint : tabInactiveButtonTint;
         }
     }
 

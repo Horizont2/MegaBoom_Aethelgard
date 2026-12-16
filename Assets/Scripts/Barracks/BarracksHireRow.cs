@@ -16,6 +16,8 @@ public class BarracksHireRow : MonoBehaviour
     // One-line flavour under the name, filled from MercenaryUnitData.flavourText.
     public TextMeshProUGUI descriptionText;
     public TextMeshProUGUI ownedText;
+    [Tooltip("Optional caption above the count (\"IN SQUAD\"). When set, ownedText shows the bare number.")]
+    public TextMeshProUGUI ownedCaption;
     public TextMeshProUGUI costText;
     public Button hireButton;
 
@@ -36,7 +38,11 @@ public class BarracksHireRow : MonoBehaviour
 
         if (nameText != null) nameText.text = LocalizationManager.Tr(data.displayName);
         if (descriptionText != null) descriptionText.text = LocalizationManager.Tr(data.flavourText);
-        if (ownedText != null) ownedText.text = LocalizationManager.Tr("MERC_OWNED", roster.CountAlive(data.unitID));
+        if (ownedText != null)
+        {
+            int alive = roster.CountAlive(data.unitID);
+            ownedText.text = ownedCaption != null ? alive.ToString() : LocalizationManager.Tr("MERC_OWNED", alive);
+        }
 
         int cost = data.baseHireCost;
         if (costText != null) costText.text = cost.ToString();
