@@ -794,9 +794,34 @@ public class PlayerController : MonoBehaviour, IDamageable
             bool isHP = n.Contains("hp") || p.Contains("hp");
 
             if (isHP && (n.Contains("text") || n.Contains("val"))) hpText = txt;
-            else if (n.Contains("lvl") || n.Contains("level")) levelText = txt;
-            else if (n.Contains("crystal") || n.Contains("diamond")) crystalText = txt;
+            else if (IsHudLevelText(txt, n)) levelText = txt;
+            else if (IsHudCrystalText(txt, n)) crystalText = txt;
         }
+    }
+
+    // ==== A NAME ALONE IS NOT THE HUD ====
+    //
+    // Any text in the scene whose name held "diamond" or "level" used to be
+    // taken: the diamond amount on a notice-board card was rewritten to the
+    // player's own balance as "Diamonds: 305", and the level-up panel's title
+    // or a barracks level line could become the level badge. Only the HUD's
+    // own shapes count now: the crystal count sits beside its Icon_Diamond,
+    // and the level number is the player's, never a level-up or building one.
+    private static bool IsHudCrystalText(TextMeshProUGUI txt, string n)
+    {
+        if (!(n.Contains("crystal") || n.Contains("diamond"))) return false;
+        if (txt.GetComponentInParent<MissionPaperUI>(true) != null) return false;
+        Transform parent = txt.transform.parent;
+        return n.Contains("crystal") || (parent != null && parent.Find("Icon_Diamond") != null);
+    }
+
+    private static bool IsHudLevelText(TextMeshProUGUI txt, string n)
+    {
+        if (!(n.Contains("lvl") || n.Contains("level"))) return false;
+        if (n.Contains("up") || n.Contains("current") || n.Contains("next")) return false;
+        if (txt.GetComponentInParent<MissionPaperUI>(true) != null) return false;
+        if (txt.GetComponentInParent<LevelUpManager>(true) != null) return false;
+        return true;
     }
 
     private IEnumerator SpawnSafely()

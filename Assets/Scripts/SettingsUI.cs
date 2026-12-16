@@ -404,6 +404,39 @@ public class SettingsUI : MonoBehaviour
             saveButton.onClick.RemoveAllListeners();
             saveButton.onClick.AddListener(CloseSettings);
         }
+
+        // One click for every switch and list in the panel. Four toggles used
+        // to play it from their own handlers and the rest were silent, so the
+        // panel answered some clicks and not others.
+        if (settingsPanel != null)
+        {
+            foreach (var t in settingsPanel.GetComponentsInChildren<Toggle>(true))
+                t.onValueChanged.AddListener(_ => PlayControlSound(AudioID.UI_Toggle));
+            foreach (var d in settingsPanel.GetComponentsInChildren<TMP_Dropdown>(true))
+                d.onValueChanged.AddListener(_ => PlayControlSound(AudioID.UI_Click));
+        }
+    }
+
+    // Only for a change the player made, not for the panel filling its
+    // controls from the saved values.
+    private void PlayControlSound(string id)
+    {
+        if (IsPopulating) return;
+        if (AudioManager.Instance != null && settingsPanel != null && settingsPanel.activeInHierarchy)
+            AudioManager.Instance.PlayUI(id);
+    }
+
+    private void UncoverPause()
+    {
+        if (_coveredPause == null) return;
+        // Still paused: the menu comes back. Already unpaused (Esc closed both):
+        // it is hidden anyway, and its own fade-in sets the alpha next time.
+        if (_coveredPause.gameObject.activeInHierarchy)
+        {
+            _coveredPause.alpha = 1f;
+            _coveredPause.blocksRaycasts = true;
+        }
+        _coveredPause = null;
     }
 
     private IEnumerator RebuildSettingsLayout()
@@ -489,9 +522,22 @@ public class SettingsUI : MonoBehaviour
         checkmark.color = c;
     }
 
+    // The pause menu the panel was opened from. The settings window is not
+    // fully opaque (its brush edge is painted), so the pause buttons showed
+    // through it as a second, ghosted menu.
+    private CanvasGroup _coveredPause;
+
     public void OpenSettings()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Open);
+
+        var hud = GlobalHUD.Instance;
+        if (hud != null && hud.pausePanelGroup != null && hud.pausePanelGroup.gameObject.activeInHierarchy)
+        {
+            _coveredPause = hud.pausePanelGroup;
+            _coveredPause.alpha = 0f;
+            _coveredPause.blocksRaycasts = false;
+        }
 
         settingsPanel.SetActive(true);
         settingsPanel.transform.SetAsLastSibling();
@@ -729,6 +775,7 @@ public class SettingsUI : MonoBehaviour
     public void CloseSettings()
     {
         if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Back);
+        UncoverPause();
 
         if (masterSlider) PlayerPrefs.SetFloat("Settings_MasterVol", masterSlider.value);
         if (musicSlider) PlayerPrefs.SetFloat("Settings_MusicVol", musicSlider.value);
@@ -843,6 +890,7 @@ public class SettingsUI : MonoBehaviour
 
     private IEnumerator AnimatePanelOut()
     {
+        UncoverPause();
         if (panelCanvasGroup == null || panelRect == null) { FinishClosing(); yield break; }
         panelRect.localScale = Vector3.one;
         float t = 0f;
@@ -951,17 +999,14 @@ public class SettingsUI : MonoBehaviour
     private void OnDamagePopupsChanged(bool isOn)
     {
         PlayerPrefs.SetInt("Settings_DamagePopups", isOn ? 1 : 0);
-        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
     }
     private void OnScreenShakeChanged(bool isOn)
     {
         PlayerPrefs.SetInt("Settings_ScreenShake", isOn ? 1 : 0);
-        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
     }
 
     private void OnFPSLimitChanged(bool isOn)
     {
-        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
         ApplyFpsLimit(isOn);
     }
 
@@ -977,7 +1022,6 @@ public class SettingsUI : MonoBehaviour
 
     private void OnShowFPSChanged(bool isOn)
     {
-        if (AudioManager.Instance != null && settingsPanel.activeSelf) AudioManager.Instance.PlayUI(AudioID.UI_Toggle);
         PlayerPrefs.SetInt("Settings_ShowFPS", isOn ? 1 : 0);
         if (FPSDisplay.Instance != null) FPSDisplay.Instance.UpdateVisibility();
     }
