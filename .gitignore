@@ -85,3 +85,4 @@ crashlytics-build.properties
 fmod_editor.log
 # Poster frames rendered out of the engine for Steam thumbnails
 PosterFrames/
+/StoreShots/

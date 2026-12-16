@@ -75,6 +75,16 @@ public static class SteamManager
         if (s_initialised) return;
         s_initialised = true;
 
+#if UNITY_EDITOR
+        // A store-shot run plays whole regions on its own. Nothing it does may
+        // reach the developer's Steam account: no achievements, no stats.
+        if (UnityEditor.SessionState.GetBool(StoreShotPlan.RunningKey, false))
+        {
+            GameLog.Info("[SteamManager] Store-shot run: Steam stays off.");
+            return;
+        }
+#endif
+
         uint appId = ResolveAppId();
         if (appId == Fallback480)
         {

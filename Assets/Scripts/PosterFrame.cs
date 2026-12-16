@@ -278,7 +278,7 @@ public static class PosterFrame
     }
 
     /// <summary>Area-average from sw x sh to dw x dh, in linear light, on the CPU.</summary>
-    private static Color32[] Downscale(Color32[] src, int sw, int sh, int dw, int dh)
+    public static Color32[] Downscale(Color32[] src, int sw, int sh, int dw, int dh)
     {
         EnsureLuts();
         var dst = new Color32[dw * dh];
@@ -315,7 +315,7 @@ public static class PosterFrame
     // The camera that is actually making the picture: enabled, and last in the
     // depth order. Camera.main would be wrong the moment a shot hands the frame
     // to a camera that is not tagged MainCamera.
-    private static Camera Shooting()
+    public static Camera Shooting()
     {
         Camera best = null;
         foreach (var c in Object.FindObjectsByType<Camera>(FindObjectsSortMode.None))
