@@ -20,7 +20,7 @@ using UnityEngine;
 // not part of a camera's own render, so this comes out with no letterbox, no
 // HUD and no title — a full-bleed image, which is what a video thumbnail wants.
 //
-// F10 captures the frame as it stands, bars and title and all, for when you
+// F11 captures the frame as it stands, bars and title and all, for when you
 // want the card itself as the still.
 //
 // ==== RENDER BIG, DELIVER SMALL, AND DO THE SHRINKING HERE ====
@@ -38,7 +38,7 @@ using UnityEngine;
 public static class PosterFrame
 {
     public static KeyCode cleanKey = KeyCode.F9;
-    public static KeyCode framedKey = KeyCode.F10;
+    public static KeyCode framedKey = KeyCode.F11;   // F10 is the dev noclip toggle; the two fired together
 
     // What comes out. Steam wants a screenshot at the size it will be shown,
     // and for this game that is 1080p.
