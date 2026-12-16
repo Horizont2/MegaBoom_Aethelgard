@@ -185,12 +185,52 @@ public class MissionUIElement : MonoBehaviour
         }
         if (doneChip != null) doneChip.SetActive(isCompleted);
         if (doneChipText != null && isCompleted) doneChipText.text = LocalizationManager.Tr("MISSION_DONE_TAG");
+        KeepObjectiveClearOfRightColumn();
         if (accentStroke != null)
         {
             if (!_accentCached) { _accentColour = accentStroke.color; _accentCached = true; }
             accentStroke.color = isCompleted ? doneColour : _accentColour;
         }
         if (titleText != null && _titleCached && !_completing) titleText.color = TitleRestColour();
+    }
+
+    // ==== THE OBJECTIVE LINE STOPS WHERE THE COUNTER STARTS ====
+    //
+    // The objective ran the full width of the plate, and the counter or the
+    // DONE chip sat on top of its right end: "Collect crystals" came out as
+    // "Collect crystal[DONE]". The chip is fitted to its word, and the line
+    // ends a little before whichever of the two is showing.
+    private float _descRightAuthored = float.NaN;
+    private const float RightGap = 8f;
+
+    private void KeepObjectiveClearOfRightColumn()
+    {
+        if (descriptionText == null) return;
+        RectTransform desc = descriptionText.rectTransform;
+        if (float.IsNaN(_descRightAuthored)) _descRightAuthored = desc.offsetMax.x;
+
+        float taken = 0f;   // how far in from the plate's right edge the right column reaches
+        if (doneChip != null && doneChip.activeSelf)
+        {
+            var chip = (RectTransform)doneChip.transform;
+            if (doneChipText != null)
+            {
+                doneChipText.ForceMeshUpdate();
+                float w = Mathf.Clamp(doneChipText.preferredWidth + 26f, 56f, 112f);
+                chip.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, w);
+            }
+            taken = -chip.anchoredPosition.x + chip.rect.width;
+        }
+        else if (progressText != null && progressText.gameObject.activeSelf)
+        {
+            progressText.ForceMeshUpdate();
+            RectTransform pr = progressText.rectTransform;
+            taken = -pr.anchoredPosition.x + Mathf.Min(pr.rect.width, progressText.preferredWidth);
+        }
+
+        Vector2 max = desc.offsetMax;
+        max.x = taken > 0f ? Mathf.Min(_descRightAuthored, -(taken + RightGap)) : _descRightAuthored;
+        desc.offsetMax = max;
     }
 
     private void OnDisable()
