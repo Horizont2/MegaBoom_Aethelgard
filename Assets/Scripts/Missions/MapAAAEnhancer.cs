@@ -273,6 +273,9 @@ public class MapAAAEnhancer : MonoBehaviour
         d.statusIcon = statusRT;
         d.statusGlyph = glyph;
         status.SetActive(false);
+        // The badge sits at the rect's corner, usually over a neighbour; a
+        // click on it acts on its own region (this makes it raycastable).
+        r.AddClickHandle(statusRT);
 
         // --- distance label: small "~ 350m" under the region ---
         GameObject distGO = new GameObject("AAA_DistanceLabel");
@@ -295,6 +298,7 @@ public class MapAAAEnhancer : MonoBehaviour
 
         d.distanceLabel = distRT;
         d.distanceText = distTxt;
+        r.AddClickHandle(distRT);
 
         return d;
     }

@@ -3,9 +3,10 @@ using UnityEngine.UI;
 using UnityEngine.EventSystems;
 using TMPro;
 using System.Collections;
+using System.Collections.Generic;
 
 [RequireComponent(typeof(Image))]
-public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler
+public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerClickHandler, ICanvasRaycastFilter
 {
     [Header("Region Data")]
     public RegionData myRegionData;
@@ -60,12 +61,24 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     private float breathOffset;
     private Color targetImageColor;
     private bool isHovered = false;
+    // The biome tint of the fog, kept so the hover tint can be laid over it
+    // each frame without building up.
+    private Color stormTint = Color.white;
 
     void Awake()
     {
         regionImage = GetComponent<Image>();
-        regionImage.alphaHitTestMinimumThreshold = 0.1f;
+        // Which region owns a point is decided in IsRaycastLocationValid. The
+        // image's own alpha test would veto clicks on this region's lock, seal
+        // and name wherever they stick out past the fill, so it is off.
+        regionImage.alphaHitTestMinimumThreshold = 0f;
+        if (stormLayer != null) stormTint = stormLayer.color;
         mainMapUI = FindFirstObjectByType<MapPanelUI>(FindObjectsInactive.Include);
+
+        AddClickHandle(lockIcon);
+        AddClickHandle(levelIconImage);
+        AddClickHandle(mapLabelText);
+        AddClickHandle(campaignOverlayObject);
 
         breathSpeed = Random.Range(0.4f, 0.8f);
         breathOffset = Random.Range(0f, 10f);
@@ -73,6 +86,9 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     void OnEnable()
     {
+        s_regions.Add(this);
+        s_pickFrame = -1;
+
         MapTableInteract.OnMapFullyOpened += TriggerRevealAnimation;
         MapProgressionManager.OnMapStateChanged += RefreshUIState;
 
@@ -82,6 +98,9 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
     void OnDisable()
     {
+        s_regions.Remove(this);
+        s_pickFrame = -1;
+
         MapTableInteract.OnMapFullyOpened -= TriggerRevealAnimation;
         MapProgressionManager.OnMapStateChanged -= RefreshUIState;
     }
@@ -97,15 +116,23 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         {
             float stormPulse = (Mathf.Sin(Time.time * breathSpeed + breathOffset) + 1f) / 2f;
 
+            Color storm;
             if (myRegionData.regionBiome == RegionBiome.Forest)
             {
-                stormLayer.color = Color.Lerp(darkFogColor, lightFogColor, stormPulse);
+                storm = Color.Lerp(darkFogColor, lightFogColor, stormPulse);
             }
             else
             {
-                Color baseColor = stormLayer.color;
-                stormLayer.color = new Color(baseColor.r, baseColor.g, baseColor.b, Mathf.Lerp(0.7f, 0.95f, stormPulse));
+                storm = stormTint;
+                storm.a = Mathf.Lerp(0.7f, 0.95f, stormPulse);
             }
+
+            // The fog is drawn over the region's own fill, so the hover tint on
+            // the fill alone never shows on a locked region. Tint the fog too.
+            if (isHovered)
+                storm = Color.Lerp(storm, new Color(hoverLockedColor.r, hoverLockedColor.g, hoverLockedColor.b, storm.a), 0.35f);
+
+            stormLayer.color = storm;
         }
 
         bool isSelected = mainMapUI != null && mainMapUI.GetCurrentRegion() == myRegionData && mainMapUI.IsPanelOpen();
@@ -218,6 +245,7 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
                             stormLayer.color = new Color(0.7f, 0.85f, 1f, 0.9f);
                             break;
                     }
+                    stormTint = stormLayer.color;
                 }
             }
         }
@@ -562,7 +590,13 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         UpdateRegionVisuals(true);
     }
 
-    public void OnPointerExit(PointerEventData eventData) { UpdateRegionVisuals(false); }
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        // Moving onto this region's own lock, seal or name is not leaving it.
+        GameObject now = eventData.pointerCurrentRaycast.gameObject;
+        if (now != null && now.transform.IsChildOf(transform)) return;
+        UpdateRegionVisuals(false);
+    }
 
     public void OnPointerClick(PointerEventData eventData)
     {
@@ -578,5 +612,202 @@ public class RegionUI : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
 
             mainMapUI.OpenPanel(myRegionData, transform.position);
         }
+    }
+
+    // ==== WHICH REGION IS UNDER THE POINTER ====
+    //
+    // Every region's image covers its whole bounding rect, and the rects
+    // overlap. The image's alpha test only knew the fill sprite, so the lock,
+    // the level seal, the name and the status badge - placed by the rect's
+    // centre and corner, not by the shape - often sat over a neighbour or over
+    // empty map, and a click on them went there. The fog and outline are also
+    // stretched to the rect while the fill keeps its aspect, so their edges
+    // did not match the fill either.
+    //
+    // So one map-wide pick decides which region owns a point, and each region
+    // accepts a raycast (for its fill and for its children) only when it is
+    // that region. Regions are walked top-down in draw order: a region's
+    // handles win, then the first region whose drawn shape solidly covers the
+    // point. A fogged region hides anything drawn beneath it.
+
+    private const float SolidAlpha = 0.5f;
+    private const float EdgeAlpha = 0.1f;
+    private const float HandlePad = 4f;
+
+    private static readonly List<RegionUI> s_regions = new List<RegionUI>();
+    private static readonly HashSet<Texture2D> s_unreadable = new HashSet<Texture2D>();
+    private static int s_pickFrame = -1;
+    private static Vector2 s_pickPoint;
+    private static Camera s_pickCamera;
+    private static RegionUI s_picked;
+
+    // All regions are siblings under the map, so sibling order is draw order.
+    private sealed class DrawOrder : IComparer<RegionUI>
+    {
+        public int Compare(RegionUI a, RegionUI b) => a.transform.GetSiblingIndex().CompareTo(b.transform.GetSiblingIndex());
+    }
+    private static readonly DrawOrder s_drawOrder = new DrawOrder();
+
+    private readonly List<RectTransform> handleRects = new List<RectTransform>();
+    private readonly List<Graphic> handleGraphics = new List<Graphic>();
+
+    // Something drawn on the region that the player will aim at (its lock,
+    // seal, name, a status badge). A click on it acts on this region even
+    // where it overhangs a neighbour. It is made raycastable so the pointer
+    // is caught past the region's own rect; the pick still decides.
+    public void AddClickHandle(Component handle)
+    {
+        if (handle != null) AddClickHandle(handle.gameObject);
+    }
+
+    public void AddClickHandle(GameObject handle)
+    {
+        if (handle == null) return;
+        RectTransform rt = handle.transform as RectTransform;
+        if (rt == null || handleRects.Contains(rt)) return;
+        Graphic g = handle.GetComponent<Graphic>();
+        if (g != null) g.raycastTarget = true;
+        handleRects.Add(rt);
+        handleGraphics.Add(g);
+        s_pickFrame = -1;
+    }
+
+    public bool IsRaycastLocationValid(Vector2 screenPoint, Camera eventCamera)
+    {
+        return PickAt(screenPoint, eventCamera) == this;
+    }
+
+    public static RegionUI PickAt(Vector2 screenPoint, Camera cam)
+    {
+        // The raycaster asks once per graphic; the answer is the same for all.
+        if (s_pickFrame == Time.frameCount && s_pickPoint == screenPoint && s_pickCamera == cam) return s_picked;
+        s_pickFrame = Time.frameCount;
+        s_pickPoint = screenPoint;
+        s_pickCamera = cam;
+
+        s_regions.Sort(s_drawOrder);
+
+        RegionUI handleOwner = null, shapeOwner = null, edgeOwner = null;
+        float edgeBest = EdgeAlpha;
+        for (int i = s_regions.Count - 1; i >= 0; i--)
+        {
+            RegionUI r = s_regions[i];
+            if (r == null || !r.isActiveAndEnabled) continue;
+            if (r.HandleContains(screenPoint, cam)) { handleOwner = r; break; }
+
+            float c = r.Coverage(screenPoint, cam);
+            if (c >= SolidAlpha)
+            {
+                if (shapeOwner == null) shapeOwner = r;
+                if (r.IsFogged) break;
+            }
+            else if (shapeOwner == null && c > edgeBest)
+            {
+                // Antialiased rim only: keep the strongest, in case nothing solid is here.
+                edgeOwner = r;
+                edgeBest = c;
+            }
+        }
+
+        s_picked = handleOwner != null ? handleOwner : (shapeOwner != null ? shapeOwner : edgeOwner);
+        return s_picked;
+    }
+
+    private bool IsFogged => stormLayer != null && stormLayer.isActiveAndEnabled && stormLayer.color.a >= SolidAlpha;
+
+    private bool HandleContains(Vector2 screenPoint, Camera cam)
+    {
+        for (int i = 0; i < handleRects.Count; i++)
+        {
+            RectTransform h = handleRects[i];
+            if (h == null || !h.gameObject.activeInHierarchy) continue;
+            Graphic g = handleGraphics[i];
+            if (g != null && (!g.enabled || g.color.a < 0.05f)) continue;
+            if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(h, screenPoint, cam, out Vector2 local)) continue;
+
+            // Kept inside the handle's own rect: that rect is what the raycaster
+            // tests the handle against, so a point outside it would never arrive.
+            Rect area = h.rect;
+            if (g is TMP_Text text && text.textInfo != null && text.textInfo.characterCount > 0)
+            {
+                // A name is as wide as its letters (and a little slack), not its box.
+                Bounds b = text.textBounds;
+                area = Rect.MinMaxRect(Mathf.Max(area.xMin, b.min.x - HandlePad), Mathf.Max(area.yMin, b.min.y - HandlePad),
+                                       Mathf.Min(area.xMax, b.max.x + HandlePad), Mathf.Min(area.yMax, b.max.y + HandlePad));
+            }
+            if (area.Contains(local)) return true;
+        }
+        return false;
+    }
+
+    // How solidly this region's drawn shape covers the point, 0..1. The fog and
+    // the outline count too: they are what a locked region and a border look
+    // like, and each is sampled the way it is drawn.
+    private float Coverage(Vector2 screenPoint, Camera cam)
+    {
+        // Only inside the region's own rect: that is what the raycaster tests
+        // its fill against (the fog grows past it while it lifts).
+        if (!RectTransformUtility.RectangleContainsScreenPoint(regionImage.rectTransform, screenPoint, cam)) return 0f;
+
+        float c = LayerCoverage(regionImage, screenPoint, cam);
+        if (c < 1f && IsFogged)
+            c = Mathf.Max(c, LayerCoverage(stormLayer, screenPoint, cam));
+        if (c < 1f && borderImage != null && borderImage.isActiveAndEnabled)
+            c = Mathf.Max(c, LayerCoverage(borderImage, screenPoint, cam));
+        return c;
+    }
+
+    private static float LayerCoverage(Image img, Vector2 screenPoint, Camera cam)
+    {
+        if (img == null) return 0f;
+        RectTransform rt = img.rectTransform;
+        if (!RectTransformUtility.ScreenPointToLocalPointInRectangle(rt, screenPoint, cam, out Vector2 local)) return 0f;
+
+        Sprite sprite = img.overrideSprite;
+        Rect rect = img.GetPixelAdjustedRect();
+        if (sprite != null && img.preserveAspect && img.type == Image.Type.Simple)
+            rect = FitAspect(rect, sprite.rect.size, rt.pivot);
+        if (!rect.Contains(local)) return 0f;
+
+        // Nothing to go by but the rect.
+        if (sprite == null || img.type != Image.Type.Simple) return 1f;
+        Texture2D tex = sprite.texture;
+        if (tex == null || s_unreadable.Contains(tex)) return 1f;
+
+        float u = (local.x - rect.x) / rect.width;
+        float v = (local.y - rect.y) / rect.height;
+        try
+        {
+            Rect tr = sprite.textureRect;
+            return tex.GetPixelBilinear((tr.x + u * tr.width) / tex.width, (tr.y + v * tr.height) / tex.height).a;
+        }
+        catch (System.Exception)
+        {
+            // Not Read/Write enabled, or packed tight in an atlas.
+            s_unreadable.Add(tex);
+            Debug.LogWarning("[Map] Region sprite '" + sprite.name + "' cannot be read, so its whole rect counts as the region. " +
+                             "Turn on Read/Write in its import settings.", img);
+            return 1f;
+        }
+    }
+
+    // The rect a Simple image with Preserve Aspect actually draws into.
+    private static Rect FitAspect(Rect r, Vector2 spriteSize, Vector2 pivot)
+    {
+        if (spriteSize.x <= 0f || spriteSize.y <= 0f || r.width <= 0f || r.height <= 0f) return r;
+        float spriteRatio = spriteSize.x / spriteSize.y;
+        if (spriteRatio > r.width / r.height)
+        {
+            float h = r.width / spriteRatio;
+            r.y += (r.height - h) * pivot.y;
+            r.height = h;
+        }
+        else
+        {
+            float w = r.height * spriteRatio;
+            r.x += (r.width - w) * pivot.x;
+            r.width = w;
+        }
+        return r;
     }
 }
