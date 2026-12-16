@@ -11,8 +11,11 @@ using UnityEngine;
 // Drop it on any fire. It measures the flames it sits on once they are
 // burning, and sizes and places the smoke from that, so the same component
 // works on a torch, a bonfire and a fire that a location scaled up threefold.
-// The smoke is built from the project's own Polyart smoke texture
-// (Resources/VFX/M_FireSmoke), so it matches the stylised fire beside it.
+// The smoke material is Resources/VFX/M_FireSmoke: four soft, ragged puffs in
+// a 2x2 sheet with clear space around each. The Polyart sheet it used before
+// had blocky puffs filling their tiles edge to edge and a repeating wrap, so at
+// a distance, where the small mip levels blend neighbouring texels, every puff
+// read as a grey square.
 //
 // Cheap on purpose: a few slow particles, no lights, no shadows. It stops with
 // the fire: if the flames are switched off, the smoke goes with them.
@@ -33,7 +36,9 @@ public class FireSmoke : MonoBehaviour
     {
         // The flames have to have been burning a moment before their bounds
         // describe the fire rather than an empty emitter.
-        yield return new WaitForSeconds(0.8f);
+        // Real time: a fire that comes on while the game is paused (the pause
+        // location's campfire) must not wait for the clock to run.
+        yield return new WaitForSecondsRealtime(0.8f);
 
         if (s_mat == null) s_mat = Resources.Load<Material>(MaterialPath);
         if (s_mat == null)
@@ -75,6 +80,11 @@ public class FireSmoke : MonoBehaviour
         var main = _smoke.main;
         main.loop = true;
         main.playOnAwake = true;
+        // Already rising when it is first seen. Without this a fire that is
+        // switched on in front of the camera (the pause location's campfire
+        // appears the moment the game pauses) grew its column from nothing,
+        // in plain view, every time.
+        main.prewarm = true;
         main.duration = 5f;
         main.simulationSpace = ParticleSystemSimulationSpace.World;   // trails off when the wind moves it
         // Sizes below are world metres measured off the flames, so the parent's
@@ -111,7 +121,7 @@ public class FireSmoke : MonoBehaviour
         size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(
             new Keyframe(0f, 0.55f), new Keyframe(0.4f, 1.15f), new Keyframe(1f, 2.1f)));
 
-        // T_Smoke is a 2x2 sheet of four puffs. Shown whole, every particle was
+        // The texture is a 2x2 sheet of four puffs. Shown whole, every particle was
         // a square tile of four puffs; each now takes one of them at random.
         var sheet = _smoke.textureSheetAnimation;
         sheet.enabled = true;

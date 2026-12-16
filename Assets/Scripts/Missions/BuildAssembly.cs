@@ -529,6 +529,17 @@ public class BuildAssembly : MonoBehaviour
         var size = _dust.sizeOverLifetime;
         size.enabled = true;
         size.size = new ParticleSystem.MinMaxCurve(1f, new AnimationCurve(new Keyframe(0f, 0.5f), new Keyframe(1f, 1.6f)));
+        // The smoke texture is a 2x2 sheet of puffs; one puff per particle,
+        // or every speck of dust is a square tile of four.
+        var sheet = _dust.textureSheetAnimation;
+        sheet.enabled = true;
+        sheet.mode = ParticleSystemAnimationMode.Grid;
+        sheet.numTilesX = 2;
+        sheet.numTilesY = 2;
+        sheet.animation = ParticleSystemAnimationType.WholeSheet;
+        sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
+        sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 3.999f);
+        sheet.cycleCount = 1;
         var col = _dust.colorOverLifetime;
         col.enabled = true;
         var g = new Gradient();
