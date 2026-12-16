@@ -86,16 +86,9 @@ public class StorageWorkerAI : MonoBehaviour
         if (anim == null) anim = GetComponentInChildren<Animator>();
         Carry(false);
 
-        // Duplicating an NPC prefab is how a second brain ends up on one body,
-        // and two AIs sharing a NavMeshAgent is a worker who walks off to chop
-        // trees. Destroyed rather than disabled: a disabled component's
-        // coroutines keep running.
-        foreach (var rival in GetComponentsInChildren<CampWorkerAI>(true))
-        {
-            Debug.LogWarning($"[Storage] '{name}' also carries a CampWorkerAI. Removing it - two AIs cannot share " +
-                             "one NavMeshAgent. Take the extra component off the prefab.");
-            Destroy(rival);
-        }
+        // A stray CampWorkerAI on his model (there is one in CampScene) switches
+        // itself off in its own Awake. Removing it from here was too late: its
+        // Start could already have parked the model under the map.
 
         if (anim != null)
         {
@@ -165,8 +158,10 @@ public class StorageWorkerAI : MonoBehaviour
                 CampBuilding stop = PickRoundStop();
                 if (stop != null)
                 {
-                    yield return Walk(stop.transform.position, stop.buildingName + " (on his round)", quiet: true);
+                    yield return Walk(Doorstep(stop), stop.buildingName + " (on his round)", quiet: true,
+                                      acceptShortBy: DoorstepSlack);
                     if (arrivedOk) yield return TurnTo(stop.transform.position);
+                    else SkipForAWhile(stop);
                 }
                 yield return new WaitForSeconds(idlePollSeconds);
                 continue;
@@ -174,11 +169,16 @@ public class StorageWorkerAI : MonoBehaviour
 
             // ---- out ----
             Enter(State.ToSource);
-            yield return Walk(source.transform.position, source.buildingName);
+            yield return Walk(Doorstep(source), source.buildingName, acceptShortBy: DoorstepSlack);
             if (!arrivedOk)
             {
                 // Walk logs its own reason. Nothing is being carried, so back to
                 // looking - one unreachable building must not end the shift.
+                // It used to be picked again on the very next frame (it is still
+                // the nearest one with a pile), which is a warning per frame and
+                // every other building starved. Leave it alone for a while.
+                SkipForAWhile(source);
+                yield return new WaitForSeconds(idlePollSeconds);
                 continue;
             }
 
@@ -219,7 +219,7 @@ public class StorageWorkerAI : MonoBehaviour
             int vaultTries = 0;
             while (true)
             {
-                yield return Walk(dropPoint.position, "the vault");
+                yield return Walk(dropPoint.position, "the vault", acceptShortBy: DoorstepSlack);
                 if (arrivedOk) break;
 
                 vaultTries++;
@@ -244,8 +244,10 @@ public class StorageWorkerAI : MonoBehaviour
 
     // ===================== the legs =====================
 
-    // Walks to a point and leaves the answer in arrivedOk.
-    private IEnumerator Walk(Vector3 target, string what, bool quiet = false)
+    // Walks to a point and leaves the answer in arrivedOk. acceptShortBy > 0
+    // lets a path that stops short of the point count, as long as it ends that
+    // close to it (see Doorstep).
+    private IEnumerator Walk(Vector3 target, string what, bool quiet = false, float acceptShortBy = 0f)
     {
         arrivedOk = false;
 
@@ -255,47 +257,63 @@ public class StorageWorkerAI : MonoBehaviour
             if (agent == null || !agent.isOnNavMesh) { Stuck($"cannot walk to {what}: he is not on the navmesh"); yield break; }
         }
 
-        // ==== A DESTINATION UNDER HIS OWN FEET IS NOT A JOURNEY ====
-        //
-        // Every leg of the old version fell back to transform.position when its
-        // target was missing. SetDestination to where you already stand makes
-        // the arrival test pass on the first frame, so the animation played, the
-        // loop went round, and the worker "worked" without ever moving. That is
-        // the bug everyone was looking at.
         if (!NavMesh.SamplePosition(target, out NavMeshHit onMesh, 6f, agent.areaMask))
         {
             if (!quiet) Stuck($"cannot walk to {what}: there is no navmesh within six metres of it");
             yield break;
         }
 
-        if ((onMesh.position - transform.position).sqrMagnitude < 0.75f * 0.75f)
-        {
-            if (!quiet) Log($"already standing at {what}");
-            arrivedOk = true; yield break;
-        }
-
         // Asked before committing, so an unreachable building costs one frame
         // rather than the whole timeout.
         var path = new NavMeshPath();
-        if (!agent.CalculatePath(onMesh.position, path) || path.status != NavMeshPathStatus.PathComplete)
+        bool usable = agent.CalculatePath(onMesh.position, path) && path.corners.Length > 0;
+        Vector3 end = usable ? path.corners[path.corners.Length - 1] : onMesh.position;
+        if (usable && path.status != NavMeshPathStatus.PathComplete)
+        {
+            // Partial: the point is on navmesh he cannot get to. Close enough
+            // to the end of what he CAN walk still counts when the caller says so.
+            Vector3 gap = end - onMesh.position; gap.y = 0f;
+            usable = path.status == NavMeshPathStatus.PathPartial && acceptShortBy > 0f
+                     && gap.sqrMagnitude <= acceptShortBy * acceptShortBy;
+        }
+        if (!usable)
         {
             if (!quiet) Stuck($"cannot walk to {what}: no complete path leads there");
             yield break;
         }
 
+        // ==== A DESTINATION UNDER HIS OWN FEET IS NOT A JOURNEY ====
+        //
+        // Every leg of the old version fell back to transform.position when its
+        // target was missing. SetDestination to where you already stand makes
+        // the arrival test pass on the first frame, so the animation played, the
+        // loop went round, and the worker "worked" without ever moving.
+        if ((end - transform.position).sqrMagnitude < 0.75f * 0.75f)
+        {
+            if (!quiet) Log($"already standing at {what}");
+            arrivedOk = true; yield break;
+        }
+
         agent.isStopped = false;
         agent.SetPath(path);
 
+        // A flat forty-five seconds was shorter than some legs in the camp once
+        // turns slow him down; the budget grows with the path, never below it.
+        float length = 0f;
+        for (int i = 1; i < path.corners.Length; i++) length += Vector3.Distance(path.corners[i - 1], path.corners[i]);
+        float budget = Mathf.Max(walkTimeout, 2f * length / Mathf.Max(0.5f, agent.speed) + 5f);
+
         float spent = 0f;
-        while (spent < walkTimeout)
+        while (spent < budget)
         {
-            if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.15f) break;
-            spent += Time.deltaTime;
+            // One frame first, so the check reads this path and not the last one.
             yield return null;
+            spent += Time.deltaTime;
+            if (!agent.pathPending && agent.remainingDistance <= agent.stoppingDistance + 0.15f) break;
         }
 
-        arrivedOk = spent < walkTimeout;
-        if (!arrivedOk && !quiet) Stuck($"gave up walking to {what} after {walkTimeout:0}s");
+        arrivedOk = spent < budget;
+        if (!arrivedOk && !quiet) Stuck($"gave up walking to {what} after {budget:0}s");
 
         agent.isStopped = true;
     }
@@ -341,12 +359,51 @@ public class StorageWorkerAI : MonoBehaviour
             if (b.isStorageVault) continue;
             if (!b.producesResource) continue;
             if (b.pendingResourcesCount <= 0) continue;
+            if (Skipped(b)) continue;
 
             // Nearest first, but a big pile is worth a few extra steps.
             float score = Vector3.Distance(here, b.transform.position) - b.pendingResourcesCount * 0.5f;
             if (score < bestScore) { bestScore = score; best = b; }
         }
         return best;
+    }
+
+    // ==== HE WAS SENT INSIDE THE BUILDINGS ====
+    //
+    // Every leg to a building aimed at its transform, which is the prefab's
+    // pivot, in the middle of the hut. The camp navmesh is baked from the
+    // building meshes, so each hut's floor is its own little patch of navmesh,
+    // walled off from the camp. SamplePosition found that floor (it is the
+    // nearest navmesh to the pivot), the path to it came back partial, and Walk
+    // refused the leg - for the lumberyard, the hunter's cabin and every stop
+    // on his round. He never set off for anything except the vault, whose drop
+    // point is a marker outside it.
+    //
+    // The buildings have that marker too: pickupPoint, placed at the door, and
+    // wired in CampScene for both of them (the lumberjack drops logs and the
+    // hunter returns to the same spot). That is where the pile is collected.
+    // A building without one is reached at the edge of the ground nearest its
+    // middle, which is what DoorstepSlack lets Walk accept.
+    private const float DoorstepSlack = 6f;
+
+    private static Vector3 Doorstep(CampBuilding b)
+    {
+        return b.pickupPoint != null ? b.pickupPoint.position : b.transform.position;
+    }
+
+    // A building he could not reach is left alone for a while instead of being
+    // picked again on the next frame.
+    private readonly Dictionary<CampBuilding, float> skipUntil = new Dictionary<CampBuilding, float>();
+    private const float SkipSeconds = 30f;
+
+    private void SkipForAWhile(CampBuilding b)
+    {
+        if (b != null) skipUntil[b] = Time.time + SkipSeconds;
+    }
+
+    private bool Skipped(CampBuilding b)
+    {
+        return skipUntil.TryGetValue(b, out float until) && Time.time < until;
     }
 
     private bool ResolveVault()
@@ -381,7 +438,7 @@ public class StorageWorkerAI : MonoBehaviour
         // placed at the door, while the building's own transform is its pivot,
         // which on a large prefab can be inside a wall.
         dropPoint = storageDropPoint != null ? storageDropPoint
-                  : (vault != null ? vault.transform : null);
+                  : (vault != null ? (vault.pickupPoint != null ? vault.pickupPoint : vault.transform) : null);
 
         if (dropPoint != null)
             Log($"delivering to {(storageDropPoint != null ? "the assigned drop point" : vault.buildingName)}");
@@ -414,12 +471,10 @@ public class StorageWorkerAI : MonoBehaviour
                              "type. Move him onto the camp's walkable ground.");
     }
 
-    private bool IsNight()
-    {
-        var cycle = Object.FindFirstObjectByType<DayNightCycle>();
-        if (cycle == null) return false;
-        return cycle.timeOfDay >= 22f || cycle.timeOfDay < 5f;
-    }
+    // The camp has no DayNightCycle (its sky is SmartSeasonManager's), so
+    // reading one directly meant "never night" here, whatever the sky showed.
+    // CampSchedule is the clock the hunter and the lumberjack already keep.
+    private bool IsNight() => CampSchedule.IsDeepNight();
 
     // Turns to face something over a fraction of a second instead of snapping
     // to it in one frame.
@@ -438,15 +493,19 @@ public class StorageWorkerAI : MonoBehaviour
     }
 
     // Somewhere worth standing between loads: a working building other than
-    // the one he is already at, picked at random so the round varies.
+    // the one he is already at, picked at random so the round varies. Only one
+    // that produces at its current level - the Scout's Lodge is built and
+    // flagged as a producer but makes nothing, so it is not on his round.
     private CampBuilding PickRoundStop()
     {
         var options = new List<CampBuilding>();
         foreach (var b in FindObjectsByType<CampBuilding>(FindObjectsSortMode.None))
         {
             if (b == null || b == vault || b.isStorageVault || !b.producesResource) continue;
-            if (b.currentLevel <= 0) continue;
-            Vector3 d = b.transform.position - transform.position; d.y = 0f;
+            if (b.currentLevel <= 0 || b.levels == null || b.currentLevel > b.levels.Length) continue;
+            if (b.levels[b.currentLevel - 1].productionValue <= 0) continue;
+            if (Skipped(b)) continue;
+            Vector3 d = Doorstep(b) - transform.position; d.y = 0f;
             if (d.sqrMagnitude < 4f * 4f) continue;
             options.Add(b);
         }

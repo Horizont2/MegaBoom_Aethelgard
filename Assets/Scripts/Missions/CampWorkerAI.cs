@@ -42,6 +42,33 @@ public class CampWorkerAI : MonoBehaviour
 
     private NavMeshAgent agent;
 
+    // ==== A LUMBERJACK BRAIN ON SOMEBODY ELSE'S BODY ====
+    //
+    // In CampScene the porter's model (Npc_Storage) and the hunter's model
+    // (Npc_Hunter) each carry a CampWorkerAI and a NavMeshAgent of their own,
+    // left over from when the NPCs were set up. Start below parks its object a
+    // kilometre under the map, and then chops trees with it - so the porter's
+    // body vanished and the hunter's body went woodcutting while his real
+    // brain, on the parent, walked an invisible root to the forest.
+    //
+    // The porter's guard removed it from his own Start, which is too late:
+    // Starts run in no fixed order, so the teleport had often already happened.
+    // Awake always runs before every Start, so it is settled here, for any
+    // camp NPC that already has its own AI on itself or above.
+    private void Awake()
+    {
+        if (GetComponentInParent<StorageWorkerAI>(true) == null &&
+            GetComponentInParent<CampHunterAI>(true) == null) return;
+
+        var extraAgent = GetComponent<NavMeshAgent>();
+        if (extraAgent != null) extraAgent.enabled = false;   // a second agent would fight the owner's
+        enabled = false;                                        // so Start never runs
+        Debug.LogWarning($"[CampWorkerAI] '{name}' is part of an NPC that already has its own AI. This " +
+                         "CampWorkerAI and its NavMeshAgent are leftovers: they have been switched off. Remove " +
+                         "both from the object in the scene.", this);
+        Destroy(this);
+    }
+
     private void Start()
     {
         agent = GetComponent<NavMeshAgent>();
