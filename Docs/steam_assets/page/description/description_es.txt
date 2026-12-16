@@ -1,0 +1,29 @@
+>>> ВСТАВИТИ КЛІП: clip_horde.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — kingdom» (alt-текст: Veinticuatro regiones, todas perdidas — Recupera Aethelgard, tótem a tótem) <<<
+Aethelgard ha caído. Del Aserradero Viejo a la Sala del Trono, veinticuatro regiones están en manos de los muertos, y cada una la sostiene un tótem que tendrás que romper con tus propias manos. Recupéralas en el orden que te atrevas: al mapa no le importa dónde empieces, solo si sobrevives a aquello en lo que te has metido.
+>>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nunca dos veces la misma tierra — Bosque, desierto e invierno, nacidos de una semilla) <<<
+Cada región se genera a partir de una semilla en el momento en que entras: terreno, caminos, ríos, bosques, ruinas y los lugares que vale la pena encontrar. Tres biomas —bosque, desierto e invierno— deciden qué crece allí y qué te da caza. Una región conquistada conserva su semilla, así que la tierra por la que luchaste sigue siendo la misma cuando vuelves.
+>>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Lucha de cerca, y lucha limpio — Bloquea, para, esquiva… y haz crecer la Pila) <<<
+Sin coberturas, sin esperas. Bloqueas, haces paradas en el momento justo, esquivas lo que no puedes contestar y rematas lo que ya has roto. Mata lo bastante rápido y crece la Pila: quince enemigos a tu alrededor a la vez y todo vale el doble. En cada nivel te esperan quince líneas de mejora: crítico, robo de vida, espinas, esquiva, codicia… y las sencillas, que simplemente te mantienen con vida.
+>>> ВСТАВИТИ КЛІП: clip_boss.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — home» (alt-текст: Llévalo a casa — Seis edificios que viven de lo que traes) <<<
+La madera, la piedra, la comida y los diamantes salen del campo de batalla hacia un campamento de seis edificios: la Cabaña del Leñador y la Cabaña del Cazador lo alimentan, el Almacén guarda lo que traen tus trabajadores, y además están la Fragua del Herrero, la Cabaña del Explorador y el Cuartel. Cada región que controlas te paga tributo mientras juegas.
+>>> ВСТАВИТИ КЛІП: clip_camp_dusk.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — mercs» (alt-текст: Envía a otro — Contrata, elige una táctica y valora el riesgo) <<<
+Hay tierras por las que no vale la pena derramar tu propia sangre. Contrata mercenarios, forma un grupo de cinco, elige una táctica —emboscada, asalto o asedio— y valora el riesgo antes de comprometerte. Marchan, luchan sin ti y vuelven menos de los que partieron.
+>>> ВСТАВИТИ КЛІП: clip_map.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — world» (alt-текст: Un mundo que no se detiene — Día y noche, tormentas, seis estaciones, saber perdido) <<<
+El día da paso a la noche, y de noche los muertos son más rápidos. El clima va de despejado a tormenta. Seis estaciones se suceden a lo largo de la campaña. Relicarios, altares del destino, monolitos rituales y aliados enjaulados esperan a ser encontrados, y cinco pergaminos de saber te cuentan qué ocurrió aquí, si te interesa saberlo.
+>>> ВСТАВИТИ КЛІП: clip_sky.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — end» (alt-текст: Y al final — Las Puertas de la Ruina, la Sala del Trono, el Señor Supremo) <<<
+Las Afueras de la Ciudadela. Las Puertas de la Ruina. La Sala del Trono, y el Señor Supremo sentado en ella. Veinte logros marcan el camino.
+>>> ВСТАВИТИ КЛІП: clip_castle.mp4 <<<

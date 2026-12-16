@@ -1,0 +1,29 @@
+>>> ВСТАВИТИ КЛІП: clip_horde.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — kingdom» (alt-текст: Dwadzieścia cztery regiony, wszystkie stracone — Odbij Aethelgard, totem po totemie) <<<
+Aethelgard upadł. Od Starego Tartaku po Salę Tronową dwadzieścia cztery regiony należą do umarłych, a każdy trzyma totem, który trzeba rozbić własnymi rękami. Odbijaj je w dowolnej kolejności — mapie jest obojętne, gdzie zaczniesz; liczy się tylko, czy przeżyjesz to, w co się wpakowałeś.
+>>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nigdy ta sama ziemia — Las, pustynia i zima, zrodzone z ziarna) <<<
+Każdy region generuje się z ziarna w chwili, gdy do niego wchodzisz: teren, drogi, rzeki, lasy, ruiny i miejsca warte odnalezienia. Trzy biomy — las, pustynia i zima — decydują, co tam rośnie i co na ciebie poluje. Zdobyty region zachowuje swoje ziarno, więc ziemia, o którą walczyłeś, pozostaje ta sama, gdy wracasz.
+>>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Walcz z bliska i uczciwie — Blok, parowanie, unik — i rośnie Stos) <<<
+Żadnych osłon, żadnego czekania. Blokujesz, parujesz we właściwym momencie, unikasz tego, na co nie masz odpowiedzi, i dobijasz to, co już złamałeś. Zabijaj dość szybko, a rośnie Stos: piętnastu wrogów wokół ciebie naraz i wszystko jest warte podwójnie. Na każdym poziomie czeka piętnaście ścieżek ulepszeń: trafienia krytyczne, kradzież życia, kolce, uniki, chciwość — i te proste, które po prostu utrzymują cię przy życiu.
+>>> ВСТАВИТИ КЛІП: clip_boss.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — home» (alt-текст: Znieś to do domu — Sześć budynków żyje tym, co przyniesiesz) <<<
+Drewno, kamień, jedzenie i diamenty trafiają z pola walki do obozu z sześcioma budynkami: Chata drwala i Chata myśliwego go żywią, Skarbiec przechowuje to, co znoszą robotnicy, a do tego Kuźnia, Chata Zwiadowcy i Koszary. Każdy utrzymany region płaci daninę, póki grasz.
+>>> ВСТАВИТИ КЛІП: clip_camp_dusk.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — mercs» (alt-текст: Wyślij kogoś innego — Wynajmij, wybierz taktykę, oceń ryzyko) <<<
+Nie każda ziemia jest warta twojej krwi. Wynajmij najemników, skompletuj oddział z pięciu, wybierz taktykę — zasadzkę, szturm albo oblężenie — i oceń ryzyko, zanim się zdecydujesz. Wyruszają, walczą bez ciebie i wraca ich mniej, niż wyruszyło.
+>>> ВСТАВИТИ КЛІП: clip_map.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — world» (alt-текст: Świat, który nie stoi w miejscu — Dzień i noc, burze, sześć pór roku, dawne legendy) <<<
+Dzień przechodzi w noc, a nocą umarli są szybsi. Pogoda zmienia się od bezchmurnej po burzę. W trakcie kampanii mija sześć pór roku. Relikwiarze, ołtarze losu, rytualne monolity i uwięzieni sojusznicy czekają na odnalezienie, a pięć zwojów legend opowie, co się tu wydarzyło — jeśli zechcesz wiedzieć.
+>>> ВСТАВИТИ КЛІП: clip_sky.mp4 <<<
+
+>>> ВСТАВИТИ БАНЕР: група «Header — end» (alt-текст: A na końcu — Bramy Ruiny, Sala Tronowa, Władca) <<<
+Przedmieścia Cytadeli. Bramy Ruiny. Sala Tronowa — i Władca, który w niej zasiada. Dwadzieścia osiągnięć znaczy drogę.
+>>> ВСТАВИТИ КЛІП: clip_castle.mp4 <<<
