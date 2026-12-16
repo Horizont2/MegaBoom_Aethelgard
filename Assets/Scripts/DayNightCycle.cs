@@ -693,6 +693,39 @@ public class DayNightCycle : MonoBehaviour
         float snowAmount = currentBiome == 2 ? weatherBlend : 0f;
         if (snowFollowsGround) snowAmount = Mathf.Max(snowAmount, _snowGroundBlend);
         SmoothVFX(snowVFX, initialSnowRate, snowAmount);
+        ShapeSnowToWeather();
+    }
+
+    // ==== A BLIZZARD IS NOT MORE OF THE SAME SNOW ====
+    //
+    // A storm only raised the emission rate, so light snow and a blizzard were
+    // the same slow flakes in different numbers. Light snow drifts down and
+    // wanders; a storm drives it sideways, faster, and in finer grains. Eased,
+    // like the rest of the weather, so the change rolls in.
+    private float _snowStorm;
+    private bool _snowLookCached;
+    private float _snowVelX, _snowVelY, _snowNoise, _snowSize;
+
+    private void ShapeSnowToWeather()
+    {
+        if (snowVFX == null) return;
+        _snowStorm = Mathf.MoveTowards(_snowStorm, currentWeather == WeatherState.Storm ? 1f : 0f, Time.deltaTime * 0.2f);
+
+        var vel = snowVFX.velocityOverLifetime;
+        var noise = snowVFX.noise;
+        var main = snowVFX.main;
+        if (!_snowLookCached)
+        {
+            _snowVelX = vel.xMultiplier;
+            _snowVelY = vel.yMultiplier;
+            _snowNoise = noise.strengthMultiplier;
+            _snowSize = main.startSizeMultiplier;
+            _snowLookCached = true;
+        }
+        vel.xMultiplier = _snowVelX * Mathf.Lerp(1f, 5f, _snowStorm);
+        vel.yMultiplier = _snowVelY * Mathf.Lerp(1f, 1.8f, _snowStorm);
+        noise.strengthMultiplier = _snowNoise * Mathf.Lerp(1f, 1.6f, _snowStorm);
+        main.startSizeMultiplier = _snowSize * Mathf.Lerp(1f, 0.75f, _snowStorm);
     }
 
     // ---- snow that follows the ground -------------------------------------

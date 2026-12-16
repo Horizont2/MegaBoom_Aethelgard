@@ -538,7 +538,7 @@ public class BuildAssembly : MonoBehaviour
         sheet.numTilesY = 2;
         sheet.animation = ParticleSystemAnimationType.WholeSheet;
         sheet.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
-        sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 3.999f);
+        sheet.startFrame = new ParticleSystem.MinMaxCurve(0f, 0.9999f);   // normalised over the sheet, as the asset stores it
         sheet.cycleCount = 1;
         var col = _dust.colorOverLifetime;
         col.enabled = true;
