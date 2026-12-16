@@ -94,6 +94,21 @@ public class DisabledDimmer : MonoBehaviour
         _dimmed = false;
     }
 
+    // ==== PUT THE COLOURS BACK BEFORE GOING AWAY ====
+    //
+    // A disabled button that was hidden kept its dimmed colours, and OnEnable
+    // then read those as the authored ones and dimmed them again. Every time
+    // the barracks opened, a hire button the player could not afford lost
+    // another 55% of its brightness, until its label and frame were black on
+    // black and the button looked like an empty box.
+    private void OnDisable()
+    {
+        if (_captured && _dimmed && _graphics != null)
+            for (int i = 0; i < _graphics.Length; i++)
+                if (_graphics[i] != null) _graphics[i].color = _original[i];
+        _dimmed = false;
+    }
+
     private void Capture()
     {
         _graphics = GetComponentsInChildren<Graphic>(true);
