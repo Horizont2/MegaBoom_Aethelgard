@@ -155444,7 +155444,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8230512391444156584, guid: 98b333b136301084eb136b60b6fce0a1, type: 3}
       propertyPath: m_IsActive
-      value: 1
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8276136718252932529, guid: 98b333b136301084eb136b60b6fce0a1, type: 3}
       propertyPath: m_StaticEditorFlags
@@ -163794,6 +163794,10 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 8213357944924456597, guid: aa9300c048314dcd92786b6ab7919da4, type: 3}
       propertyPath: InitialModule.startSizeZ.minMaxState
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8542917395625820111, guid: aa9300c048314dcd92786b6ab7919da4, type: 3}
+      propertyPath: m_Enabled
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8646211522180900877, guid: aa9300c048314dcd92786b6ab7919da4, type: 3}
@@ -184445,7 +184449,7 @@ ParticleSystem:
       serializedVersion: 2
       minMaxState: 0
       minColor: {r: 1, g: 1, b: 1, a: 1}
-      maxColor: {r: 1, g: 1, b: 1, a: 1}
+      maxColor: {r: 1, g: 0.33333334, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -184508,7 +184512,7 @@ ParticleSystem:
         m_NumAlphaKeys: 2
     startSize:
       serializedVersion: 2
-      minMaxState: 3
+      minMaxState: 0
       scalar: 0.6
       minScalar: 0.5
       maxCurve:
@@ -185672,7 +185676,7 @@ ParticleSystem:
     x:
       serializedVersion: 2
       minMaxState: 3
-      scalar: -0.2
+      scalar: 0
       minScalar: 0.2
       maxCurve:
         serializedVersion: 2
@@ -185707,7 +185711,7 @@ ParticleSystem:
     y:
       serializedVersion: 2
       minMaxState: 3
-      scalar: -0.2
+      scalar: 0
       minScalar: 0.2
       maxCurve:
         serializedVersion: 2
@@ -185742,7 +185746,7 @@ ParticleSystem:
     z:
       serializedVersion: 2
       minMaxState: 3
-      scalar: -0.2
+      scalar: 0
       minScalar: 0.2
       maxCurve:
         serializedVersion: 2
