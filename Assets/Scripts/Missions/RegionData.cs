@@ -86,6 +86,14 @@ public class RegionData : ScriptableObject
     public float locationYOffset = 0f;
     [Tooltip("The last region of the campaign. Taking it by hand plays the ending (VictoryEndingSequence).")]
     public bool isFinalRegion = false;
+    [Tooltip("Final region only: appears once every totem is purified, and the region falls when it dies (RegionManager.FinalBoss). Empty = no final boss.")]
+    public GameObject finalBossPrefab;
+    [Tooltip("Localisation key of the final boss's name (health bar and title card).")]
+    public string finalBossNameKey = "FINAL_BOSS_NAME";
+    public float finalBossScale = 1.45f;
+    [Tooltip("Base health before the region multiplier, as on a boss prefab (the warrior skeleton is 1500).")]
+    public float finalBossHealth = 2400f;
+    public float finalBossDamage = 28f;
     [Tooltip("������ ����, �� ������������ �� ��� ��������� ������")]
     public GameObject[] regionBossPrefabs;
     [Tooltip("Extra capture LOCATIONS beyond the main totem. When > 0, that many " +

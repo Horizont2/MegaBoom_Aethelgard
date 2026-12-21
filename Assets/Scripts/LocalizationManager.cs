@@ -4174,6 +4174,10 @@ public static partial class LocalizationManager
         Add("CREDITS_END_TAGLINE",         "Aethelgard remembers.",
             "Етельгард пам'ятає.");
 
+        // === The final boss (RegionManager.FinalBoss.cs) — the lore's own names ===
+        Add7("FINAL_BOSS_NAME", "The Pale King", "Блідий Король", "Бледный Король", "El Rey Pálido", "Der Bleiche König", "Le Roi Blême", "Blady Król");
+        Add7("FINAL_BOSS_OBJECTIVE", "END THE ORDER", "ЗУПИНИ НАКАЗ", "ОСТАНОВИ ПРИКАЗ", "ACABA CON LA ORDEN", "BEENDE DEN BEFEHL", "METS FIN À L'ORDRE", "ZAKOŃCZ TEN ROZKAZ");
+
         // === Ending narration ===
         Add("ENDING_LINE_1",
             "The Overlord falls. The last echo of the Blight fades from the throne.",

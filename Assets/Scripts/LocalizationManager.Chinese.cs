@@ -443,6 +443,8 @@ public static partial class LocalizationManager
            "精英正在蓄力。在其闪光最亮的瞬间冲刺（<b>SHIFT</b>）即可触发完美闪避——必定暴击 + 慢动作。");
         Zh("EMBARK ON JOURNEY", "踏上征途");
         Zh("ENCOUNTER CLEARED", "遭遇战已肃清");
+        Zh("FINAL_BOSS_NAME", "苍白之王");
+        Zh("FINAL_BOSS_OBJECTIVE", "终结那道命令");
         Zh("ENDING_LINE_1", "霸主倒下了。腐疫的最后一丝回响自王座上消散。");
         Zh("ENDING_LINE_2", "数百年来，迷雾始终自这些殿堂中升起。如今，只余寂静。");
         Zh("ENDING_LINE_3", "在你重建的村庄里，第一缕曙光穿透了烟尘。");

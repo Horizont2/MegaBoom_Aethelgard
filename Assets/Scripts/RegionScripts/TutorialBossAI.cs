@@ -1249,6 +1249,23 @@ public class TutorialBossAI : MonoBehaviour, IDamageable
         if (!isStaggered && !isPreparingAttack) ResetColor();
     }
 
+    /// <summary>True from the killing blow on (the glory kill or the dissolve may still be playing).</summary>
+    public bool IsDead => isDead;
+
+    // A boss reused as somebody else (the Pale King is the warrior skeleton,
+    // larger and drained of colour) needs its tint to be the colour it RETURNS
+    // to after every hit flash and stagger pulse, not just the one it starts in.
+    public void ApplyBaseTint(Color tint, float amount)
+    {
+        if (meshRenderers == null || originalColors == null) return;
+        for (int i = 0; i < meshRenderers.Length; i++)
+        {
+            originalColors[i] = Color.Lerp(originalColors[i], originalColors[i] * tint, Mathf.Clamp01(amount));
+            if (meshRenderers[i] != null && meshRenderers[i].material != null && meshRenderers[i].material.HasProperty("_Color"))
+                meshRenderers[i].material.color = originalColors[i];
+        }
+    }
+
     private void SetColor(Color c)
     {
         if (meshRenderers == null) return;

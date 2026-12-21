@@ -2,7 +2,7 @@
 using System.Collections;
 using System.Collections.Generic;
 
-public class RegionManager : MonoBehaviour
+public partial class RegionManager : MonoBehaviour
 {
     [HideInInspector] public RegionData currentRegion;
 
@@ -192,6 +192,9 @@ public class RegionManager : MonoBehaviour
             // another victory stinger — that was the "victory sound plays many
             // times" bug.
             if (_finalPurificationStarted) return;
+            // The final region is not won by its last totem: its lord comes out
+            // to meet the player first (RegionManager.FinalBoss.cs).
+            if (TryStartFinalBoss(purifiedTotem.transform.position)) return;
             _finalPurificationStarted = true;
             // Longer than the cinematic can plausibly run. The watchdog now
             // escalates to a hard scene load rather than firing once and giving
