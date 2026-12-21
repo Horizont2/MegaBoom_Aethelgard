@@ -12,8 +12,9 @@ using TMPro;
 //   3. Ending narration (typewriter, three beats + the final line). Any of
 //      Space / Enter / Esc / click finishes the line being typed, then moves on.
 //   4. Credits over the black.
-//   5. Back to the main menu. The save stays: Continue returns to the camp,
-//      where the regions still left can be taken.
+//   5. The black lifts on the camp: the war is won, the kingdom is still there
+//      to walk, and the regions still left can be taken. Elias has a last word
+//      waiting (EpiloguePendingKey).
 //
 // ==== WHAT THIS USED TO DO ====
 //
@@ -33,7 +34,6 @@ public class VictoryEndingSequence : MonoBehaviour
     private static bool s_running;
 
     private const string CampScene = "CampScene";
-    private const string MenuScene = "Menu";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Bootstrap()
@@ -199,41 +199,27 @@ public class VictoryEndingSequence : MonoBehaviour
         }
         finally
         {
-            // The region run is over; the CAMP save is not touched — Continue
-            // must still bring the player back to their kingdom.
-            PlayerPrefs.SetInt("IsRunActive", 0);
-            PlayerPrefs.SetInt("IsContinuing", 0);
-            PlayerPrefs.Save();
+            // The camp save is not touched — this is still the player's kingdom.
             if (pc != null) pc.isControlBlocked = false;
         }
 
-        // 5. Main menu. The overlay stays black over the load and is removed
-        // once the menu is up — it used to stay forever.
-        SceneManager.sceneLoaded += OnMenuLoaded;
-        SceneLoader.LoadScene(MenuScene);
-    }
-
-    private void OnMenuLoaded(Scene scene, LoadSceneMode mode)
-    {
-        if (scene.name != MenuScene) return;
-        SceneManager.sceneLoaded -= OnMenuLoaded;
-        StartCoroutine(FadeOutAndDie());
-    }
-
-    private IEnumerator FadeOutAndDie()
-    {
-        // A beat for the loading screen to hand over before the black lifts.
+        // 5. Back to the camp: the black lifts where the player stands.
+        PlayerPrefs.SetInt(EpiloguePendingKey, 1);
+        PlayerPrefs.Save();
         float t = 0f;
-        while (t < 0.4f) { t += Time.unscaledDeltaTime; yield return null; }
-        yield return Fade(fadeGroup != null ? fadeGroup.alpha : 1f, 0f, 0.8f);
+        while (t < 0.6f) { t += Time.unscaledDeltaTime; yield return null; }
+        yield return Fade(fadeGroup != null ? fadeGroup.alpha : 1f, 0f, 1.6f);
         s_running = false;
         s_instance = null;
         Destroy(gameObject);
     }
 
+    // Read by Elias: his last conversation, the first time he is spoken to
+    // after the ending.
+    public const string EpiloguePendingKey = "Elias_Epilogue_Pending";
+
     private void OnDestroy()
     {
-        SceneManager.sceneLoaded -= OnMenuLoaded;
         if (s_instance == this) { s_instance = null; s_running = false; }
     }
 
