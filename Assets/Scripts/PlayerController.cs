@@ -1194,16 +1194,39 @@ public class PlayerController : MonoBehaviour, IDamageable
                 lastDashStaminaFill = dashTarget;
             }
 
-            // Colour is the warning. A player watching a crowd has no attention
-            // spare for reading a bar's length, but they will catch it going red
-            // in their peripheral vision — and running dry mid-guard is the
-            // worst moment in the fight to be surprised by.
-            Color bar = staminaLocked ? new Color(0.55f, 0.18f, 0.18f)
-                      : Stamina01 < 0.15f ? Color.Lerp(new Color(0.9f, 0.2f, 0.2f), Color.white,
-                                                       Mathf.PingPong(Time.unscaledTime * 4f, 1f) * 0.4f)
-                      : Stamina01 < 0.35f ? new Color(0.95f, 0.65f, 0.2f)
-                      : staminaBarBase;
-            dashStaminaFill.color = bar;
+            BindStaminaCharges();
+            if (_staminaReady != null)
+            {
+                // ==== CHARGES, NOT A FUEL GAUGE ====
+                //
+                // A dash costs a fixed slice of the pool and cannot be taken
+                // with less, so a bar stopped at 5-24% looked like stamina in
+                // hand while the dash was refused. The pool now reads as
+                // charges: the dashes the player can take right now are bright,
+                // the one still filling is the dim part behind them, and the
+                // dividers fall where each dash's cost does.
+                float cost = Mathf.Max(1f, dashStaminaCost);
+                float max = Mathf.Max(1f, MaxStaminaTotal);
+                int ready = Mathf.FloorToInt(Stamina / cost + 0.0001f);
+                _staminaReady.fillAmount = Mathf.Lerp(_staminaReady.fillAmount, Mathf.Clamp01(ready * cost / max), Time.unscaledDeltaTime * 15f);
+                _staminaReady.color = staminaLocked ? new Color(0.55f, 0.18f, 0.18f) : _staminaReadyBase;
+                dashStaminaFill.color = staminaLocked ? new Color(0.32f, 0.11f, 0.11f)
+                                                      : new Color(staminaBarBase.r * 0.55f, staminaBarBase.g * 0.55f, staminaBarBase.b * 0.55f, 1f);
+                if (_staminaCharges != null) LayOutStaminaCharges(Mathf.Max(1, Mathf.RoundToInt(max / cost)));
+            }
+            else
+            {
+                // A bar without the charge parts (an older scene): colour is the
+                // warning. A player watching a crowd has no attention spare for
+                // reading a bar's length, but they will catch it going red in
+                // their peripheral vision.
+                Color bar = staminaLocked ? new Color(0.55f, 0.18f, 0.18f)
+                          : Stamina01 < 0.15f ? Color.Lerp(new Color(0.9f, 0.2f, 0.2f), Color.white,
+                                                           Mathf.PingPong(Time.unscaledTime * 4f, 1f) * 0.4f)
+                          : Stamina01 < 0.35f ? new Color(0.95f, 0.65f, 0.2f)
+                          : staminaBarBase;
+                dashStaminaFill.color = bar;
+            }
         }
 
         float targetHpFill = currentHealth / maxHealth;
@@ -3061,6 +3084,41 @@ public class PlayerController : MonoBehaviour, IDamageable
         if (remain <= 0f) { _xpGainTotal = 0; xpGainText.text = ""; c.a = 1f; }
         else c.a = remain < 0.4f ? remain / 0.4f : 1f;
         xpGainText.color = c;
+    }
+
+    // The charge parts of the stamina bar: "Ready" (the dashes in hand) and
+    // "Charges" (a tiled divider), authored next to the bar's Fill.
+    private Image _staminaReady, _staminaCharges;
+    private Color _staminaReadyBase = new Color(0.5f, 0.88f, 1f);
+    private Image _staminaChargesFor;
+    private int _staminaChargeCount = -1;
+
+    private void BindStaminaCharges()
+    {
+        if (_staminaChargesFor == dashStaminaFill) return;
+        _staminaChargesFor = dashStaminaFill;
+        _staminaReady = _staminaCharges = null;
+        _staminaChargeCount = -1;
+        Transform bar = dashStaminaFill != null ? dashStaminaFill.transform.parent : null;
+        if (bar == null) return;
+        Transform r = bar.Find("Ready"), c = bar.Find("Charges");
+        if (r != null) _staminaReady = r.GetComponent<Image>();
+        if (c != null) _staminaCharges = c.GetComponent<Image>();
+        if (_staminaReady != null) _staminaReadyBase = _staminaReady.color;
+    }
+
+    // One tile of the divider sprite per dash, so a bonus to stamina adds a
+    // charge rather than stretching the four there were.
+    private void LayOutStaminaCharges(int charges)
+    {
+        if (charges == _staminaChargeCount) return;
+        Sprite sp = _staminaCharges.sprite;
+        float width = ((RectTransform)_staminaCharges.transform).rect.width;
+        if (sp == null || width <= 0f) return;
+        _staminaChargeCount = charges;
+        float refPpu = _staminaCharges.canvas != null ? _staminaCharges.canvas.referencePixelsPerUnit : 100f;
+        // A tiled Image draws each tile sprite.rect.width / (sprite.pixelsPerUnit / refPpu * multiplier) wide.
+        _staminaCharges.pixelsPerUnitMultiplier = sp.rect.width * refPpu / (sp.pixelsPerUnit * (width / charges));
     }
 
     public void UpdateHUD()
