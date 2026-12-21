@@ -2039,6 +2039,8 @@ MonoBehaviour:
   forestRockColor: {r: 0.554717, g: 0.554717, b: 0.554717, a: 1}
   desertRockColor: {r: 0.5471698, g: 0.41472098, b: 0.2756497, a: 1}
   snowRockColor: {r: 0.6509804, g: 0.7176471, b: 0.7882353, a: 1}
+  autumnMountainMaterial: {fileID: 2100000, guid: 23be9a793ec6456cbdb266ff8efc5cd3, type: 2}
+  winterMountainMaterial: {fileID: 2100000, guid: 86246fc660544854b97ff6432af15887, type: 2}
   spawnAttempts: 40000
   maxTrees: 2500
   maxBushesAndMushroom: 600

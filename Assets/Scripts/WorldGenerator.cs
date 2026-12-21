@@ -378,6 +378,24 @@ public partial class WorldGenerator : MonoBehaviour
     public float borderMinScale = 3f;
     public float borderMaxScale = 6f;
 
+    // ==== THE MOSS IS IN THE TEXTURE, NOT IN A COLOUR ====
+    //
+    // The border mountains (Pure Poly) take their moss and their rock from two
+    // swatches of one shared palette texture. The biome tint below only
+    // MULTIPLIES that, so it could darken the green but never turn it into
+    // anything else — every region, autumn and winter included, was ringed by
+    // the same green moss. These are the same material with those two
+    // swatches repainted: moss to golden ochre for autumn; moss to snow and the
+    // terracotta rock to cold slate for winter. Forest keeps the original.
+    [Tooltip("Border mountains in an autumn region (Mountain_Autumn: the moss swatch repainted golden ochre).")]
+    public Material autumnMountainMaterial;
+    [Tooltip("Border mountains in a winter region (Mountain_Winter: moss repainted as snow, rock as cold slate).")]
+    public Material winterMountainMaterial;
+    [Tooltip("Tint multiplied over the autumn mountains (with a little per-mountain jitter).")]
+    public Color autumnMountainTint = new Color(0.74f, 0.70f, 0.66f);
+    [Tooltip("Tint multiplied over the winter mountains — kept light, or the snow reads as grey.")]
+    public Color winterMountainTint = new Color(0.90f, 0.93f, 0.98f);
+
     // ==== WHAT ACTUALLY MAKES A WINTER REGION LOOK LIKE WINTER ====
     //
     // Not the colour. The winter region was already tinted, lit with a low cold
@@ -5605,19 +5623,42 @@ public partial class WorldGenerator : MonoBehaviour
             // several metres into the playable area.
             foreach (var col in mnt.GetComponentsInChildren<Collider>()) Destroy(col);
 
-            bool isSnow = false;
-            bool isDesert = false;
-            float normHeight = (y - transform.position.y) / depth;
-            float temp = GetTemperature(clampedX / w, clampedZ / l);
+            // The region's season decides the ring of mountains, all of it: 0
+            // forest, 1 autumn, 2 winter (RegionData.regionBiome). This used to
+            // be picked per mountain from the local temperature and height, as
+            // "desert" or "snow" — which on these meshes only ever meant a brown
+            // or blue cast over the same green moss.
+            int season = isRegionMissionCached ? regionBiomeTypeCached : 0;
+            Material seasonal = season == 1 ? autumnMountainMaterial : season == 2 ? winterMountainMaterial : null;
+            if (seasonal != null) UsePaletteMaterial(mnt, seasonal);
 
-            if (normHeight > 0.65f) isSnow = true;
-            else if (normHeight <= waterLevel + 0.02f) isDesert = true;
-            else { if (temp >= 0.65f) isDesert = true; else if (temp <= 0.35f) isSnow = true; }
-
-            Color rockColor = isDesert ? desertRockColor : (isSnow ? snowRockColor : forestRockColor);
+            Color rockColor = seasonal == null ? forestRockColor : (season == 1 ? autumnMountainTint : winterMountainTint);
             ApplyBiomeColor(mnt, rockColor, true);
         }
         catch (System.Exception) { }
+    }
+
+    // Puts `seasonal` in every material slot that draws from the Pure Poly
+    // palette. Shared, not instanced: one material per season keeps the
+    // mountains batching together.
+    private static void UsePaletteMaterial(GameObject go, Material seasonal)
+    {
+        foreach (var r in go.GetComponentsInChildren<Renderer>(true))
+        {
+            if (r == null || r is ParticleSystemRenderer) continue;
+            Material[] mats = r.sharedMaterials;
+            bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                Material m = mats[i];
+                if (m == null || !m.HasProperty("_BaseMap")) continue;
+                Texture t = m.GetTexture("_BaseMap");
+                if (t == null || t.name != "PP_Color_Palette") continue;
+                mats[i] = seasonal;
+                changed = true;
+            }
+            if (changed) r.sharedMaterials = mats;
+        }
     }
 
     private static Collider[] overlapResults = new Collider[20];
