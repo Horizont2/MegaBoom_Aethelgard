@@ -87,6 +87,8 @@ public partial class StoreShotDirector
             case "shop":
                 return new[] { S("12 shop", Shop) };
         }
+        if (StoreShotPlan.IsArt(id, out int artRegion))
+            return new[] { S("region art " + artRegion, () => { TakeCamera(); return RegionArt(artRegion); }) };
         return Array.Empty<KeyValuePair<string, Func<IEnumerator>>>();
     }
 

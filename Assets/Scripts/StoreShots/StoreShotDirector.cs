@@ -425,6 +425,10 @@ public partial class StoreShotDirector : MonoBehaviour
 
     private void Place(Vector3 pos, Quaternion rot, float fov) => PlaceRaw(KeepAboveGround(pos), rot, fov);
 
+    // Where DistanceOptimizer keeps the world switched on: the lens, unless a
+    // shot says otherwise (the region portrait looks at its island from far off).
+    private Vector3? _distanceAnchor;
+
     private void PlaceRaw(Vector3 pos, Quaternion rot, float fov)
     {
         if (_cam == null) return;
@@ -433,7 +437,7 @@ public partial class StoreShotDirector : MonoBehaviour
         _pinPos = pos;
         _pinRot = rot;
         _pinned = true;
-        if (_distanceProxy != null) _distanceProxy.position = pos;
+        if (_distanceProxy != null) _distanceProxy.position = _distanceAnchor ?? pos;
     }
 
     private void Pin()

@@ -125,6 +125,36 @@ public static class StoreShotCapture
         }
     }
 
+    /// <summary>The camera, supersampled, written to `path` at w x h (the region portraits).</summary>
+    public static void WriteCameraTo(string path, Camera cam, int w, int h)
+    {
+        int bw = w * 2, bh = h * 2;
+        var big = new RenderTexture(bw, bh, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        big.Create();
+        var full = new Texture2D(bw, bh, TextureFormat.RGBA32, false);
+        try
+        {
+            RenderInto(cam, big);
+            var was = RenderTexture.active;
+            RenderTexture.active = big;
+            full.ReadPixels(new Rect(0, 0, bw, bh), 0, 0);
+            full.Apply(false);
+            RenderTexture.active = was;
+            var shot = new Texture2D(w, h, TextureFormat.RGBA32, false);
+            shot.SetPixels32(PosterFrame.Downscale(full.GetPixels32(), bw, bh, w, h));
+            shot.Apply(false);
+            File.WriteAllBytes(path, shot.EncodeToPNG());
+            Object.Destroy(shot);
+            Debug.Log("[StoreShots] " + path);
+        }
+        finally
+        {
+            Object.Destroy(full);
+            big.Release();
+            Object.Destroy(big);
+        }
+    }
+
     // Renders the camera at exactly the target's aspect, then gives it back.
     private static void RenderInto(Camera cam, RenderTexture target)
     {

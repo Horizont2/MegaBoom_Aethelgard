@@ -68,6 +68,17 @@ public static class StoreShotsMenu
     [MenuItem(Root + "One session/Shop", false, 26)]
     private static void OnlyShop() => Begin(new[] { "shop" }, 0);
 
+    // The kingdom map's region portraits: all 24 regions, about a minute each.
+    // The pictures land in Assets/GameUI/RegionArt and are put into each
+    // region's RegionData when the run ends.
+    [MenuItem(Root + "Region art for the map (24 regions)", false, 30)]
+    private static void RegionArt()
+    {
+        var ids = new string[StoreShotPlan.RegionCount];
+        for (int i = 0; i < ids.Length; i++) ids[i] = StoreShotPlan.ArtId(i + 1);
+        Begin(ids, 1);
+    }
+
     [MenuItem(Root + "Language/English", false, 40)]
     private static void LangEn() => EditorPrefs.SetInt(LanguagePref, 0);
     [MenuItem(Root + "Language/English", true)]
@@ -234,6 +245,7 @@ public static class StoreShotsMenu
         SessionState.EraseString(StoreShotPlan.SessionKey);
 
         bool restored = StoreShotSaveGuard.Restore(out string err);
+        int art = AssignRegionArt();
         GameView.Select(SessionState.GetInt(GameViewKey, -1));
 
         string back = SessionState.GetString(ReturnSceneKey, string.Empty);
@@ -251,10 +263,50 @@ public static class StoreShotsMenu
         EditorUtility.DisplayDialog("Store Shots",
             (stopped ? "Run ended early.\n\n" : "Done.\n\n") +
             $"{pngs} pictures and {mp4s} clips in\n{folder}\n\n" +
+            (art > 0 ? $"{art} region portraits put on the kingdom map (Assets/GameUI/RegionArt).\n\n" : "") +
             "_log.txt in that folder lists every shot, and why any were skipped.\n\n" +
             (restored ? "Your save has been put back." : "YOUR SAVE WAS NOT RESTORED: " + err +
                 "\nUse Tools > Hollow Siege > Store Shots > Restore my save."),
             "OK");
+    }
+
+    // ---------------------------------------------------------------- region art
+
+    // Every Region_N.png the run wrote becomes a sprite and that region's
+    // illustration on the map panel. Returns how many were assigned.
+    private static int AssignRegionArt()
+    {
+        const string Dir = "Assets/GameUI/RegionArt";
+        if (!Directory.Exists(Dir)) return 0;
+        AssetDatabase.Refresh();
+        int done = 0;
+        for (int n = 1; n <= StoreShotPlan.RegionCount; n++)
+        {
+            string path = $"{Dir}/Region_{n}.png";
+            if (!File.Exists(path)) continue;
+            var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+            if (imp == null) continue;
+            if (imp.textureType != TextureImporterType.Sprite || imp.mipmapEnabled)
+            {
+                imp.textureType = TextureImporterType.Sprite;
+                imp.spriteImportMode = SpriteImportMode.Single;
+                imp.mipmapEnabled = false;
+                imp.alphaIsTransparency = true;
+                imp.maxTextureSize = 1024;
+                imp.SaveAndReimport();
+            }
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            var region = StoreShotPlan.LoadRegion(n);
+            if (sprite == null || region == null) continue;
+            if (region.regionIllustration != sprite)
+            {
+                region.regionIllustration = sprite;
+                EditorUtility.SetDirty(region);
+            }
+            done++;
+        }
+        AssetDatabase.SaveAssets();
+        return done;
     }
 
     // ---------------------------------------------------------------- the Game view

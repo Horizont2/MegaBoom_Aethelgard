@@ -50,7 +50,19 @@ public static class StoreShotPlan
     public static Session Find(string id)
     {
         foreach (var s in All) if (s.id == id) return s;
+        if (IsArt(id, out int n))
+            return new Session { id = id, title = "Region art — Region_" + n, scene = "GameScene", region = n, seed = 7000 + n, stage = StageRegion };
         return null;
+    }
+
+    // The map portraits: one session per region, "art_1" … "art_24".
+    public const int RegionCount = 24;
+    public static string ArtId(int region) => "art_" + region;
+
+    public static bool IsArt(string id, out int region)
+    {
+        region = 0;
+        return id != null && id.StartsWith("art_") && int.TryParse(id.Substring(4), out region) && region >= 1 && region <= RegionCount;
     }
 
     /// <summary>Everything a session's scene reads before its first frame. Call outside Play Mode.</summary>
