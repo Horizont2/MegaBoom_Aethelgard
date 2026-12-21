@@ -171,12 +171,17 @@ public class IntroCinematicManager : MonoBehaviour
 
         string inner = trimmed.Substring(1, trimmed.Length - 2);
         string translated = LocalizationManager.Tr(inner);
-        return translated == inner ? direct : "\"" + translated + "\"";
+        if (translated == inner) return direct;
+        // Chinese quotes its narration with its own marks.
+        bool zh = LocalizationManager.CurrentLanguage == (int)LocalizationManager.Lang.Chinese;
+        return zh ? "“" + translated + "”" : "\"" + translated + "\"";
     }
 
     // ��ò�� ������������� ���Ĳ����� ������
     private List<string> AutoSplitText(string text)
     {
+        if (HasCjk(text)) return SplitCjk(text);
+
         List<string> chunks = new List<string>();
         string[] words = text.Split(' '); // ��������� ���� ����� �� ����� �����
         string currentChunk = "";
@@ -202,6 +207,50 @@ public class IntroCinematicManager : MonoBehaviour
             chunks.Add(currentChunk.Trim());
         }
 
+        return chunks;
+    }
+
+    // ==== CHINESE HAS NO SPACES ====
+    //
+    // The word splitter above sees a whole Chinese sentence as ONE word: it
+    // used to put an empty screen first and then the entire line on one
+    // screen, running off it. Chinese is broken after its punctuation
+    // instead (。！？；，、), and a Han character counts as two Latin ones
+    // against maxCharactersPerScreen — it is about twice as wide.
+    private static bool HasCjk(string text)
+    {
+        if (string.IsNullOrEmpty(text)) return false;
+        foreach (char ch in text) if (ch >= 0x3000 && ch <= 0x9FFF) return true;
+        return false;
+    }
+
+    private static bool BreaksAfter(char ch) => "。！？；，、…".IndexOf(ch) >= 0 || ch == ' ';
+
+    // Closing marks never start a screen.
+    private static bool ClosesBefore(char ch) => "。！？；，、…）】」』”".IndexOf(ch) >= 0;
+
+    private List<string> SplitCjk(string text)
+    {
+        var chunks = new List<string>();
+        int start = 0, width = 0, lastBreak = -1, i = 0;
+        while (i < text.Length)
+        {
+            char ch = text[i];
+            int w = ch >= 0x2E80 ? 2 : 1;
+            if (width + w > maxCharactersPerScreen && i > start && !ClosesBefore(ch))
+            {
+                int cut = lastBreak > start ? lastBreak : i;
+                string piece = text.Substring(start, cut - start).Trim();
+                if (piece.Length > 0) chunks.Add(piece);
+                start = cut; i = cut; width = 0; lastBreak = -1;
+                continue;
+            }
+            width += w;
+            i++;
+            if (BreaksAfter(ch)) lastBreak = i;
+        }
+        string tail = text.Substring(start).Trim();
+        if (tail.Length > 0) chunks.Add(tail);
         return chunks;
     }
 

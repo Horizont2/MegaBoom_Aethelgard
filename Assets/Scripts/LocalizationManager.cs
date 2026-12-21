@@ -16,11 +16,11 @@ public class LocalizedText : MonoBehaviour { }
 //
 // The selected language persists via PlayerPrefs (Settings_Language)
 // and a change broadcasts OnLanguageChanged so UI can re-pull strings.
-public static class LocalizationManager
+public static partial class LocalizationManager
 {
     // Order MUST match the LANGUAGE dropdown in SettingsPanelAAABuilder:
-    //   English / Українська / Русский / Español / Deutsch / Français / Polski
-    public enum Lang { English, Ukrainian, Russian, Spanish, German, French, Polish }
+    //   English / Українська / Русский / Español / Deutsch / Français / Polski / 简体中文
+    public enum Lang { English, Ukrainian, Russian, Spanish, German, French, Polish, Chinese }
 
     public static event System.Action OnLanguageChanged;
 
@@ -34,6 +34,7 @@ public static class LocalizationManager
     private static readonly Dictionary<string, string> s_de = new Dictionary<string, string>();
     private static readonly Dictionary<string, string> s_fr = new Dictionary<string, string>();
     private static readonly Dictionary<string, string> s_pl = new Dictionary<string, string>();
+    private static readonly Dictionary<string, string> s_zh = new Dictionary<string, string>();
 
     // int for dropdown parity. 0=EN, 1=UK, 2=RU, 3=ES, 4=DE, 5=FR, 6=PL.
     // Highest shipped language INDEX (0 = English, 1 = Ukrainian,
@@ -45,7 +46,8 @@ public static class LocalizationManager
     // of the newer languages fall through to English via the runtime
     // Tr() fallback — visible but never wrong. The supplement passes
     // below fill them in batch by batch.
-    public const int MAX_SHIPPED_LANGUAGE = 6;
+    // 7 = Simplified Chinese (LocalizationManager.Chinese.cs).
+    public const int MAX_SHIPPED_LANGUAGE = 7;
 
     public static int CurrentLanguage
     {
@@ -128,8 +130,10 @@ public static class LocalizationManager
         }
 
         if (!anyTranslated) return null; // nothing to give — let caller fall back
-        string joined = string.Join(" ", words);
-        return variantOut != null ? joined + " " + variantOut : joined;
+        // Chinese runs words together: "Knight Boots" is 骑士靴子, not 骑士 靴子.
+        string gap = s_lang == Lang.Chinese ? "" : " ";
+        string joined = string.Join(gap, words);
+        return variantOut != null ? joined + gap + variantOut : joined;
     }
 
     private static Dictionary<string, string> ActiveDictionary()
@@ -142,6 +146,7 @@ public static class LocalizationManager
             case Lang.German:    return s_de;
             case Lang.French:    return s_fr;
             case Lang.Polish:    return s_pl;
+            case Lang.Chinese:   return s_zh;
             default:             return s_en;
         }
     }
@@ -211,6 +216,7 @@ public static class LocalizationManager
             case "german":    return (int)Lang.German;
             case "french":    return (int)Lang.French;
             case "polish":    return (int)Lang.Polish;
+            case "schinese":  return (int)Lang.Chinese;
             default:          return -1;
         }
     }
@@ -429,6 +435,9 @@ public static class LocalizationManager
         // matching entry (settings labels, barracks/shop/HUD text) — they showed
         // in raw English until now.
         SeedBakedUILabels();
+
+        // Simplified Chinese lives in its own table (LocalizationManager.Chinese.cs).
+        SeedChinese();
     }
 
     // Self-keyed entries whose KEY is the exact English text baked into a scene

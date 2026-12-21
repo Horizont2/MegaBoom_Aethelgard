@@ -28,7 +28,7 @@ public static class StoreShotsMenu
     private const string CurrentKey = "StoreShots.Current";
     private const string ReturnSceneKey = "StoreShots.ReturnScene";
     private const string GameViewKey = "StoreShots.GameViewIndex";
-    private const string LanguagePref = "StoreShots.Language";   // EditorPrefs: 0 English, 1 Ukrainian, 2 Russian
+    private const string LanguagePref = "StoreShots.Language";   // EditorPrefs: LocalizationManager.Lang index (0 English … 7 Chinese)
 
     static StoreShotsMenu()
     {
@@ -94,6 +94,31 @@ public static class StoreShotsMenu
     [MenuItem(Root + "Language/Русский", true)]
     private static bool LangRuCheck() { Menu.SetChecked(Root + "Language/Русский", Language == 2); return true; }
 
+    [MenuItem(Root + "Language/Español", false, 43)]
+    private static void LangEs() => EditorPrefs.SetInt(LanguagePref, 3);
+    [MenuItem(Root + "Language/Español", true)]
+    private static bool LangEsCheck() { Menu.SetChecked(Root + "Language/Español", Language == 3); return true; }
+
+    [MenuItem(Root + "Language/Deutsch", false, 44)]
+    private static void LangDe() => EditorPrefs.SetInt(LanguagePref, 4);
+    [MenuItem(Root + "Language/Deutsch", true)]
+    private static bool LangDeCheck() { Menu.SetChecked(Root + "Language/Deutsch", Language == 4); return true; }
+
+    [MenuItem(Root + "Language/Français", false, 45)]
+    private static void LangFr() => EditorPrefs.SetInt(LanguagePref, 5);
+    [MenuItem(Root + "Language/Français", true)]
+    private static bool LangFrCheck() { Menu.SetChecked(Root + "Language/Français", Language == 5); return true; }
+
+    [MenuItem(Root + "Language/Polski", false, 46)]
+    private static void LangPl() => EditorPrefs.SetInt(LanguagePref, 6);
+    [MenuItem(Root + "Language/Polski", true)]
+    private static bool LangPlCheck() { Menu.SetChecked(Root + "Language/Polski", Language == 6); return true; }
+
+    [MenuItem(Root + "Language/简体中文", false, 47)]
+    private static void LangZh() => EditorPrefs.SetInt(LanguagePref, 7);
+    [MenuItem(Root + "Language/简体中文", true)]
+    private static bool LangZhCheck() { Menu.SetChecked(Root + "Language/简体中文", Language == 7); return true; }
+
     [MenuItem(Root + "Open output folder", false, 60)]
     private static void OpenFolder()
     {
@@ -118,7 +143,9 @@ public static class StoreShotsMenu
     }
 
     private static int Language => EditorPrefs.GetInt(LanguagePref, 0);
-    private static string LanguageTag => Language == 1 ? "uk" : Language == 2 ? "ru" : "en";
+    // Same order as LocalizationManager.Lang; the tag names the output folder.
+    private static readonly string[] LanguageTags = { "en", "uk", "ru", "es", "de", "fr", "pl", "zh" };
+    private static string LanguageTag => Language >= 0 && Language < LanguageTags.Length ? LanguageTags[Language] : "en";
     private static string[] AllIds() => StoreShotPlan.All.Select(s => s.id).ToArray();
 
     // ---------------------------------------------------------------- the run

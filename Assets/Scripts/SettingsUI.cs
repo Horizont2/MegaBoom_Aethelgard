@@ -1217,7 +1217,7 @@ public class SettingsUI : MonoBehaviour
     }
 
     private static readonly string[] s_allLanguageNames =
-        { "English", "Українська", "Русский", "Español", "Deutsch", "Français", "Polski" };
+        { "English", "Українська", "Русский", "Español", "Deutsch", "Français", "Polski", "简体中文" };
 
     private static void EnsureFullLanguageOptions(TMP_Dropdown dd)
     {

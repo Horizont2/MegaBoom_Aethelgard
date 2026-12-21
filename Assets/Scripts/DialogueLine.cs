@@ -26,13 +26,18 @@ public static class DialogueLine
         speaker = null;
         body = line ?? "";
         if (string.IsNullOrEmpty(line)) return false;
+        // Chinese writes the full-width colon with no space after it:
+        // "埃利亚斯：听好了。"
         int c = line.IndexOf(": ", System.StringComparison.Ordinal);
+        int gap = 2;
+        int cz = line.IndexOf('：');
+        if (cz > 0 && (c <= 0 || cz < c)) { c = cz; gap = 1; }
         if (c <= 0 || c > 28) return false;
         string name = line.Substring(0, c).Trim();
-        if (name.Length == 0 || name.IndexOfAny(new[] { '.', '!', '?', ',', '<', '>', '[', ']' }) >= 0) return false;
+        if (name.Length == 0 || name.IndexOfAny(new[] { '.', '!', '?', ',', '<', '>', '[', ']', '。', '！', '？', '，', '；' }) >= 0) return false;
         if (name.Split(' ').Length > 3) return false;
         speaker = name;
-        body = line.Substring(c + 2).TrimStart();
+        body = line.Substring(c + gap).TrimStart();
         return true;
     }
 

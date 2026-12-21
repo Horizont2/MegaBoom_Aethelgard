@@ -232,10 +232,11 @@ public class CreditsUI : MonoBehaviour
         L("Cinzel © The Cinzel Project Authors");
         L("Montserrat © The Montserrat Project Authors");
         L("Liberation Sans © Red Hat, Inc. & Google");
+        L("Noto Sans SC © Google");
         L("SIL Open Font License 1.1");
 
         H("CREDITS_HEADER_LOCALISATION");
-        L("English · Українська · Русский · Español · Deutsch · Français · Polski");
+        L("English · Українська · Русский · Español · Deutsch · Français · Polski · 简体中文");
 
         H("CREDITS_HEADER_THANKS");
         L(LocalizationManager.Tr("CREDITS_THANKS_LINE"));
