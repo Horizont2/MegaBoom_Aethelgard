@@ -6,7 +6,7 @@ using UnityEngine;
 using UnityEngine.Splines;
 
 [RequireComponent(typeof(Terrain))]
-public class WorldGenerator : MonoBehaviour
+public partial class WorldGenerator : MonoBehaviour
 {
     public static bool IsGenerationDone = false;
     public static float CurrentProgress = 0f;
@@ -773,6 +773,7 @@ public class WorldGenerator : MonoBehaviour
         forbiddenZones.Clear();
         locationExclusions.Clear();
         regionLocationExclusions.Clear();
+        ResetRaisedSite();
         _regionLocation = null;
         eventSpots.Clear();
         generatedRivers.Clear();
@@ -1032,6 +1033,10 @@ public class WorldGenerator : MonoBehaviour
         yield return Phase("Heights", GenerateHeightsRoutine(terrain.terrainData));
         CurrentProgress = 0.10f;
 
+        // A raised location (the region-24 castle) picks its site now, so the
+        // rivers that follow flow round its hill (WorldGenerator.RaisedSite.cs).
+        yield return Phase("Location site", PlanRaisedLocationSiteRoutine());
+
         yield return Phase("Rivers", CalculateAndCarveRiversRoutine(terrain.terrainData));
         CurrentProgress = 0.20f;
 
@@ -1086,7 +1091,8 @@ public class WorldGenerator : MonoBehaviour
 
                 if (worldY > absoluteWaterHeight + 1.5f && terrain.terrainData.GetSteepness(px / mapWidth, pz / mapLength) < 20f)
                 {
-                    if (Vector3.Distance(new Vector3(worldX, worldY, worldZ), spawnedTotemPos) > minSpawnDistance)
+                    if (Vector3.Distance(new Vector3(worldX, worldY, worldZ), spawnedTotemPos) > minSpawnDistance
+                        && !InLocationTerritory(worldX, worldZ, 25f))
                     {
                         safePos = new Vector3(worldX, worldY + 2f, worldZ);
                         foundSafeSpot = true;
@@ -1215,7 +1221,9 @@ public class WorldGenerator : MonoBehaviour
                            + transform.position.y;
                 float steep = td.GetSteepness(px / td.size.x, pz / td.size.z);
 
-                if (py > minStartH && py < maxStartH && steep < 28f && steep > minStartSteep)
+                // Not on a planned castle hill: the river would be buried by it.
+                if (py > minStartH && py < maxStartH && steep < 28f && steep > minStartSteep
+                    && !InLocationTerritory(transform.position.x + px, transform.position.z + pz, 40f))
                 {
                     Vector3 candidate = new Vector3(transform.position.x + px, py, transform.position.z + pz);
 
@@ -1304,6 +1312,8 @@ public class WorldGenerator : MonoBehaviour
                     Vector3 d = Quaternion.Euler(0, a, 0) * dir;
                     Vector3 c = cur + d * step;
                     if (!InBounds(c, td)) continue;
+                    // Flow round a planned castle hill, never under it.
+                    if (InLocationTerritory(c.x, c.z, riverBankWidth)) continue;
                     float h = terrain.SampleHeight(c) + transform.position.y;
                     if (h < bestH) { bestH = h; best = new Vector3(c.x, h, c.z); found = true; }
                 }
@@ -1319,6 +1329,7 @@ public class WorldGenerator : MonoBehaviour
                             Vector3 d = Quaternion.Euler(0, a, 0) * dir;
                             Vector3 c = cur + d * bigStep;
                             if (!InBounds(c, td)) continue;
+                            if (InLocationTerritory(c.x, c.z, riverBankWidth)) continue;
                             float h = terrain.SampleHeight(c) + transform.position.y;
                             if (h < cur.y - 0.002f)
                             {
@@ -2359,6 +2370,18 @@ public class WorldGenerator : MonoBehaviour
                 }
             }
         }
+        // A raised location is a rectangle, not a disc: bare over the castle,
+        // grass again a few metres outside its walls.
+        if (_locationRects.Count > 0)
+        {
+            if (locationKeep == null)
+            {
+                locationKeep = new float[dRes, dRes];
+                for (int y = 0; y < dRes; y++)
+                    for (int x = 0; x < dRes; x++) locationKeep[y, x] = 1f;
+            }
+            ApplyLocationRectsToDetailKeep(locationKeep, dRes, td);
+        }
 
         for (int y = 0; y < dRes; y++)
         {
@@ -2535,6 +2558,15 @@ public class WorldGenerator : MonoBehaviour
             float sy = rootBox.size.y * totemPrefab.transform.localScale.y;
             float cy = rootBox.center.y * totemPrefab.transform.localScale.y;
             bottomOfCollider = cy - (sy / 2f);
+        }
+
+        // The castle and anything else built on a raised hill was planned before
+        // the rivers as a rectangle; it is placed by that plan, not by the disc
+        // search below (see WorldGenerator.RaisedSite.cs for why).
+        if (_raisedSitePlanned && totemPrefab == _raisedSitePrefab && isSelfContained && rootBox != null)
+        {
+            yield return StartCoroutine(PlaceRaisedLocationRoutine(totemPrefab, selfContainedDef, rootBox, locationYOffset));
+            yield break;
         }
 
         if (isSelfContained)
@@ -3220,6 +3252,7 @@ public class WorldGenerator : MonoBehaviour
 
     public bool IsInsideRegionLocationFootprint(Vector3 worldPos, float extraClearance = 0f)
     {
+        if (InLocationTerritory(worldPos.x, worldPos.z, extraClearance)) return true;
         for (int i = 0; i < regionLocationExclusions.Count; i++)
         {
             Vector4 e = regionLocationExclusions[i];
@@ -3233,6 +3266,7 @@ public class WorldGenerator : MonoBehaviour
 
     public bool IsInsideLocationFootprint(Vector3 worldPos, float extraClearance = 0f)
     {
+        if (InLocationTerritory(worldPos.x, worldPos.z, extraClearance)) return true;
         for (int i = 0; i < locationExclusions.Count; i++)
         {
             Vector4 e = locationExclusions[i];
@@ -3895,6 +3929,9 @@ public class WorldGenerator : MonoBehaviour
                 if (InBorderBand(wX, wZ)) continue;
                 if (terrain.terrainData.GetSteepness(px / mapW, pz / mapL) >= deadEndMaxSteepness) continue;
                 if (Vector3.Distance(candidate, spawnedTotemPos) <= 70f) continue;
+                // Nor inside or on the hill of a castle 400 m long, which the
+                // 70 m test above was never sized for.
+                if (InLocationTerritory(wX, wZ, 20f)) continue;
 
                 bool tooClose = false;
                 for (int k = 0; k < deadEndTargets.Count; k++)
@@ -3925,9 +3962,13 @@ public class WorldGenerator : MonoBehaviour
         _navHeight = null;
 
         bool[,] roadNetwork = new bool[gridW, gridL];
+        // A raised location's roads meet at its edge, not at its pivot inside
+        // the keep, and may not cross it (WorldGenerator.RaisedSite.cs).
+        Vector3 hubPos = _haveRoadHub ? _roadHub : spawnedTotemPos;
+        BuildRoadBlockMask(gridW, gridL, cellSize);
         Vector2Int totemGrid = new Vector2Int(
-            Mathf.Clamp(Mathf.RoundToInt((spawnedTotemPos.x - transform.position.x) / cellSize), 0, gridW - 1),
-            Mathf.Clamp(Mathf.RoundToInt((spawnedTotemPos.z - transform.position.z) / cellSize), 0, gridL - 1)
+            Mathf.Clamp(Mathf.RoundToInt((hubPos.x - transform.position.x) / cellSize), 0, gridW - 1),
+            Mathf.Clamp(Mathf.RoundToInt((hubPos.z - transform.position.z) / cellSize), 0, gridL - 1)
         );
 
         for (int x = -2; x <= 2; x++)
@@ -4178,6 +4219,8 @@ public class WorldGenerator : MonoBehaviour
                         if (dx * dx + dz * dz < e.w * e.w) { inForbiddenZone = true; break; }
                     }
                 }
+                // The castle itself — its slope is ordinary wooded hillside.
+                if (!inForbiddenZone && _locationRects.Count > 0 && InLocationRect(worldX, worldZ, 0f)) inForbiddenZone = true;
                 if (inForbiddenZone) continue;
 
                 // ==== COMPUTED WHEN SOMETHING IS ACTUALLY SPAWNED ====
@@ -5056,6 +5099,8 @@ public class WorldGenerator : MonoBehaviour
                 float need = e.w + settings.flattenRadius + 14f;
                 if (dx * dx + dz * dz < need * need) { onPlacedLocation = true; break; }
             }
+            if (!onPlacedLocation && InLocationTerritory(centerPos.x, centerPos.z, settings.flattenRadius + 14f))
+                onPlacedLocation = true;
             // Belt and braces for a location whose footprint never made it into
             // the list: the totem position itself is always known by now.
             if (!onPlacedLocation && spawnedTotemPos != Vector3.zero)
@@ -5390,6 +5435,10 @@ public class WorldGenerator : MonoBehaviour
                 {
                     float worldX = transform.position.x + px; float worldZ = transform.position.z + pz;
                     if (InBorderBand(worldX, worldZ)) continue;
+                    // The castle plateau is the flattest ground on the map, which
+                    // is exactly what this looks for — and then a road is built
+                    // from the cart, through the walls.
+                    if (InLocationTerritory(worldX, worldZ, 15f)) continue;
                     float worldY = terrain.SampleHeight(new Vector3(worldX, 0, worldZ)) + transform.position.y;
                     if (worldY <= absoluteWaterHeight + 2f) continue;
                     Vector3 spawnPos = new Vector3(worldX, worldY, worldZ);
@@ -5825,6 +5874,7 @@ public class WorldGenerator : MonoBehaviour
                 int nIdx = nx * gridL + nz;
                 if (_aStamp[nIdx] == -_aRun) continue;                  // already expanded
                 if (_navHeight[nIdx] < absWaterH + 0.5f) continue;      // deep water
+                if (_navBlocked != null && _navBlocked[nIdx]) continue; // inside a castle
                 float steepness = _navSteep[nIdx];
                 if (steepness > maxSteep) continue;                     // sheer cliff
 
@@ -6348,6 +6398,7 @@ public class WorldGenerator : MonoBehaviour
                             float r = e.w + 8f;
                             if (dx * dx + dz * dz < r * r) { tooNearEvent = true; break; }
                         }
+                        if (!tooNearEvent && InLocationTerritory(spawnPos.x, spawnPos.z, 8f)) tooNearEvent = true;
                     }
                     if (tooNearEvent) continue;
                     // Same rock/obstacle guard as the dead-end tips — no more

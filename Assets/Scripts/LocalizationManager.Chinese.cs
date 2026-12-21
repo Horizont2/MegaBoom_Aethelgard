@@ -775,7 +775,6 @@ public static partial class LocalizationManager
         Zh("Hold {0}", "按住 {0}");
         Zh("Hollow Siege / Aethelgard", "Hollow Siege / 艾瑟加德");
         Zh("Homestead", "安家落户");
-        Zh("Horizont Studio", "Horizont Studio");
         Zh("How far from the camera shadows are rendered, in metres.", "以镜头为起点的阴影渲染距离（单位：米）。");
         Zh("How large subtitle text is rendered.", "字幕文字的显示大小。");
         Zh("Howling Valley", "嚎叫山谷");
@@ -1743,6 +1742,5 @@ public static partial class LocalizationManager
         Zh("[TIP] You can't kill them! Dash with SHIFT and reach the Extraction Point!",
            "[提示] 你打不过它们！按 SHIFT 冲刺，赶到撤离点！");
         Zh("© 2026 Horizon Games. All rights reserved.", "© 2026 Horizon Games。保留所有权利。");
-        Zh("© 2026 Horizont Studio. All rights reserved.", "© 2026 Horizont Studio。保留所有权利。");
     }
 }

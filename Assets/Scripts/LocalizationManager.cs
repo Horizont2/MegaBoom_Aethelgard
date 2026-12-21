@@ -2354,13 +2354,11 @@ public static partial class LocalizationManager
              "Cisi zwiadowcy z pogranicznych lasów. Wyniszczający wobec bezpancernych rekrutów, wyznaczają tempo każdej zasadzki.");
 
         // Credits body prose lines
-        Add5("Horizont Studio",                                     "Студия Horizont","Estudio Horizont","Horizont Studio","Studio Horizont","Studio Horizont");
         Add5("Hollow Siege / Aethelgard",                           "Hollow Siege / Этельгард","Hollow Siege / Aethelgard","Hollow Siege / Aethelgard","Hollow Siege / Aethelgard","Hollow Siege / Aethelgard");
         Add5("Game Design, Programming, Level Design",              "Гейм-дизайн, программирование, дизайн уровней","Diseño de juego, programación, diseño de niveles","Spieldesign, Programmierung, Leveldesign","Design de jeu, programmation, level design","Projektowanie gier, programowanie, projektowanie poziomów");
         Add5("3D Models & Environment",                             "3D-модели и окружение","Modelos 3D y entorno","3D-Modelle & Umgebung","Modèles 3D et environnement","Modele 3D i otoczenie");
         Add5("FMOD Studio by Firelight Technologies",               "FMOD Studio от Firelight Technologies","FMOD Studio de Firelight Technologies","FMOD Studio von Firelight Technologies","FMOD Studio par Firelight Technologies","FMOD Studio od Firelight Technologies");
         Add5("English · Ukrainian",                                 "Английский · Украинский","Inglés · Ucraniano","Englisch · Ukrainisch","Anglais · Ukrainien","Angielski · Ukraiński");
-        Add5("© 2026 Horizont Studio. All rights reserved.",        "© 2026 Студия Horizont. Все права защищены.","© 2026 Estudio Horizont. Todos los derechos reservados.","© 2026 Horizont Studio. Alle Rechte vorbehalten.","© 2026 Studio Horizont. Tous droits réservés.","© 2026 Studio Horizont. Wszelkie prawa zastrzeżone.");
 
         // Credits headers
         Add5("CREDITS_HEADER_STUDIO",       "СТУДИЯ",         "ESTUDIO",         "STUDIO",             "STUDIO",              "STUDIO");
@@ -3708,13 +3706,11 @@ public static partial class LocalizationManager
         AddSelf("+20% Diamond Gain",                                                  "+20% приросту діамантів");
 
         // === Credits body (prose lines shown between headers) ===
-        AddSelf("Horizont Studio",                                          "Студія Horizont");
         AddSelf("Hollow Siege / Aethelgard",                                "Hollow Siege / Етельгард");
         AddSelf("Game Design, Programming, Level Design",                   "Гейм-дизайн, програмування, дизайн рівнів");
         AddSelf("3D Models & Environment",                                  "3D-моделі та оточення");
         AddSelf("FMOD Studio by Firelight Technologies",                    "FMOD Studio від Firelight Technologies");
         AddSelf("English · Ukrainian",                                      "Англійська · Українська");
-        AddSelf("© 2026 Horizont Studio. All rights reserved.",             "© 2026 Студія Horizont. Всі права захищено.");
 
         // === Compass cardinals (MapAAAEnhancer rose) ===
         Add("COMPASS_N", "N", "Пн");
