@@ -36168,7 +36168,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: e6dac06ce5df0544ca2de1961297d7d7, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RegionTotem
-  anchorPrefab: {fileID: 282707101218145487, guid: 7b7fcd0fb32f4832be42a99ad2aee413, type: 3}
 --- !u!4 &5245031521301026906 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 205597255962191468, guid: 39c6c4756884a1247a65c4b8ec68e19b, type: 3}
