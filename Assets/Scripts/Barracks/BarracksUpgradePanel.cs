@@ -390,10 +390,7 @@ public class BarracksUpgradePanel : MonoBehaviour
             var row = go.GetComponent<BarracksHireRow>();
             if (row == null) row = go.AddComponent<BarracksHireRow>();
 
-            // Визначаємо портрет за індексом юніта (0=Militia, 1=Ranger, 2=Knight)
-            Sprite customPortrait = i == 0 ? portraitMilitia : (i == 1 ? portraitRanger : portraitKnight);
-
-            row.Bind(data, r, hostLevel, customPortrait);
+            row.Bind(data, r, hostLevel, PortraitFor(data.unitID));
         }
     }
 
@@ -414,9 +411,25 @@ public class BarracksUpgradePanel : MonoBehaviour
             var row = go.GetComponent<BarracksUpgradeUnitRow>();
             if (row == null) row = go.AddComponent<BarracksUpgradeUnitRow>();
 
-            Sprite customPortrait = i == 0 ? portraitMilitia : (i == 1 ? portraitRanger : portraitKnight);
+            row.Bind(data, r, this, PortraitFor(data.unitID));
+        }
+    }
 
-            row.Bind(data, r, this, customPortrait);
+    // ==== BY WHO THE UNIT IS, NOT WHERE IT IS IN THE LIST ====
+    //
+    // The portrait was picked by row number on the assumption that the
+    // catalogue runs militia, ranger, knight. It runs knight, militia, ranger,
+    // so the knight wore the militiaman's bear hat, the militia the ranger's
+    // hood and the ranger the knight's helm. The deployment panel already
+    // chose by unit id; this does the same.
+    private Sprite PortraitFor(string unitID)
+    {
+        switch (unitID)
+        {
+            case "militia": return portraitMilitia;
+            case "ranger":  return portraitRanger;
+            case "knight":  return portraitKnight;
+            default:        return null;    // the row falls back to the unit's own icon
         }
     }
 

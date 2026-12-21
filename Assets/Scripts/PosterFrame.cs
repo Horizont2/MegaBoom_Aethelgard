@@ -187,8 +187,11 @@ public static class PosterFrame
     {
         yield return new WaitForEndOfFrame();
 
-        int ss = Mathf.Clamp(supersample, 1, 4);
-        Texture2D raw = ScreenCapture.CaptureScreenshotAsTexture(ss);
+        // At the Game view's own size. A supersampled screen capture renders in
+        // tiles that Screen Space - Overlay canvases do not follow, so the
+        // minimap shifted and full-screen vignettes covered only part of the
+        // shot. The clean grab is the supersampled one; this one is the screen.
+        Texture2D raw = ScreenCapture.CaptureScreenshotAsTexture(1);
         if (raw == null)
         {
             Debug.LogWarning("[PosterFrame] The screen capture came back empty.");

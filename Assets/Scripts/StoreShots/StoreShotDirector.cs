@@ -140,6 +140,8 @@ public partial class StoreShotDirector : MonoBehaviour
 
     private void Finish()
     {
+        if (!string.IsNullOrEmpty(StoreShotCapture.LastWarning)) Log("NOTE    " + StoreShotCapture.LastWarning);
+        StoreShotCapture.LastWarning = null;
         Log($"--- {_session.id} done");
         UnityEditor.SessionState.SetString(StoreShotPlan.DoneKey, _session.id);
         Time.timeScale = 1f;
@@ -222,6 +224,48 @@ public partial class StoreShotDirector : MonoBehaviour
         EnemyAI.GlobalFreeze = false;
         ShowHero(true);
         if (DialogueChoices.IsOpen) DialogueChoices.Close();
+        Unquiet();
+    }
+
+    // ==== NOTHING ELSE POPS UP OVER A PANEL SHOT ====
+    //
+    // A panel shot is the panel and the game behind it. A pickup line, a
+    // toast, the interaction prompt, an attack cue from a wind-up that was in
+    // progress or the region's title card arriving on top of it is a shot
+    // that has to be taken again. They are cleared or hidden for the shot and
+    // given back afterwards.
+    private readonly List<Canvas> _quieted = new List<Canvas>();
+
+    private void Quiet()
+    {
+        var hud = GlobalHUD.Instance;
+        if (hud != null)
+        {
+            hud.HidePrompt();
+            try { CallPrivate(hud, "ClearAllPickupPopups"); } catch (Exception) { }
+        }
+        void Hide(Component c)
+        {
+            if (c == null) return;
+            var canvas = c.GetComponentInParent<Canvas>();
+            if (canvas == null || !canvas.enabled) return;
+            canvas = canvas.rootCanvas;
+            // Never the HUD itself: only overlays that live on canvases of their own.
+            if (hud != null && canvas.transform == hud.transform.root) return;
+            canvas.enabled = false;
+            _quieted.Add(canvas);
+        }
+        foreach (var c in Object.FindObjectsByType<ParryCue>(FindObjectsSortMode.None)) Hide(c);
+        foreach (var c in Object.FindObjectsByType<CinematicTitleUI>(FindObjectsSortMode.None)) Hide(c);
+        if (TutorialHints.Instance != null) Hide(TutorialHints.Instance);
+        if (ThreatUI.Instance != null && ThreatUI.Instance.threatIndicatorImage != null)
+            ThreatUI.Instance.threatIndicatorImage.color = new Color(1f, 0f, 0f, 0f);
+    }
+
+    private void Unquiet()
+    {
+        foreach (var c in _quieted) if (c != null) c.enabled = true;
+        _quieted.Clear();
     }
 
     // ================================================================ waiting
@@ -254,7 +298,10 @@ public partial class StoreShotDirector : MonoBehaviour
     private IEnumerator Clip(string name, float seconds, bool withInterface, Action<float> perFrame)
     {
         if (!WantClips) yield break;
-        yield return StoreShotCapture.Clip(name, _cam, seconds, withInterface, perFrame);
+        _filming = true;
+        _sightDist = float.MaxValue;
+        try { yield return StoreShotCapture.Clip(name, _cam, seconds, withInterface, perFrame); }
+        finally { _filming = false; }
     }
 
     // ================================================================ the lens
@@ -323,14 +370,62 @@ public partial class StoreShotDirector : MonoBehaviour
         if (DistanceOptimizer.Instance != null && Hero != null) DistanceOptimizer.Instance.player = Hero.transform;
     }
 
-    private void Place(Vector3 pos, Vector3 lookAt, float fov)
+    // ==== THE LENS NEVER GOES UNDER THE GROUND OR BEHIND A TREE ====
+    //
+    // An orbit or an over-the-shoulder pose is worked out as if the ground were
+    // flat. On a slope the point behind the hero is inside the hill, and the
+    // shot was a view of the terrain from underneath; between trees it was a
+    // trunk filling the frame. Every pose goes through the same checks: at
+    // least a man's height over the ground, out of any rock or wall, and, when
+    // it looks at something, with nothing solid between it and that thing -
+    // drawn in along the sightline if there is.
+    private bool _filming;
+    private float _sightDist = float.MaxValue;
+
+    private static int SolidMask =>
+        ~LayerMask.GetMask("Player", "Enemy", "UI", "Ignore Raycast", "MinimapOnly", "TransparentFX", "Water");
+
+    private static Vector3 KeepAboveGround(Vector3 p)
     {
-        Vector3 dir = lookAt - pos;
-        if (dir.sqrMagnitude < 0.0001f) dir = Vector3.forward;
-        Place(pos, Quaternion.LookRotation(dir.normalized, Vector3.up), fov);
+        float floor = TerrainY(p) + 1.1f;
+        if (p.y < floor) p.y = floor;
+        for (int i = 0; i < 16 && Physics.CheckSphere(p, 0.4f, SolidMask, QueryTriggerInteraction.Ignore); i++)
+            p.y += 0.5f;
+        return p;
     }
 
-    private void Place(Vector3 pos, Quaternion rot, float fov)
+    private Vector3 KeepInSight(Vector3 target, Vector3 cam)
+    {
+        Vector3 d = cam - target;
+        float dist = d.magnitude;
+        if (dist < 0.6f) return cam;
+        Vector3 dir = d / dist;
+        float safe = dist;
+        if (Physics.SphereCast(target, 0.25f, dir, out RaycastHit hit, dist, SolidMask, QueryTriggerInteraction.Ignore))
+            safe = Mathf.Max(1.6f, hit.distance - 0.3f);
+        if (_filming)
+        {
+            // In a clip: drawn in at once (never through the obstacle), eased
+            // back out, so the camera does not pump on every trunk it passes.
+            _sightDist = safe < _sightDist ? safe : Mathf.Lerp(_sightDist, safe, 0.06f);
+            safe = Mathf.Min(safe, _sightDist);
+        }
+        return target + dir * safe;
+    }
+
+    private void Place(Vector3 pos, Vector3 lookAt, float fov)
+    {
+        pos = KeepAboveGround(pos);
+        pos = KeepInSight(lookAt, pos);
+        pos = KeepAboveGround(pos);
+        Vector3 dir = lookAt - pos;
+        if (dir.sqrMagnitude < 0.0001f) dir = Vector3.forward;
+        PlaceRaw(pos, Quaternion.LookRotation(dir.normalized, Vector3.up), fov);
+    }
+
+    private void Place(Vector3 pos, Quaternion rot, float fov) => PlaceRaw(KeepAboveGround(pos), rot, fov);
+
+    private void PlaceRaw(Vector3 pos, Quaternion rot, float fov)
     {
         if (_cam == null) return;
         _cam.transform.SetPositionAndRotation(pos, rot);
@@ -459,6 +554,69 @@ public partial class StoreShotDirector : MonoBehaviour
             return hit.point.y;
         Terrain t = Terrain.activeTerrain;
         return t != null ? t.SampleHeight(p) + t.transform.position.y : p.y;
+    }
+
+    // ==== WHERE A FIGHT CAN BE SEEN ====
+    //
+    // The hero starts wherever the generator put him, and that was often a
+    // hillside between trees: the horde half hidden by trunks, the camera
+    // fighting the slope. A fight shot wants a flat, open clearing the game
+    // can walk on. Points around the start are scored on flatness (the ground
+    // nine metres out in eight directions), on trees within ten metres (the
+    // terrain's own instances, which have no GameObjects) and on anything
+    // solid standing within eight, and the best one is used.
+    private static Vector3 FindOpenGround(Vector3 near, float range)
+    {
+        Terrain t = Terrain.activeTerrain;
+        if (t == null || t.terrainData == null) return Walkable(near);
+        TerrainData td = t.terrainData;
+        Vector3 origin = t.transform.position, size = td.size;
+
+        var trees = new Dictionary<long, int>();
+        foreach (var ti in td.treeInstances)
+        {
+            Vector3 w = origin + Vector3.Scale(ti.position, size);
+            long key = ((long)Mathf.FloorToInt(w.x / 10f) << 32) ^ (uint)Mathf.FloorToInt(w.z / 10f);
+            trees[key] = trees.TryGetValue(key, out int n) ? n + 1 : 1;
+        }
+        int TreesNear(Vector3 p)
+        {
+            int cx = Mathf.FloorToInt(p.x / 10f), cz = Mathf.FloorToInt(p.z / 10f), sum = 0;
+            for (int x = cx - 1; x <= cx + 1; x++)
+                for (int z = cz - 1; z <= cz + 1; z++)
+                    if (trees.TryGetValue(((long)x << 32) ^ (uint)z, out int n)) sum += n;
+            return sum;
+        }
+
+        var hits = new Collider[32];
+        var rnd = new System.Random(5150);
+        float best = float.NegativeInfinity;
+        Vector3 bestP = Walkable(near);
+        for (int i = 0; i < 220; i++)
+        {
+            double a = rnd.NextDouble() * Math.PI * 2.0, r = range * Math.Sqrt(rnd.NextDouble());
+            Vector3 p = near + new Vector3((float)(Math.Cos(a) * r), 0f, (float)(Math.Sin(a) * r));
+            if (p.x < origin.x + 30f || p.z < origin.z + 30f || p.x > origin.x + size.x - 30f || p.z > origin.z + size.z - 30f) continue;
+            p.y = TerrainY(p);
+            if (!NavMesh.SamplePosition(p, out NavMeshHit nh, 3f, NavMesh.AllAreas)) continue;
+            p = nh.position;
+
+            float h0 = TerrainY(p), rough = 0f;
+            for (int k = 0; k < 8; k++)
+            {
+                float ang = k * Mathf.PI / 4f;
+                rough = Mathf.Max(rough, Mathf.Abs(TerrainY(p + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * 9f) - h0));
+            }
+            if (rough > 3f) continue;
+
+            int solid = 0;
+            int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * 1.5f, 8f, hits, SolidMask, QueryTriggerInteraction.Ignore);
+            for (int j = 0; j < n; j++) if (!(hits[j] is TerrainCollider)) solid++;
+
+            float score = -rough * 2f - TreesNear(p) * 3f - solid * 2f - (float)r * 0.01f;
+            if (score > best) { best = score; bestP = p; }
+        }
+        return bestP;
     }
 
     /// <summary>The nearest point the game itself could walk to, or `p` on the ground.</summary>

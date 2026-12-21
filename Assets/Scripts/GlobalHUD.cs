@@ -2267,6 +2267,33 @@ public class GlobalHUD : MonoBehaviour
         for (int i = activePickupPopups.Count - 1; i >= 0; i--)
             if (activePickupPopups[i] == null) activePickupPopups.RemoveAt(i);
         TickResourceToasts();
+        KeepPromptOffPanels();
+    }
+
+    // ==== A PROMPT DOES NOT BELONG ON TOP OF A PANEL ====
+    //
+    // "[E] Talk to Elias" stayed up when the notice board opened next to him,
+    // and sat across the board's own "Esc Close". The prompt is owned by
+    // whatever put it up, and that thing does not know a panel opened. So
+    // while a panel or the pause is up the prompt is held invisible, and it
+    // comes back afterwards if its owner still wants it (a HidePrompt in the
+    // meantime clears the message and it stays gone).
+    private bool _promptHeldByPanel;
+
+    private void KeepPromptOffPanels()
+    {
+        if (promptCanvasGroup == null) return;
+        bool panel = isPaused || NoticeBoardManager.IsAnyBoardOpen || BarracksUpgradePanel.IsOpen
+                     || DialogueChoices.IsOpen || PauseSceneController.IsPauseActive;
+        if (panel)
+        {
+            if (promptCanvasGroup.alpha > 0f) { promptCanvasGroup.alpha = 0f; _promptHeldByPanel = true; }
+        }
+        else if (_promptHeldByPanel)
+        {
+            _promptHeldByPanel = false;
+            if (!string.IsNullOrEmpty(currentPromptMessage)) promptCanvasGroup.alpha = 1f;
+        }
     }
 
 

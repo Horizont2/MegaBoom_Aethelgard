@@ -103,6 +103,7 @@ public class ParryCue : MonoBehaviour
         scaler.matchWidthOrHeight = 0.5f;
 
         var group = gameObject.AddComponent<CanvasGroup>();
+        _group = group;
         group.blocksRaycasts = false;
         group.interactable = false;
     }
@@ -162,8 +163,17 @@ public class ParryCue : MonoBehaviour
         _pool.Push(c);
     }
 
+    // ==== NOT OVER A PAUSED GAME ====
+    //
+    // This canvas sorts above almost everything, and a wind-up that was in
+    // progress when the game paused (the level-up cards, the pause menu) froze
+    // with its ring on screen - on top of the cards the player was choosing
+    // between. The cues are hidden while time stands still and come back with it.
+    private CanvasGroup _group;
+
     private void LateUpdate()
     {
+        if (_group != null) _group.alpha = Time.timeScale > 0.0001f ? 1f : 0f;
         if (_live.Count == 0) return;
 
         if (_player == null)

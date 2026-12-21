@@ -113,6 +113,12 @@ public class ThreatUI : MonoBehaviour
     {
         if (threatIndicatorImage == null) return;
 
+        // Hidden while the game is paused: a threat frozen mid wind-up pointed
+        // at its attacker straight across the level-up cards.
+        bool running = Time.timeScale > 0.0001f;
+        if (threatIndicatorImage.enabled != running) threatIndicatorImage.enabled = running;
+        if (!running) return;
+
         if (Time.time >= visibleUntil)
         {
             if (threatIndicatorImage.color.a > 0.001f)

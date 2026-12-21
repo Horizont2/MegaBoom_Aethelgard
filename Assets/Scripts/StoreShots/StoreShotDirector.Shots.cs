@@ -193,6 +193,7 @@ public partial class StoreShotDirector
         SetCampHour(15.5f);
         CampPose(0f);
         board.OpenBoard();
+        Quiet();
         yield return Seconds(3f);            // the papers fly in
         yield return Still("11_notice_board", true, false);
         board.CloseBoard();
@@ -204,6 +205,7 @@ public partial class StoreShotDirector
         var panel = Object.FindFirstObjectByType<BarracksUpgradePanel>(FindObjectsInactive.Include);
         if (panel == null) throw Skip("no barracks panel in the camp");
         panel.Open();
+        Quiet();
         yield return Seconds(1f);
         if (panel.tabHireButton != null) panel.tabHireButton.onClick.Invoke();
         yield return Seconds(1.2f);
@@ -249,6 +251,7 @@ public partial class StoreShotDirector
         // One with a totem: its panel shows the capture rewards and the boss.
         RegionUI pick = open.Find(r => r.myRegionData.regionTotemPrefab != null) ?? open[0];
         pick.OnPointerClick(null);
+        Quiet();
         yield return Seconds(2f);
         yield return Still("03_map_region", true, false);
     }
@@ -282,6 +285,7 @@ public partial class StoreShotDirector
 
         if (pick != null) { pick.OnPointerClick(null); yield return Seconds(1.5f); }
         panel.Open(region);
+        Quiet();
         yield return Seconds(2f);
         yield return Still("08_army_deploy", true, false);
         panel.Close();
@@ -360,7 +364,7 @@ public partial class StoreShotDirector
     private IEnumerator Horde()
     {
         var pc = Hero;
-        _arena = Walkable(pc.transform.position);
+        _arena = FindOpenGround(pc.transform.position, 220f);
         Teleport(pc, _arena, _arena + pc.transform.forward);
         // The Stack counter counts what stands within this radius; the horde
         // is staged a little wider than a real one so the number reads high.
@@ -408,6 +412,7 @@ public partial class StoreShotDirector
         if (CountAlive() < 12) RaiseHorde(pc.transform.position, 16, 3.5f, 9f, false);
         yield return Seconds(1.5f);
         lm.ShowMenu();
+        Quiet();
         yield return Seconds(1.8f);          // unscaled: the cards deal in while the world is held
         yield return StoreShotCapture.Still("09_level_up", _cam, true, false);
         try { CallPrivate(lm, "ResumeGame"); }
@@ -560,6 +565,7 @@ public partial class StoreShotDirector
         if (CallPrivate(m, "Trade", pc) is IEnumerator trade) m.StartCoroutine(trade);
         yield return Until(() => DialogueChoices.IsOpen, 6f);
         if (!DialogueChoices.IsOpen) throw Skip("the trade window did not open");
+        Quiet();
         yield return Seconds(2f);
         yield return Still("06_merchant");
         DialogueChoices.Close();
@@ -760,6 +766,7 @@ public partial class StoreShotDirector
         if (shop == null) throw Skip("no shop in this scene");
         yield return Seconds(2f);
         shop.OpenWeaponCategory(ItemCategory.Sword);
+        Quiet();
         yield return Seconds(2f);
         yield return Still("12_shop_weapons", true, false);
         shop.OpenArmorCategory(ArmorCategory.Chest);

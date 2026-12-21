@@ -12,9 +12,14 @@ using UnityEditor.Media;
 // TWO WAYS OF TAKING A FRAME
 //
 // With the interface (NAME.png): the screen as the player sees it, HUD and
-// panels included, captured at a multiple of the Game view and scaled down.
-// It is only as good as the Game view, which is why the menu sets the Game
-// view to 1920x1080 for the run.
+// panels included, captured at exactly the Game view's size. The menu sets the
+// Game view to 1920x1080 for the run, so that is the delivered size.
+//
+// NOT AT A MULTIPLE OF THE GAME VIEW. ScreenCapture's superSize renders the
+// frame in tiles, and Screen Space - Overlay canvases are not tiled with it:
+// the minimap came out shifted and full-screen vignettes covered a corner of
+// the picture. The interface is sharp at its own size; only the clean shots
+// are supersampled, and they go through the camera, not the screen.
 //
 // Clean (NAME_clean.png, and every clip without interface): the shot camera
 // is rendered straight into a texture at twice the delivered size, at exactly
@@ -74,16 +79,20 @@ public static class StoreShotCapture
         }
     }
 
+    /// <summary>Set when the Game view was smaller than the delivered size, so the shot was enlarged.</summary>
+    public static string LastWarning;
+
     private static void WriteScreen(string name)
     {
-        int ss = Mathf.Clamp(Mathf.CeilToInt(StillWidth * 2f / Mathf.Max(1, Screen.width)), 1, 4);
-        Texture2D raw = ScreenCapture.CaptureScreenshotAsTexture(ss);
+        Texture2D raw = ScreenCapture.CaptureScreenshotAsTexture(1);
         if (raw == null) { Debug.LogWarning("[StoreShots] The screen capture came back empty for " + name); return; }
         try
         {
             Color32[] src = raw.GetPixels32();
             int sw = raw.width, sh = raw.height;
             CropTo16x9(ref src, ref sw, ref sh);
+            if (sw < StillWidth)
+                LastWarning = $"the Game view was {raw.width}x{raw.height}, so the interface shots are enlarged - set it to 1920x1080";
             Save(PosterFrame.Downscale(src, sw, sh, StillWidth, StillHeight), name);
         }
         finally { Object.Destroy(raw); }
@@ -186,7 +195,15 @@ public static class StoreShotCapture
         if (!withInterface) HideInterface();
         if (cam == null) cam = PosterFrame.Shooting();
 
-        var small = new RenderTexture(ClipWidth, ClipHeight, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
+        // With the interface the source is a screen capture, whose bytes are
+        // already sRGB but whose texture is not flagged so. Shrinking it into
+        // an sRGB target would encode it a second time and wash the clip out
+        // (the same thing PosterFrame's framed grab once did), so that path
+        // goes into a linear target that stores the bytes as they are. The
+        // clean path renders the camera into an sRGB target and comes back out
+        // of one, which is a matched pair.
+        var small = new RenderTexture(ClipWidth, ClipHeight, 0, RenderTextureFormat.ARGB32,
+            withInterface ? RenderTextureReadWrite.Linear : RenderTextureReadWrite.sRGB);
         // Clean clips are rendered at twice the size and halved, which is a
         // 2x2 box filter on the GPU: no shimmer on the foliage.
         RenderTexture big = withInterface ? null
