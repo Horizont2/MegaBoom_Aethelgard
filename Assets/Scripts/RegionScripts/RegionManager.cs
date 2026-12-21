@@ -493,6 +493,9 @@ public partial class RegionManager : MonoBehaviour
 
         if (_rewardsGranted) return;
         _rewardsGranted = true;
+        // Region diamonds count towards "Hoarder's Gaze" like the ones picked up.
+        if (currentRegion.diamondReward > 0)
+            AchievementManager.Notify(AchievementManager.Tracker.DiamondsEarned, currentRegion.diamondReward);
 
         if (ResourceManager.Instance != null)
         {

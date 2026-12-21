@@ -81,16 +81,37 @@ public static class RunSession
     // Increment helpers (fluent-ish). Each is a one-liner at call sites
     // so gameplay code doesn't have to remember whether the run is
     // active — no-ops until Begin() is called.
+    // ==== THE ACHIEVEMENTS WERE NEVER TOLD ====
+    // Six of the twelve in-game achievements (first kill, level 10 and 25,
+    // first boss, 10 perfect dodges, 5000 diamonds) watch trackers nothing
+    // ever reported, so the "x/12" in the settings could never pass 6. These
+    // four calls are where every kill, level-up, perfect dodge and diamond
+    // pickup already passes, so they report here — before the run gate,
+    // because an achievement counts whether or not a run summary is open.
     public static void AddKill(bool isElite = false, bool isBoss = false)
     {
+        AchievementManager.Notify(AchievementManager.Tracker.EnemyKilled, 1);
+        if (isBoss) AchievementManager.Notify(AchievementManager.Tracker.BossSlain, 1);
         if (!s_active) return;
         Kills++;
         if (isElite) Elites++;
         if (isBoss)  Bosses++;
     }
-    public static void AddDiamonds(int n)     { if (s_active && n > 0) DiamondsEarned += n; }
-    public static void AddLevelUp(int newLevel = 0) { if (!s_active) return; LevelUps++; if (newLevel > MaxLevelReached) MaxLevelReached = newLevel; }
-    public static void AddPerfectDodge()      { if (s_active) PerfectDodges++; }
+    public static void AddDiamonds(int n)
+    {
+        if (n > 0) AchievementManager.Notify(AchievementManager.Tracker.DiamondsEarned, n);
+        if (s_active && n > 0) DiamondsEarned += n;
+    }
+    public static void AddLevelUp(int newLevel = 0)
+    {
+        if (newLevel > 0) AchievementManager.Notify(AchievementManager.Tracker.PlayerLevel, newLevel);
+        if (!s_active) return; LevelUps++; if (newLevel > MaxLevelReached) MaxLevelReached = newLevel;
+    }
+    public static void AddPerfectDodge()
+    {
+        AchievementManager.Notify(AchievementManager.Tracker.PerfectDodge, 1);
+        if (s_active) PerfectDodges++;
+    }
     public static void AddRegion()            { if (s_active) RegionsConquered++; }
     public static void AddMission()           { if (s_active) MissionsCompleted++; }
     public static void AddScroll()            { if (s_active) ScrollsFound++; }

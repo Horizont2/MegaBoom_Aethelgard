@@ -75,15 +75,19 @@ public static class AchievementManager
         }
         PlayerPrefs.SetInt(counterKey, next);
 
+        bool unlockedAny = false;
         for (int i = 0; i < s_defs.Length; i++)
         {
             AchDef d = s_defs[i];
             if (d.tracker != tracker) continue;
             if (IsUnlocked(d.id)) continue;
-            if (next >= d.threshold) Unlock(d);
+            if (next >= d.threshold) { Unlock(d); unlockedAny = true; }
         }
 
-        PlayerPrefs.Save();
+        // Written to disk only when something unlocked. This runs on every
+        // kill now, and PlayerPrefs.Save on each one would stall a horde
+        // fight; the counters ride along with the next save the game makes.
+        if (unlockedAny) PlayerPrefs.Save();
     }
 
     public static bool IsUnlocked(string id) => PlayerPrefs.GetInt(UnlockedPrefix + id, 0) == 1;

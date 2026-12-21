@@ -155,7 +155,7 @@ public class MercenaryCampaignManager : MonoBehaviour
             outboundDuration = outbound,
             battleDuration = 6f,
             returnDuration = ret,
-            cachedEnemyStrength = region.enemyStrength,
+            cachedEnemyStrength = region.EffectiveEnemyStrength,   // includes the Eternal Return cycle
             cachedRewardOnWin = region.autoBattleDiamondReward,
             guaranteedWin = NextDeployIsGuaranteed,
         };

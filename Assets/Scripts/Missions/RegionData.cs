@@ -61,6 +61,11 @@ public class RegionData : ScriptableObject
     public RegionCombatMode combatMode = RegionCombatMode.Auto;
     [Tooltip("Гарнізонна сила регіону — база для розрахунку авто-битви найманців. Використовується тільки коли гравець посилає армію (MercenaryAutoBattle або Auto без тотема).")]
     public int enemyStrength = 200;
+
+    // Strength a mercenary army actually faces: the authored value times the
+    // Eternal Return cycle's multiplier (+25% per cycle), the same one enemies
+    // and bosses take in a hand-played region.
+    public int EffectiveEnemyStrength => Mathf.RoundToInt(enemyStrength * SaveSlotManager.EnemyScalingMultiplier());
     [Tooltip("Скільки діамантів гравець отримає за перемогу авто-битви найманців.")]
     public int autoBattleDiamondReward = 15;
 

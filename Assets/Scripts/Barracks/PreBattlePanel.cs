@@ -127,8 +127,8 @@ public class PreBattlePanel : MonoBehaviour
 
         if (titleText != null) titleText.text = LocalizationManager.Tr("MERC_ARMY_DEPLOYMENT");
         if (regionNameText != null) regionNameText.text = LocalizationManager.Tr(region.regionName).ToUpper();
-        if (enemyStrengthText != null) enemyStrengthText.text = LocalizationManager.Tr("MERC_ENEMY_STRENGTH", region.enemyStrength);
-        if (enemyPowerText != null) enemyPowerText.text = LocalizationManager.Tr("MERC_ENEMY_POWER", $"<b><color=#E88C80>{region.enemyStrength}</color></b>");
+        if (enemyStrengthText != null) enemyStrengthText.text = LocalizationManager.Tr("MERC_ENEMY_STRENGTH", region.EffectiveEnemyStrength);
+        if (enemyPowerText != null) enemyPowerText.text = LocalizationManager.Tr("MERC_ENEMY_POWER", $"<b><color=#E88C80>{region.EffectiveEnemyStrength}</color></b>");
 
         RefreshBarracksPips();
 
@@ -422,7 +422,7 @@ public class PreBattlePanel : MonoBehaviour
         var preview = BattleResolver.Preview(
             chosen,
             new List<MercenaryUnitData>(roster.catalogue),
-            currentRegion.enemyStrength,
+            currentRegion.EffectiveEnemyStrength,
             currentTactic,
             currentRegion.autoBattleDiamondReward
         );
@@ -442,7 +442,7 @@ public class PreBattlePanel : MonoBehaviour
         if (preview.totalArmyScore > 0)
         {
             // Mirror BattleResolver.Resolve exactly — 1.2× ceiling.
-            float baseWin = 1f - (float)currentRegion.enemyStrength / (preview.totalArmyScore * 1.2f);
+            float baseWin = 1f - (float)currentRegion.EffectiveEnemyStrength / (preview.totalArmyScore * 1.2f);
             baseWin += BattleResolver.TacticWinChanceBonus(currentTactic);
             winPct = Mathf.Clamp(baseWin, 0.05f, 0.95f);
         }
