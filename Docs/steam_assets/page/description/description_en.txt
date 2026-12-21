@@ -4,8 +4,8 @@
 Aethelgard has fallen. From the Old Lumberyard to the Throne Room, twenty-four regions stand under the dead, each one held by a totem that has to be broken by hand. Take them back in whatever order you dare — the map does not care where you start, only whether you survive what you walked into.
 >>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
 
->>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Never the same land twice — Forest, desert and winter, built from a seed) <<<
-Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, desert and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Never the same land twice — Forest, autumn and winter, built from a seed) <<<
+Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, autumn and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
 >>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
 
 >>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Fight close, fight honestly — Block, parry, dodge — and build the Stack) <<<

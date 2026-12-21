@@ -2423,7 +2423,7 @@ public static class LocalizationManager
         Add5("Citadel Outskirts",  "Окраины Цитадели",        "Afueras de la Ciudadela","Zitadellen-Vororte",   "Faubourgs de la Citadelle","Przedmieścia Cytadeli");
         Add5("Cursed Swampland",   "Проклятые Топи",          "Ciénaga Maldita",       "Verfluchte Sumpflande", "Marais Maudit",         "Przeklęte Bagna");
         Add5("Deadman's Gorge",    "Ущелье Мертвеца",         "Garganta del Muerto",   "Totmannschlucht",       "Gorge du Mort",         "Wąwóz Umarłego");
-        Add5("Desolate Tundra",    "Опустошённая Тундра",     "Tundra Desolada",       "Verlassene Tundra",     "Toundra Désolée",       "Pustynna Tundra");
+        Add5("Desolate Tundra",    "Опустошённая Тундра",     "Tundra Desolada",       "Verlassene Tundra",     "Toundra Désolée",       "Opustoszała Tundra");
         Add5("Forgotten Shrine",   "Забытая Святыня",         "Santuario Olvidado",    "Vergessener Schrein",   "Sanctuaire Oublié",     "Zapomniana Kapliczka");
         Add5("Gates of Ruin",      "Врата Разрухи",           "Puertas de la Ruina",   "Tore des Ruins",        "Portes de la Ruine",    "Bramy Ruiny");
         Add5("Howling Valley",     "Воющая Долина",           "Valle Aullador",        "Heulendes Tal",         "Vallée Hurlante",       "Wyjąca Dolina");
@@ -2882,12 +2882,12 @@ public static class LocalizationManager
              "Elias: Das Alchemielabor ist fertig. Die Reagenzien enthüllten verblasste Tinte.",
              "Elias : Le laboratoire alchimique est prêt. Les réactifs ont révélé l'encre effacée.",
              "Elias: Laboratorium alchemiczne gotowe. Odczynniki ujawniły wyblakły atrament.");
-        Add5("Elias: The Southern Wastes are now open to you. But beware, the heat is the least of your worries there.",
-             "Элиас: Южные Пустоши открыты тебе. Но берегись — жара — меньшая из твоих забот.",
-             "Elias: Los Yermos del Sur están abiertos. Pero cuidado, el calor es la menor de tus preocupaciones.",
-             "Elias: Die Südlichen Ödlande sind offen. Doch Hitze ist dort deine kleinste Sorge.",
-             "Elias : Les Landes du Sud sont ouvertes. Mais la chaleur y est le moindre de tes soucis.",
-             "Elias: Południowe Pustkowia są otwarte. Ale strzeż się — upał to najmniejsza z twoich trosk.");
+        Add5("Elias: The Autumn Vales are now open to you. The woods there have burned to rust, and the dust hides more than leaves.",
+             "Элиас: Осенние Долы теперь открыты. Леса там выгорели до ржавчины, а пыль прячет не только листья.",
+             "Elias: Los Valles Otoñales están abiertos. Allí los bosques se han vuelto óxido, y el polvo esconde algo más que hojas.",
+             "Elias: Die Herbsttäler sind nun offen. Die Wälder dort sind zu Rost verbrannt, und der Staub verbirgt mehr als Laub.",
+             "Elias : Les Vallons d'Automne te sont ouverts. Là-bas, les bois ont viré à la rouille, et la poussière cache plus que des feuilles.",
+             "Elias: Jesienne Doliny stoją przed tobą otworem. Lasy spłonęły tam na rdzawo, a pył skrywa coś więcej niż liście.");
         Add5("Elias: We are pushing them back. The Blight recedes where you walk.",
              "Элиас: Мы теснем их. Порча отступает там, где ты идёшь.",
              "Elias: Los estamos empujando. La Plaga retrocede por donde caminas.",
@@ -3403,8 +3403,8 @@ public static class LocalizationManager
             "Еліас: Я малював ті самі кордони, за які ти зараз проливаєш кров. Серце розривається дивитися на них зруйнованими.");
         AddSelf("Elias: The alchemical lab is complete. The reagents cleared the faded ink on the parchments.",
             "Еліас: Алхімічну лабораторію завершено. Реагенти проявили вицвіле чорнило на пергаментах.");
-        AddSelf("Elias: The Southern Wastes are now open to you. But beware, the heat is the least of your worries there.",
-            "Еліас: Південні Пустки тепер відкриті. Але стережися — спека — найменша з проблем там.");
+        AddSelf("Elias: The Autumn Vales are now open to you. The woods there have burned to rust, and the dust hides more than leaves.",
+            "Еліас: Осінні Доли тепер відкриті. Ліси там згоріли до іржі, а пил ховає не лише листя.");
         AddSelf("Elias: We are pushing them back. The Blight recedes where you walk.",
             "Еліас: Ми відтісняємо їх назад. Порча відступає там, де ти йдеш.");
         AddSelf("Elias: But the deeper you go into the Wastes, the older the magic gets. Do not underestimate them.",

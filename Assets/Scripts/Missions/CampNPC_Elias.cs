@@ -323,7 +323,7 @@ public class CampNPC_Elias : MonoBehaviour
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: The alchemical lab is complete. The reagents cleared the faded ink on the parchments.", 4.5f));
-            yield return StartCoroutine(ShowSubtitle("Elias: The Southern Wastes are now open to you. But beware, the heat is the least of your worries there.", 4.5f));
+            yield return StartCoroutine(ShowSubtitle("Elias: The Autumn Vales are now open to you. The woods there have burned to rust, and the dust hides more than leaves.", 4.5f));
             PlayerPrefs.SetInt("Elias_DesertBuilt", 1);
         }
         else if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0 && !PutOff("Elias_Lore3"))

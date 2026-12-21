@@ -4,8 +4,8 @@
 Aethelgard est tombé. De la Vieille Scierie à la Salle du Trône, vingt-quatre régions sont aux mains des morts, chacune tenue par un totem qu'il faudra briser de tes propres mains. Reprends-les dans l'ordre que tu oses : la carte se moque de l'endroit où tu commences, seule compte ta survie face à ce que tu as provoqué.
 >>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
 
->>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Jamais deux fois la même terre — Forêt, désert et hiver, nés d'une graine) <<<
-Chaque région est générée à partir d'une graine dès que tu y entres : relief, routes, rivières, forêts, ruines et lieux qui méritent d'être trouvés. Trois biomes — forêt, désert et hiver — décident de ce qui y pousse et de ce qui t'y chasse. Une région conquise garde sa graine : la terre pour laquelle tu t'es battu reste la même quand tu y reviens.
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Jamais deux fois la même terre — Forêt, automne et hiver, nés d'une graine) <<<
+Chaque région est générée à partir d'une graine dès que tu y entres : relief, routes, rivières, forêts, ruines et lieux qui méritent d'être trouvés. Trois biomes — forêt, automne et hiver — décident de ce qui y pousse et de ce qui t'y chasse. Une région conquise garde sa graine : la terre pour laquelle tu t'es battu reste la même quand tu y reviens.
 >>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
 
 >>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Combats de près, et loyalement — Bloque, pare, esquive — et fais grimper la Pile) <<<

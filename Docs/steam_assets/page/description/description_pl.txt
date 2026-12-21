@@ -4,8 +4,8 @@
 Aethelgard upadł. Od Starego Tartaku po Salę Tronową dwadzieścia cztery regiony należą do umarłych, a każdy trzyma totem, który trzeba rozbić własnymi rękami. Odbijaj je w dowolnej kolejności — mapie jest obojętne, gdzie zaczniesz; liczy się tylko, czy przeżyjesz to, w co się wpakowałeś.
 >>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
 
->>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nigdy ta sama ziemia — Las, pustynia i zima, zrodzone z ziarna) <<<
-Każdy region generuje się z ziarna w chwili, gdy do niego wchodzisz: teren, drogi, rzeki, lasy, ruiny i miejsca warte odnalezienia. Trzy biomy — las, pustynia i zima — decydują, co tam rośnie i co na ciebie poluje. Zdobyty region zachowuje swoje ziarno, więc ziemia, o którą walczyłeś, pozostaje ta sama, gdy wracasz.
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nigdy ta sama ziemia — Las, jesień i zima, zrodzone z ziarna) <<<
+Każdy region generuje się z ziarna w chwili, gdy do niego wchodzisz: teren, drogi, rzeki, lasy, ruiny i miejsca warte odnalezienia. Trzy biomy — las, jesień i zima — decydują, co tam rośnie i co na ciebie poluje. Zdobyty region zachowuje swoje ziarno, więc ziemia, o którą walczyłeś, pozostaje ta sama, gdy wracasz.
 >>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
 
 >>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Walcz z bliska i uczciwie — Blok, parowanie, unik — i rośnie Stos) <<<

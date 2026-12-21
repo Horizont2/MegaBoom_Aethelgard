@@ -4,8 +4,8 @@
 Aethelgard ha caído. Del Aserradero Viejo a la Sala del Trono, veinticuatro regiones están en manos de los muertos, y cada una la sostiene un tótem que tendrás que romper con tus propias manos. Recupéralas en el orden que te atrevas: al mapa no le importa dónde empieces, solo si sobrevives a aquello en lo que te has metido.
 >>> ВСТАВИТИ КЛІП: clip_totem.mp4 <<<
 
->>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nunca dos veces la misma tierra — Bosque, desierto e invierno, nacidos de una semilla) <<<
-Cada región se genera a partir de una semilla en el momento en que entras: terreno, caminos, ríos, bosques, ruinas y los lugares que vale la pena encontrar. Tres biomas —bosque, desierto e invierno— deciden qué crece allí y qué te da caza. Una región conquistada conserva su semilla, así que la tierra por la que luchaste sigue siendo la misma cuando vuelves.
+>>> ВСТАВИТИ БАНЕР: група «Header — land» (alt-текст: Nunca dos veces la misma tierra — Bosque, otoño e invierno, nacidos de una semilla) <<<
+Cada región se genera a partir de una semilla en el momento en que entras: terreno, caminos, ríos, bosques, ruinas y los lugares que vale la pena encontrar. Tres biomas —bosque, otoño e invierno— deciden qué crece allí y qué te da caza. Una región conquistada conserva su semilla, así que la tierra por la que luchaste sigue siendo la misma cuando vuelves.
 >>> ВСТАВИТИ КЛІП: clip_flyover_winter.mp4 <<<
 
 >>> ВСТАВИТИ БАНЕР: група «Header — fight» (alt-текст: Lucha de cerca, y lucha limpio — Bloquea, para, esquiva… y haz crecer la Pila) <<<
