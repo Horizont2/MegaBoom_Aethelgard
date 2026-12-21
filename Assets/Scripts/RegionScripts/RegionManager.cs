@@ -461,8 +461,13 @@ public class RegionManager : MonoBehaviour
         PlayerPrefs.SetInt("AutoOpenMap", 1);
         if (!wasAlreadyConquered)
         {
-            PlayerPrefs.SetInt("TotalConqueredRegions", PlayerPrefs.GetInt("TotalConqueredRegions", 0) + 1);
+            int newCount = PlayerPrefs.GetInt("TotalConqueredRegions", 0) + 1;
+            PlayerPrefs.SetInt("TotalConqueredRegions", newCount);
             RegionCapture.Mark(currentRegion.regionID);   // the map plays the capture once
+            // Achievements and, for the Throne Room, the ending. A hand-played
+            // win used to count for neither (ConquestMilestones).
+            try { ConquestMilestones.OnNewlyConquered(currentRegion, newCount); }
+            catch (System.Exception e) { Debug.LogError("[RegionManager] Conquest milestones threw: " + e); }
         }
         PlayerPrefs.Save();
 

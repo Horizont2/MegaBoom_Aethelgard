@@ -336,15 +336,22 @@ public class MercenaryCampaignManager : MonoBehaviour
                 }
                 else
                 {
+                    // Counted once: a region that was already ours must not
+                    // bump the campaign counter a second time.
+                    bool alreadyOurs = PlayerPrefs.GetInt("RegionState_" + region.regionID, 0) == (int)RegionState.Conquered;
                     region.currentState = RegionState.Conquered;
                     region.isNewlyUnlocked = true;
                     // Same PlayerPrefs key format MapProgressionManager uses.
                     PlayerPrefs.SetInt("RegionState_" + region.regionID, (int)RegionState.Conquered);
-                    RegionCapture.Mark(region.regionID);   // the map plays the capture once
-                    // Bump the total-conquered counter that dialogue triggers
-                    // (Elias lore beats) key off.
-                    int currentConquered = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
-                    PlayerPrefs.SetInt("TotalConqueredRegions", currentConquered + 1);
+                    if (!alreadyOurs)
+                    {
+                        RegionCapture.Mark(region.regionID);   // the map plays the capture once
+                        // Bump the total-conquered counter that dialogue triggers
+                        // (Elias lore beats) key off.
+                        int currentConquered = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
+                        PlayerPrefs.SetInt("TotalConqueredRegions", currentConquered + 1);
+                        ConquestMilestones.OnNewlyConquered(region, currentConquered + 1);
+                    }
                     // Pre-unlock neighbours so they're Available when the
                     // player opens the map next — MapProgressionManager will
                     // re-run SyncMapStatesWithSaves and pick these up.

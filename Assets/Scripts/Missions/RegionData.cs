@@ -84,6 +84,8 @@ public class RegionData : ScriptableObject
     public GameObject regionTotemPrefab;
     [Tooltip("Vertical nudge (metres) applied to this region's location prefab after it is placed on the ground. Use it to fix prefabs whose pivot is not at their base — positive lifts up, negative sinks down. Leave 0 if the prefab pivot is authored at ground level.")]
     public float locationYOffset = 0f;
+    [Tooltip("The last region of the campaign. Taking it by hand plays the ending (VictoryEndingSequence).")]
+    public bool isFinalRegion = false;
     [Tooltip("������ ����, �� ������������ �� ��� ��������� ������")]
     public GameObject[] regionBossPrefabs;
     [Tooltip("Extra capture LOCATIONS beyond the main totem. When > 0, that many " +

@@ -32,6 +32,7 @@ MonoBehaviour:
   autoBattleDiamondReward: 2500
   regionTotemPrefab: {fileID: 8880581433793355739, guid: b02c650d96056eb429ab005ac44abf35, type: 3}
   locationYOffset: 0
+  isFinalRegion: 1
   regionBossPrefabs:
   - {fileID: 4104418599950814217, guid: 66ac95c89d91db94caea8c58efb64a67, type: 3}
   - {fileID: 4104418599950814217, guid: 66ac95c89d91db94caea8c58efb64a67, type: 3}

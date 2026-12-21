@@ -122,19 +122,9 @@ public class MapProgressionManager : MonoBehaviour
         int newCount = currentConquered + 1;
         Analytics.Event("region_conquered", "region_id", conqueredRegion.regionID, "total", newCount);
         RunSession.AddRegion();
-        if (newCount == 1)  AchievementSystem.Unlock("FIRST_BLOOD");
-        if (newCount == 12) AchievementSystem.Unlock("HALFWAY");
-        // ==== regionID IS THE FILE NUMBER MINUS ONE ====
-        //
-        // These compared against 22 and 24 - the numbers in the asset NAMES,
-        // Region_22 and Region_24. regionID is zero-based: Region_22 (Citadel
-        // Outskirts) is 21 and Region_24 (The Throne Room) is 23. So CITY_SIEGE
-        // fired on conquering the Gates of Ruin, one region early, and
-        // THRONE_TAKEN tested for an id no region has; only the victory sequence
-        // was ever unlocking it.
-        if (conqueredRegion.regionID == 21) AchievementSystem.Unlock("CITY_SIEGE");    // Region_22, Citadel Outskirts
-        if (conqueredRegion.regionID == 23) AchievementSystem.Unlock("THRONE_TAKEN");  // Region_24, The Throne Room
-        if (newCount >= 24) AchievementSystem.Unlock("FULL_MAP");
+        // Milestones and the ending live in one place for every way a region
+        // can fall (ConquestMilestones).
+        ConquestMilestones.OnNewlyConquered(conqueredRegion, newCount);
     }
 
     public void RefreshMapState()
