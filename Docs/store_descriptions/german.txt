@@ -12,7 +12,7 @@ Aethelgard ist gefallen. Vom Alten Holzplatz bis zum Thronsaal stehen vierundzwa
 
 [h2]Das Land entsteht für dich – und nie zweimal gleich[/h2]
 
-Jede Region wird aus einem Seed erzeugt, sobald du sie betrittst: Gelände, Wege, Flüsse, Wälder, Ruinen und die Orte, die es zu finden lohnt. Drei Biome – Wald, Wüste und Winter – bestimmen, was dort wächst und was dich dort jagt. Eine eroberte Region behält ihren Seed, also bleibt das Land, um das du gekämpft hast, dasselbe, wenn du zurückkehrst.
+Jede Region wird aus einem Seed erzeugt, sobald du sie betrittst: Gelände, Wege, Flüsse, Wälder, Ruinen und die Orte, die es zu finden lohnt. Drei Biome – Wald, Herbst und Winter – bestimmen, was dort wächst und was dich dort jagt. Eine eroberte Region behält ihren Seed, also bleibt das Land, um das du gekämpft hast, dasselbe, wenn du zurückkehrst.
 
 [h2]Kämpfe nah – und ehrlich[/h2]
 

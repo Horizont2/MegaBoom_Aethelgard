@@ -58,7 +58,7 @@ Aethelgard has fallen. From the Old Lumberyard to the Throne Room, twenty-four r
 
 [h2]The land is built for you, and never twice the same[/h2]
 
-Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, desert and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
+Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, autumn and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
 
 [h2]Fight close, and fight honestly[/h2]
 
@@ -90,7 +90,7 @@ The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord sitt
 
 [h2]Земля будується під тебе і ніколи не повторюється[/h2]
 
-Кожен регіон генерується із сіда в мить, коли ти в нього заходиш: рельєф, дороги, річки, ліси, руїни і те, що варто знайти. Три біоми — ліс, пустеля і зима — вирішують, що там росте і хто на тебе полює. Захоплений регіон зберігає свій сід, тож земля, за яку ти бився, лишається тією самою.
+Кожен регіон генерується із сіда в мить, коли ти в нього заходиш: рельєф, дороги, річки, ліси, руїни і те, що варто знайти. Три біоми — ліс, осінь і зима — вирішують, що там росте і хто на тебе полює. Захоплений регіон зберігає свій сід, тож земля, за яку ти бився, лишається тією самою.
 
 [h2]Бий зблизька і чесно[/h2]
 
@@ -113,7 +113,7 @@ The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord sitt
 Околиці цитаделі. Ворота Руїни. Тронна зала і Володар у ній. Двадцять досягнень позначають дорогу.
 ```
 
-**All seven languages**, ready to paste one by one, are in `Docs/store_descriptions/` —
+**All eight languages**, ready to paste one by one, are in `Docs/store_descriptions/` —
 one file per language with the short description and the BBCode body. Game
 terms (Stack, buildings, regions, tactics) use the game's own translations.
 
@@ -147,7 +147,9 @@ as a tag (that is a release state, not a tag), and anything about multiplayer.
 
 ## 5. Languages
 
-Seven, confirmed from `LocalizationManager.Add7` — `en, uk, ru, es, de, fr, pl`.
+Eight: the seven of `LocalizationManager.Add7` — `en, uk, ru, es, de, fr, pl` —
+plus Simplified Chinese, every key in `LocalizationManager.Chinese.cs`, with
+Noto Sans SC supplying the glyphs (`CjkFontFallback`).
 
 | Language | Interface | Full audio | Subtitles |
 |---|---|---|---|
@@ -158,6 +160,7 @@ Seven, confirmed from `LocalizationManager.Add7` — `en, uk, ru, es, de, fr, pl
 | German | ✔ | — | ✔ |
 | French | ✔ | — | ✔ |
 | Polish | ✔ | — | ✔ |
+| Simplified Chinese | ✔ | — | ✔ |
 
 Leave **Full audio** empty everywhere — there is no voice acting, so ticking it
 is a claim you cannot support and a refund reason.
@@ -250,7 +253,7 @@ Ten screenshots, all taken. Order for the page:
 2. Horde fight — this is what the game *is*
 3. The camp at evening — the meta layer, in one picture
 4. Totem and its anchors — the loop's objective, HUD visible
-5. Tundra vista — biome variety
+5. Winter vista — biome variety
 6. A reliquary at first light — what is worth finding
 7. Region map — the campaign
 8. Barracks — mercenaries

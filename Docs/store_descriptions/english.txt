@@ -12,7 +12,7 @@ Aethelgard has fallen. From the Old Lumberyard to the Throne Room, twenty-four r
 
 [h2]The land is built for you, and never twice the same[/h2]
 
-Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, desert and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
+Every region generates from a seed the moment you enter it: terrain, roads, rivers, forests, ruins and the places worth finding. Three biomes — forest, autumn and winter — decide what grows there and what hunts you in it. A region you have conquered keeps its seed, so the land you fought over stays the land you come back to.
 
 [h2]Fight close, and fight honestly[/h2]
 

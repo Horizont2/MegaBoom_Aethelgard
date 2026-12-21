@@ -12,7 +12,7 @@ Aethelgard est tombé. De la Vieille Scierie à la Salle du Trône, vingt-quatre
 
 [h2]Une terre bâtie pour toi, jamais deux fois la même[/h2]
 
-Chaque région est générée à partir d'une graine dès que tu y entres : relief, routes, rivières, forêts, ruines et lieux qui méritent d'être trouvés. Trois biomes — forêt, désert et hiver — décident de ce qui y pousse et de ce qui t'y chasse. Une région conquise garde sa graine : la terre pour laquelle tu t'es battu reste la même quand tu y reviens.
+Chaque région est générée à partir d'une graine dès que tu y entres : relief, routes, rivières, forêts, ruines et lieux qui méritent d'être trouvés. Trois biomes — forêt, automne et hiver — décident de ce qui y pousse et de ce qui t'y chasse. Une région conquise garde sa graine : la terre pour laquelle tu t'es battu reste la même quand tu y reviens.
 
 [h2]Combats au corps à corps, et loyalement[/h2]
 
