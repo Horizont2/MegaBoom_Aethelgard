@@ -3851,11 +3851,28 @@ public partial class WorldGenerator : MonoBehaviour
 
     private void ApplyRegionArchetype()
     {
-        if (!seedRegionArchetype) return;
+        // ==== CHOSEN FOR THE PLACE, NOT ROLLED ====
+        //
+        // The dice roll below was switched off because it gave regions a
+        // character at random. The knobs were right; the chooser was not. A
+        // region can now name its own (RegionData.terrainArchetype) — the
+        // Cursed Swampland is drowned, the Obsidian Crags are scoured — and
+        // every region that names none keeps the map as tuned. The roll stays
+        // available behind seedRegionArchetype.
+        RegionData region = GameManager.Instance != null ? GameManager.Instance.currentRegion : null;
+        if (region == null) region = MissionInitializer.PendingMissionRegion;
 
-        if (GetRandomFloat() < typicalRegionChance) { LastArchetype = RegionArchetype.Typical; return; }
-
-        var pick = (RegionArchetype)GetRandomRangeInt(1, 5);   // Drowned..OpenDowns
+        RegionArchetype pick;
+        if (region != null && region.terrainArchetype != RegionArchetype.Typical)
+        {
+            pick = region.terrainArchetype;
+        }
+        else
+        {
+            if (!seedRegionArchetype) return;
+            if (GetRandomFloat() < typicalRegionChance) { LastArchetype = RegionArchetype.Typical; return; }
+            pick = (RegionArchetype)GetRandomRangeInt(1, 5);   // Drowned..OpenDowns
+        }
         LastArchetype = pick;
 
         switch (pick)
