@@ -40,8 +40,10 @@ public partial class WorldGenerator : MonoBehaviour
     // it too, and a second hand-rolled copy is a second thing to get wrong.
     public float AbsoluteWaterHeight => transform.position.y + (depth * waterLevel);
     public Material waterMaterial;
-    [Tooltip("Surface used instead of waterMaterial in a winter region. Leave empty and the water stays liquid — there is no ice material in the project yet, so this is opt-in rather than a silent change.")]
+    [Tooltip("Surface of the world water in a winter region (Winter_Ice_Lake). With it the lakes freeze: ice to look at, ground to walk on. Empty = the water stays liquid.")]
     public Material winterIceMaterial;
+    [Tooltip("Surface of the rivers in a winter region (Winter_Ice_River — same ice, tiled for the river mesh's UVs). Empty = rivers stay liquid.")]
+    public Material winterRiverIceMaterial;
 
     [Header("Side Objectives (Dead End Altars)")]
     public GameObject[] altarPrefabs;
@@ -792,6 +794,7 @@ public partial class WorldGenerator : MonoBehaviour
         locationExclusions.Clear();
         regionLocationExclusions.Clear();
         ResetRaisedSite();
+        FrozenWater.Clear();
         _regionLocation = null;
         eventSpots.Clear();
         generatedRivers.Clear();
@@ -1887,11 +1890,24 @@ public partial class WorldGenerator : MonoBehaviour
 
         SplineRiverGenerator gen = obj.AddComponent<SplineRiverGenerator>();
         gen.splineContainer = sc;
-        gen.material = splineRiverMaterial;
+        bool frozenRiver = IsWinterRegion && winterRiverIceMaterial != null;
+        gen.material = frozenRiver ? winterRiverIceMaterial : splineRiverMaterial;
         gen.width = riverWidth * waterMeshWidthMultiplier;
         gen.traceForTerrain = false;
         gen.tileLength = 3f;
         gen.GenerateMesh(1f);
+
+        // A frozen river is walked across, not waded: the ice gets a collider
+        // shaped like the river surface.
+        if (frozenRiver)
+        {
+            var mf = obj.GetComponent<MeshFilter>();
+            if (mf != null && mf.sharedMesh != null)
+            {
+                var mc = obj.AddComponent<MeshCollider>();
+                mc.sharedMesh = mf.sharedMesh;
+            }
+        }
 
         if (riverRockPrefabs != null && riverRockPrefabs.Length > 0)
         {
@@ -1963,7 +1979,10 @@ public partial class WorldGenerator : MonoBehaviour
             }
         }
 
-        if (riverWaterfallPrefabs != null && riverWaterfallPrefabs.Length > 0)
+        // A winter river is ice: its falls are frozen, so no falling water and
+        // no foam — the cliffs alone mark the drop.
+        bool frozen = IsWinterRegion && winterRiverIceMaterial != null;
+        if (!frozen && riverWaterfallPrefabs != null && riverWaterfallPrefabs.Length > 0)
         {
             Vector3 vfxPos = topEdge + wf.flowDir * 0.2f;
             GameObject wfGO = Instantiate(GetRandomPrefab(riverWaterfallPrefabs), vfxPos, rot, parent);
@@ -1972,11 +1991,11 @@ public partial class WorldGenerator : MonoBehaviour
             wfGO.transform.localScale = new Vector3(wScale, hScale, wScale);
         }
 
-        if (riverFoamTopPrefabs != null && riverFoamTopPrefabs.Length > 0)
+        if (!frozen && riverFoamTopPrefabs != null && riverFoamTopPrefabs.Length > 0)
             Instantiate(GetRandomPrefab(riverFoamTopPrefabs),
                 topEdge + wf.flowDir * 0.1f, rot, parent);
 
-        if (riverFoamBottomPrefabs != null && riverFoamBottomPrefabs.Length > 0)
+        if (!frozen && riverFoamBottomPrefabs != null && riverFoamBottomPrefabs.Length > 0)
             Instantiate(GetRandomPrefab(riverFoamBottomPrefabs),
                 bottomPool + Vector3.up * 0.05f,
                 Quaternion.Euler(0, rot.eulerAngles.y, 0), parent);
@@ -3895,7 +3914,8 @@ public partial class WorldGenerator : MonoBehaviour
         // loudest wrong note left on the map — it says the temperature is above
         // freezing everywhere the player looks. Optional: with no ice material
         // assigned the water stays as it is rather than disappearing.
-        Material surface = (IsWinterRegion && winterIceMaterial != null) ? winterIceMaterial : waterMaterial;
+        bool frozen = IsWinterRegion && winterIceMaterial != null;
+        Material surface = frozen ? winterIceMaterial : waterMaterial;
         float w = terrain.terrainData.size.x; float l = terrain.terrainData.size.z; float absoluteWaterHeight = transform.position.y + (depth * waterLevel);
         GameObject waterObj = GameObject.CreatePrimitive(PrimitiveType.Plane);
         waterObj.name = "Bitgem_WaterPlane"; waterObj.transform.SetParent(this.transform);
@@ -3903,6 +3923,24 @@ public partial class WorldGenerator : MonoBehaviour
         waterObj.transform.localScale = new Vector3(w / 10f, 1f, l / 10f);
         MeshRenderer mr = waterObj.GetComponent<MeshRenderer>(); mr.material = surface; mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         Destroy(waterObj.GetComponent<Collider>());
+        if (frozen)
+        {
+            // ==== FROZEN: GROUND, NOT WATER ====
+            // Ice takes shadows and is walked on. A thin box at the surface (the
+            // plane primitive is 10 x 10 units before its scale) is the floor
+            // the player's CharacterController stands on; it lies buried under
+            // the terrain everywhere the land is higher, so only the lakes feel
+            // it. Enemies read the same surface through FrozenWater. It is not
+            // registered as water, so nobody wades or swims in it.
+            mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            mr.receiveShadows = true;
+            var ice = waterObj.AddComponent<BoxCollider>();
+            ice.size = new Vector3(10f, 0.2f, 10f);
+            ice.center = new Vector3(0f, -0.1f, 0f);
+            waterObj.name = "FrozenLakeSurface";
+            FrozenWater.Set(absoluteWaterHeight);
+            return;
+        }
         // No collider means nothing can detect this by physics, so register the
         // surface for gameplay (PlayerWaterState) to query.
         WaterBody.Attach(waterObj);

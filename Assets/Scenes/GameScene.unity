@@ -1894,7 +1894,8 @@ MonoBehaviour:
   skyboxMaterial: {fileID: 2100000, guid: 8b7dd0809c7c6498789fa32a61eaa6cb, type: 2}
   waterLevel: 0.12
   waterMaterial: {fileID: 2100000, guid: 77a7c1b497cc0524ab6136a1c2508e63, type: 2}
-  winterIceMaterial: {fileID: 0}
+  winterIceMaterial: {fileID: 2100000, guid: 2b745cd621cc4be4929a82616da60acd, type: 2}
+  winterRiverIceMaterial: {fileID: 2100000, guid: c6b846d56f684f9e906647eed29d1178, type: 2}
   altarPrefabs:
   - {fileID: 689540240055712982, guid: 27a0bf9c6967bd746b42a267caf187b9, type: 3}
   altarsAmount: 4

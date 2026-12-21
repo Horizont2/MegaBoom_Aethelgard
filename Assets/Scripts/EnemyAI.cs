@@ -336,7 +336,11 @@ public class EnemyAI : MonoBehaviour, IDamageable
     private static readonly RaycastHit[] s_terrainHitBuffer = new RaycastHit[16];
     private static int s_groundLayerMask = -1;
 
-    private static float SampleTerrainHeight(Vector3 worldPos)
+    // Ground under an enemy. On frozen water (a winter region's lakes) the ice
+    // is the ground, not the lake bed under it — see FrozenWater.
+    private static float SampleTerrainHeight(Vector3 worldPos) => FrozenWater.Floor(SampleGroundBelow(worldPos));
+
+    private static float SampleGroundBelow(Vector3 worldPos)
     {
         // Resolve the ground layer mask once. Falls back to "everything"
         // if none of the expected layers exist in the project.
