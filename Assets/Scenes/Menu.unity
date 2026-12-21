@@ -10824,6 +10824,7 @@ GameObject:
   - component: {fileID: 2098250521}
   - component: {fileID: 2098250525}
   - component: {fileID: 2098250526}
+  - component: {fileID: 402481773727744889}
   m_Layer: 0
   m_Name: Main Camera
   m_TagString: MainCamera
@@ -19071,3 +19072,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &402481773727744889
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2098250520}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2c09e0ac758e45d29af649417f9eef4f, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraBreathing
+  meters: 0.12
+  degrees: 0.45

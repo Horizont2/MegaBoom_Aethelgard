@@ -20,6 +20,14 @@ public class PauseSceneController : MonoBehaviour
     [Tooltip("Перетягніть сюди папки (контейнери) з деревами та кущами, які знаходяться всередині цього краєвиду.")]
     public Transform[] foliageRoots;
 
+    [Header("Camera breathing")]
+    [Tooltip("A slow, small drift of the pause camera, so the view reads as a place you are sitting in rather than a still. Scaled down by Reduce Motion.")]
+    public float breatheMeters = 0.18f;
+    public float breatheDegrees = 0.6f;
+    private Vector3 _camBasePos;
+    private Quaternion _camBaseRot;
+    private bool _camBaseSaved;
+
     private Camera prevMainCamera;
     private AudioListener prevListener;
     // Snapshot of isControlBlocked at EnterPause so ExitPause can
@@ -37,7 +45,13 @@ public class PauseSceneController : MonoBehaviour
         // so a stray state (or a scene that loaded with it enabled) can't leave
         // the pause "location" on screen before any real pause happens.
         IsPauseActive = false;
-        if (pauseCamera != null) pauseCamera.enabled = false;
+        if (pauseCamera != null)
+        {
+            pauseCamera.enabled = false;
+            _camBasePos = pauseCamera.transform.localPosition;
+            _camBaseRot = pauseCamera.transform.localRotation;
+            _camBaseSaved = true;
+        }
 
         var anims = GetComponentsInChildren<Animator>(true);
         foreach (var a in anims)
@@ -195,7 +209,15 @@ public class PauseSceneController : MonoBehaviour
         // keeps its block after resume.
         if (player != null) player.isControlBlocked = prevPlayerControlBlocked;
 
-        if (pauseCamera != null) pauseCamera.enabled = false;
+        if (pauseCamera != null)
+        {
+            pauseCamera.enabled = false;
+            if (_camBaseSaved)
+            {
+                pauseCamera.transform.localPosition = _camBasePos;
+                pauseCamera.transform.localRotation = _camBaseRot;
+            }
+        }
 
         // ПОВЕРНЕННЯ ГОЛОВНОЇ КАМЕРИ
         if (prevMainCamera != null) prevMainCamera.enabled = true;
@@ -205,6 +227,22 @@ public class PauseSceneController : MonoBehaviour
 
         if (pauseOnlyObjects != null)
             foreach (var go in pauseOnlyObjects) if (go != null) go.SetActive(false);
+    }
+
+    // Time is stopped during pause, so this runs on unscaled time. Three slow
+    // sines of unrelated periods never line up into a visible loop.
+    private void LateUpdate()
+    {
+        if (!IsPauseActive || pauseCamera == null || !pauseCamera.enabled || !_camBaseSaved) return;
+        float t = Time.unscaledTime;
+        float k = GameplaySettings.MotionScale;
+        Vector3 drift = new Vector3(Mathf.Sin(t * 0.13f),
+                                    Mathf.Sin(t * 0.21f + 1.3f) * 0.5f,
+                                    Mathf.Sin(t * 0.09f + 0.7f)) * (breatheMeters * k);
+        Quaternion sway = Quaternion.Euler(Mathf.Sin(t * 0.17f + 2f) * breatheDegrees * 0.5f * k,
+                                           Mathf.Sin(t * 0.11f) * breatheDegrees * k, 0f);
+        pauseCamera.transform.localPosition = _camBasePos + drift;
+        pauseCamera.transform.localRotation = _camBaseRot * sway;
     }
 
     private void OnEnable()

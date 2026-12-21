@@ -209,7 +209,7 @@ public abstract class AnimalAI : MonoBehaviour
         return origin;
     }
 
-    private void OnDestroy()
+    protected virtual void OnDestroy()
     {
         SaveAnimalPosition();
     }
