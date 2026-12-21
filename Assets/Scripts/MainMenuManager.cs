@@ -28,6 +28,12 @@ public class MainMenuManager : MonoBehaviour
     public Button confirmNoButton;
     // Heading of the confirm window (optional).
     public TextMeshProUGUI confirmDialogTitle;
+
+    [Header("Eternal Return (New Game+)")]
+    // Shown once the ending has been seen. Starts the next cycle: the journey
+    // resets like New Game, enemies grow 25% stronger per cycle, and gear,
+    // settings and achievements stay with the player.
+    public Button eternalReturnButton;
     // Credits panel — CanvasGroup so it can fade cleanly.
     public CreditsUI creditsUI;
 
@@ -53,6 +59,13 @@ public class MainMenuManager : MonoBehaviour
         if (continueButton != null)
         {
             var lbl = continueButton.GetComponentInChildren<TextMeshProUGUI>(true);
+            if (lbl != null && lbl.GetComponent<NoAutoLocalize>() == null)
+                lbl.gameObject.AddComponent<NoAutoLocalize>();
+        }
+        // Same for Eternal Return: its two-line label is built in code.
+        if (eternalReturnButton != null)
+        {
+            var lbl = eternalReturnButton.GetComponentInChildren<TextMeshProUGUI>(true);
             if (lbl != null && lbl.GetComponent<NoAutoLocalize>() == null)
                 lbl.gameObject.AddComponent<NoAutoLocalize>();
         }
@@ -107,6 +120,12 @@ public class MainMenuManager : MonoBehaviour
             quitButton.onClick.RemoveAllListeners();
             quitButton.onClick.AddListener(OnQuitClicked);
         }
+        if (eternalReturnButton != null)
+        {
+            eternalReturnButton.onClick.RemoveAllListeners();
+            eternalReturnButton.onClick.AddListener(OnEternalReturnClicked);
+        }
+        RefreshEternalReturn();
     }
 
     private void OnNewGameClicked()
@@ -162,13 +181,14 @@ public class MainMenuManager : MonoBehaviour
     private Coroutine confirmAnim;
     private bool confirmOpen;
 
-    private void ShowConfirmDialog(string title, string message, string yesLabel, System.Action onYes)
+    private void ShowConfirmDialog(string title, string message, string yesLabel, System.Action onYes, bool gold = false)
     {
         if (confirmDialog == null)
         {
             ConfirmDialog.Show(message, onYes, null, yesLabel, LocalizationManager.Tr("Cancel"));
             return;
         }
+        ApplyConfirmVariant(gold);
         if (confirmDialogTitle != null) confirmDialogTitle.text = title.ToUpperInvariant();
         if (confirmDialogText != null) confirmDialogText.text = message;
         SetButtonLabel(confirmYesButton, yesLabel);
@@ -239,11 +259,137 @@ public class MainMenuManager : MonoBehaviour
         confirmAnim = null;
     }
 
+    // ==== ETERNAL RETURN (NEW GAME+) ====
+    //
+    // SaveSlotManager has carried a difficulty tier and EnterNewGamePlus since
+    // the start, with nothing that called them, so the "Eternal Return"
+    // achievement could not be earned. Once the ending has been seen, the menu
+    // offers the next cycle: the journey resets exactly as New Game resets it
+    // (camp, regions, mercenaries, diamonds), gear and settings stay as they
+    // do there, and so do achievements, which New Game erases. Enemies take
+    // the cycle's multiplier in EnemyAI / TutorialBossAI.
+    private void RefreshEternalReturn()
+    {
+        if (eternalReturnButton == null) return;
+        bool show = PlayerPrefs.GetInt(ConquestMilestones.EndingSeenKey, 0) == 1;
+        eternalReturnButton.gameObject.SetActive(show);
+        if (!show) return;
+
+        int next = SaveSlotManager.CurrentDifficultyTier + 1;
+        var lbl = eternalReturnButton.GetComponentInChildren<TextMeshProUGUI>(true);
+        if (lbl != null)
+            lbl.text = LocalizationManager.Tr("NG_BUTTON") + "\n<size=60%><color=#CDB57A>"
+                     + string.Format(LocalizationManager.Tr("NG_BUTTON_SUB"), CycleLabel(next + 1), BonusPercent(next))
+                     + "</color></size>";
+    }
+
+    // Cycle I is the first playthrough (tier 0). Roman numerals read as a
+    // count of returns; Chinese writes the number.
+    private static string CycleLabel(int cycle)
+    {
+        if (LocalizationManager.CurrentLanguage == (int)LocalizationManager.Lang.Chinese) return cycle.ToString();
+        string[] tens = { "", "X", "XX", "XXX" };
+        string[] ones = { "", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX" };
+        cycle = Mathf.Clamp(cycle, 1, 39);
+        return tens[cycle / 10] + ones[cycle % 10];
+    }
+
+    private static int BonusPercent(int tier) => Mathf.RoundToInt((SaveSlotManager.ScalingFor(tier) - 1f) * 100f);
+
+    private void OnEternalReturnClicked()
+    {
+        PlayClickSound();
+        int next = SaveSlotManager.CurrentDifficultyTier + 1;
+        string cycle = CycleLabel(next + 1);
+
+        // Intro centred; then two columns — what stays, what starts over.
+        string[] keeps = LocalizationManager.Tr("NG_KEEPS_LIST").Split('\n');
+        string[] resets = LocalizationManager.Tr("NG_RESETS_LIST").Split('\n');
+        var sb = new System.Text.StringBuilder();
+        sb.Append("<align=center>").Append(string.Format(LocalizationManager.Tr("NG_CONFIRM_BODY"), BonusPercent(next), cycle)).Append("</align>\n\n");
+        sb.Append("<align=left><size=80%><b><color=#D8B04A>").Append(LocalizationManager.Tr("NG_KEEPS"))
+          .Append("</color><pos=52%><color=#E8A29A>").Append(LocalizationManager.Tr("NG_RESETS")).Append("</color></b></size>");
+        int rows = Mathf.Max(keeps.Length, resets.Length);
+        for (int i = 0; i < rows; i++)
+        {
+            sb.Append("\n<size=92%>").Append(i < keeps.Length ? keeps[i] : "")
+              .Append("<pos=52%>").Append(i < resets.Length ? resets[i] : "").Append("</size>");
+        }
+
+        ShowConfirmDialog(LocalizationManager.Tr("NG_BUTTON"), sb.ToString(),
+                          string.Format(LocalizationManager.Tr("NG_CONFIRM_YES"), cycle),
+                          onYes: StartEternalReturn, gold: true);
+    }
+
+    private void StartEternalReturn()
+    {
+        int nextTier = SaveSlotManager.CurrentDifficultyTier + 1;
+
+        // Achievements belong to the player, not to the cycle.
+        string unlocked = SaveSystem.Current != null ? SaveSystem.Current.unlockedAchievements : "";
+        var local = AchievementManager.SnapshotProgress();
+
+        WipeSave();
+
+        if (SaveSystem.Current != null)
+        {
+            SaveSystem.Current.unlockedAchievements = unlocked;
+            SaveSystem.Save();
+        }
+        AchievementManager.RestoreProgress(local);
+
+        // EnterNewGamePlus raises the tier by one, counts the cycle and earns
+        // "Eternal Return"; the wipe took the stored tier, so it is put back
+        // one below the target first.
+        SaveSlotManager.SetDifficultyTier(nextTier - 1);
+        SaveSlotManager.EnterNewGamePlus();
+        PlayerPrefs.Save();
+
+        SceneLoader.LoadScene("Lvl_1");
+    }
+
+    // The confirm window is shared. Eternal Return wears it gold and a little
+    // larger (two columns); everything else gets the authored look back.
+    private bool _confirmLookSaved;
+    private Vector2 _confirmBaseSize;
+    private Color _accentBase, _yesBase, _yesStrokeBase;
+    private Image _accentImg, _yesImg, _yesStrokeImg;
+
+    private void ApplyConfirmVariant(bool gold)
+    {
+        Transform window = confirmDialog.transform.childCount > 0 ? confirmDialog.transform.GetChild(0) : null;
+        if (!_confirmLookSaved)
+        {
+            _confirmLookSaved = true;
+            if (window is RectTransform wrt0) _confirmBaseSize = wrt0.sizeDelta;
+            Transform accent = window != null ? window.Find("Accent") : null;
+            _accentImg = accent != null ? accent.GetComponent<Image>() : null;
+            _yesImg = confirmYesButton != null ? confirmYesButton.GetComponent<Image>() : null;
+            Transform stroke = confirmYesButton != null ? confirmYesButton.transform.Find("Stroke") : null;
+            _yesStrokeImg = stroke != null ? stroke.GetComponent<Image>() : null;
+            if (_accentImg != null) _accentBase = _accentImg.color;
+            if (_yesImg != null) _yesBase = _yesImg.color;
+            if (_yesStrokeImg != null) _yesStrokeBase = _yesStrokeImg.color;
+        }
+        if (window is RectTransform wrt)
+            wrt.sizeDelta = gold ? new Vector2(Mathf.Max(_confirmBaseSize.x, 820f), Mathf.Max(_confirmBaseSize.y, 470f)) : _confirmBaseSize;
+        if (_accentImg != null) _accentImg.color = gold ? new Color(0.85f, 0.69f, 0.29f, 0.92f) : _accentBase;
+        if (_yesImg != null) _yesImg.color = gold ? new Color(0.47f, 0.36f, 0.12f, 0.95f) : _yesBase;
+        if (_yesStrokeImg != null) _yesStrokeImg.color = gold ? new Color(1f, 0.9f, 0.63f, 0.45f) : _yesStrokeBase;
+    }
+
     // Wipes both the JSON save + every PlayerPrefs key we know the
     // game uses, then jumps to the tutorial scene as if it were the
     // very first launch. Kept in one place so future save-key
     // additions have a single place to opt into the wipe.
     private void WipeAndStartFresh()
+    {
+        WipeSave();
+        // Go to the tutorial scene — the very first-launch entry point.
+        SceneLoader.LoadScene("Lvl_1");
+    }
+
+    private void WipeSave()
     {
         // JSON save — the authoritative one going forward.
         SaveSystem.Reset();
@@ -279,9 +425,6 @@ public class MainMenuManager : MonoBehaviour
         foreach (var kv in settingsFloats) PlayerPrefs.SetFloat(kv.Key, kv.Value);
         RestoreGear(gear);
         PlayerPrefs.Save();
-
-        // Go to the tutorial scene — the very first-launch entry point.
-        SceneLoader.LoadScene("Lvl_1");
     }
 
     // Every PlayerPrefs key the shop writes for owned and equipped gear.
@@ -441,6 +584,8 @@ public class MainMenuManager : MonoBehaviour
                             || PlayerPrefs.GetInt("TotalConqueredRegions", 0) > 0;
             newGameButton.gameObject.SetActive(hasProgress);
         }
+
+        RefreshEternalReturn();
     }
 
     private void HideMenuBeforeLoad()

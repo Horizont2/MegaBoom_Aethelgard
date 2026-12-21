@@ -113,6 +113,33 @@ public static class AchievementManager
         ToastManager.Show(LocalizationManager.Tr("TOAST_ACHIEVEMENT", locName), ToastManager.ToastKind.Achievement);
     }
 
+    // ==== CARRIED THROUGH AN ETERNAL RETURN ====
+    // A new cycle wipes PlayerPrefs; achievements are the player's, not the
+    // cycle's. Every unlock flag and tracker counter is read out before the
+    // wipe and written back after it (MainMenuManager.StartEternalReturn).
+    public static Dictionary<string, int> SnapshotProgress()
+    {
+        var snap = new Dictionary<string, int>();
+        for (int i = 0; i < s_defs.Length; i++)
+        {
+            string k = UnlockedPrefix + s_defs[i].id;
+            if (PlayerPrefs.HasKey(k)) snap[k] = PlayerPrefs.GetInt(k);
+        }
+        foreach (Tracker t in System.Enum.GetValues(typeof(Tracker)))
+        {
+            string k = CounterPrefix + t;
+            if (PlayerPrefs.HasKey(k)) snap[k] = PlayerPrefs.GetInt(k);
+        }
+        return snap;
+    }
+
+    public static void RestoreProgress(Dictionary<string, int> snap)
+    {
+        if (snap == null) return;
+        foreach (var kv in snap) PlayerPrefs.SetInt(kv.Key, kv.Value);
+        PlayerPrefs.Save();
+    }
+
     // ----------------- DEBUG -----------------
     public static void ResetAllForDebug()
     {

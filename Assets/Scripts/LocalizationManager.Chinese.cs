@@ -445,10 +445,26 @@ public static partial class LocalizationManager
         Zh("ENCOUNTER CLEARED", "遭遇战已肃清");
         Zh("FINAL_BOSS_NAME", "苍白之王");
         Zh("FINAL_BOSS_OBJECTIVE", "终结那道命令");
-        Zh("ENDING_LINE_1", "霸主倒下了。腐疫的最后一丝回响自王座上消散。");
-        Zh("ENDING_LINE_2", "数百年来，迷雾始终自这些殿堂中升起。如今，只余寂静。");
-        Zh("ENDING_LINE_3", "在你重建的村庄里，第一缕曙光穿透了烟尘。");
+        Zh("ENDING_LINE_1", "苍白之王倒下了。灰烬之冠下，是我们麾下的一名骑士——在最后一息间，他记起了自己的名字。");
+        Zh("ENDING_LINE_2", "再无人发号施令，亡者纷纷倒下。骸骨狂潮退去了。");
+        Zh("ENDING_LINE_3", "守望之火仍在燃烧。如今不再是为了震慑亡者——而是为了指引生者归家。");
         Zh("ENDING_LINE_FINAL", "你光复了艾瑟加德。");
+        Zh("Elias: So it is done. I watched the mist lift from the map table — province by province, all the way to the throne.",
+           "埃利亚斯：就这样结束了。我看着迷雾从地图上散去——一个行省接一个行省，直到王座。");
+        Zh("Elias: I drew these borders once, for a king who is gone. I think I will draw them again. For whoever comes after us.",
+           "埃利亚斯：我曾为一位早已不在的国王绘下这些疆界。我想，我会再画一次。为那些后来的人。");
+        Zh("Elias: There is still land out there that has not heard the news. Take your time with it. It is ours now.",
+           "埃利亚斯：外面还有些土地没听到这个消息。不必着急。如今它们属于我们了。");
+        Zh("Elias: Every province on my map is ours. I never thought I would live to ink that.",
+           "埃利亚斯：我地图上的每一个行省都是我们的了。我从没想过能活着亲手写下这一笔。");
+        Zh("NG_BUTTON", "永恒轮回");
+        Zh("NG_BUTTON_SUB", "新游戏+ · 第{0}轮 · 敌人 +{1}%");
+        Zh("NG_CONFIRM_BODY", "艾瑟加德再度陷入黑暗——而这一次，亡者更加强大：\n<b>敌人生命与伤害 +{0}%</b>（第{1}轮）。");
+        Zh("NG_KEEPS", "将随你保留");
+        Zh("NG_KEEPS_LIST", "装备及其强化\n设置\n成就");
+        Zh("NG_RESETS", "重新开始");
+        Zh("NG_RESETS_LIST", "营地及其建筑\n全部 24 个区域\n佣兵与钻石");
+        Zh("NG_CONFIRM_YES", "开始第{0}轮");
         Zh("ENGINEERING MASTERY", "工程精通");
         Zh("EQUIP", "装备");
         Zh("EQUIPPED", "已装备");

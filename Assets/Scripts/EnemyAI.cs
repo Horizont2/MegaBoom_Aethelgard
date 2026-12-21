@@ -784,6 +784,13 @@ public class EnemyAI : MonoBehaviour, IDamageable
             maxHealth *= region.enemyHpMultiplier * dynamicMultiplier * timeMultiplier;
             damage *= region.enemyDamageMultiplier * dynamicMultiplier * timeMultiplier;
 
+            // Eternal Return: each cycle after the first, +25% health and damage
+            // (SaveSlotManager). Here, once per enemy, so it never compounds with
+            // the spawners' own region multipliers.
+            float cycle = SaveSlotManager.EnemyScalingMultiplier();
+            maxHealth *= cycle;
+            damage *= cycle;
+
             // Armor HP + damage reduction are now actually applied to the player
             // (they used to be dead), so the player is markedly tankier — most so
             // in late regions where a full high-tier set is worn. Scale enemy

@@ -184,6 +184,10 @@ public class TutorialBossAI : MonoBehaviour, IDamageable
 
         maxHealth *= 1.6f;
         damage *= 1.15f;
+        // Eternal Return: the cycle's +25% per tier, once, like every enemy.
+        float cycle = SaveSlotManager.EnemyScalingMultiplier();
+        maxHealth *= cycle;
+        damage *= cycle;
         attackCooldown = Mathf.Min(attackCooldown, 1.9f);
         attackTelegraphTime = Mathf.Min(attackTelegraphTime, 0.75f);
         moveSpeed *= 1.15f;                 // close distance instead of plodding

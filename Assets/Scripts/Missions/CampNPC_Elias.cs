@@ -102,11 +102,19 @@ public class CampNPC_Elias : MonoBehaviour
         }
     }
 
+    // The ending runs inside the camp scene, after this marker was set in
+    // Start; it calls this so the "!" appears over Elias for his farewell.
+    public void RefreshMarker()
+    {
+        if (exclamationMark != null && !isTalking) exclamationMark.SetActive(HasPendingDialogue());
+    }
+
     private bool HasPendingDialogue()
     {
         int lodgeLvl = PlayerPrefs.GetInt("SaveBld_ScoutsLodge", 1);
         int conqueredCount = PlayerPrefs.GetInt("TotalConqueredRegions", 0);
 
+        if (PlayerPrefs.GetInt(VictoryEndingSequence.EpiloguePendingKey, 0) == 1) return true;
         if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0) return true;
         if (lodgeLvl == 2 && PlayerPrefs.GetInt("Elias_TableBuilt", 0) == 0
             && PlayerPrefs.GetInt("MapOpenedOnce", 0) == 0) return true;
@@ -216,7 +224,20 @@ public class CampNPC_Elias : MonoBehaviour
         // Every story beat below is staged as a conversation (camera, letterbox,
         // looks and nods — see ConversationStage). The idle one-liner at the
         // end is not: a passing remark should not take the camera away.
-        if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0)
+        // His farewell, the first time he is spoken to after the ending
+        // (VictoryEndingSequence leaves the note). It outranks everything: the
+        // war is over, and he says so before anything else.
+        if (PlayerPrefs.GetInt(VictoryEndingSequence.EpiloguePendingKey, 0) == 1)
+        {
+            ConversationStage.Begin(transform);
+            yield return StartCoroutine(ShowSubtitle("Elias: So it is done. I watched the mist lift from the map table — province by province, all the way to the throne.", 5f));
+            yield return StartCoroutine(ShowSubtitle("Elias: I drew these borders once, for a king who is gone. I think I will draw them again. For whoever comes after us.", 5f));
+            yield return StartCoroutine(ShowSubtitle(conqueredCount >= 24
+                ? "Elias: Every province on my map is ours. I never thought I would live to ink that."
+                : "Elias: There is still land out there that has not heard the news. Take your time with it. It is ours now.", 4.5f));
+            PlayerPrefs.SetInt(VictoryEndingSequence.EpiloguePendingKey, 0);
+        }
+        else if (lodgeLvl == 1 && PlayerPrefs.GetInt("Elias_Intro", 0) == 0)
         {
             ConversationStage.Begin(transform);
             yield return StartCoroutine(ShowSubtitle("Elias: Listen closely. This camp won't survive on scraps forever.", 3.5f));

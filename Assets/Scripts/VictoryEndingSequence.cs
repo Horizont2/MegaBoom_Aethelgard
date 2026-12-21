@@ -206,6 +206,8 @@ public class VictoryEndingSequence : MonoBehaviour
         // 5. Back to the camp: the black lifts where the player stands.
         PlayerPrefs.SetInt(EpiloguePendingKey, 1);
         PlayerPrefs.Save();
+        var elias = FindFirstObjectByType<CampNPC_Elias>();
+        if (elias != null) elias.RefreshMarker();
         float t = 0f;
         while (t < 0.6f) { t += Time.unscaledDeltaTime; yield return null; }
         yield return Fade(fadeGroup != null ? fadeGroup.alpha : 1f, 0f, 1.6f);

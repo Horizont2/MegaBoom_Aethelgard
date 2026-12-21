@@ -2380,31 +2380,6 @@ public static partial class LocalizationManager
         Add5("COMPASS_W",  "З", "O", "W", "O", "Z");
 
         // Ending narration (VictoryEndingSequence lines)
-        Add5("ENDING_LINE_1",
-             "И вот пал последний, что держал корону тьмы.",
-             "Y así cayó el último que sostenía la corona de la oscuridad.",
-             "Und so fiel der letzte, der die Krone der Finsternis trug.",
-             "Ainsi tomba le dernier qui tenait la couronne des ténèbres.",
-             "I tak upadł ostatni, który dzierżył koronę ciemności.");
-        Add5("ENDING_LINE_2",
-             "Этельгард дышит впервые за целую жизнь.",
-             "Aethelgard respira por primera vez en toda una vida.",
-             "Aethelgard atmet zum ersten Mal seit einem ganzen Leben.",
-             "Aethelgard respire pour la première fois d'une vie entière.",
-             "Aethelgard oddycha po raz pierwszy od całego pokolenia.");
-        Add5("ENDING_LINE_3",
-             "Крестьяне возвращаются к полям. Кузнец опять поёт у наковальни.",
-             "Los campesinos vuelven a los campos. El herrero canta de nuevo junto al yunque.",
-             "Bauern kehren zu den Feldern zurück. Der Schmied singt wieder am Amboss.",
-             "Les paysans reviennent aux champs. Le forgeron chante de nouveau à l'enclume.",
-             "Chłopi wracają na pola. Kowal znów śpiewa przy kowadle.");
-        Add5("ENDING_LINE_FINAL",
-             "Но кто-то должен помнить цену. И потому — ты.",
-             "Pero alguien debe recordar el precio. Y por eso — tú.",
-             "Doch jemand muss den Preis erinnern. Und darum — du.",
-             "Mais quelqu'un doit se souvenir du prix. Et pour cela — toi.",
-             "Ale ktoś musi pamiętać cenę. I dlatego — ty.");
-
         // Menu extended dialogs
         Add5("MENU_CONFIRM_NEW_GAME",
              "Начать новую игру?\n\nВесь прогресс лагеря, захваченные регионы и наёмники будут утеряны. Настройки и разблокированное в магазине останется.",
@@ -4178,19 +4153,108 @@ public static partial class LocalizationManager
         Add7("FINAL_BOSS_NAME", "The Pale King", "Блідий Король", "Бледный Король", "El Rey Pálido", "Der Bleiche König", "Le Roi Blême", "Blady Król");
         Add7("FINAL_BOSS_OBJECTIVE", "END THE ORDER", "ЗУПИНИ НАКАЗ", "ОСТАНОВИ ПРИКАЗ", "ACABA CON LA ORDEN", "BEENDE DEN BEFEHL", "METS FIN À L'ORDRE", "ZAKOŃCZ TEN ROZKAZ");
 
-        // === Ending narration ===
-        Add("ENDING_LINE_1",
-            "The Overlord falls. The last echo of the Blight fades from the throne.",
-            "Володар падає. Останнє відлуння Порчі згасає з трону.");
-        Add("ENDING_LINE_2",
-            "For centuries the mist rose from these halls. Now, only silence.",
-            "Століттями туман здіймався з цих залів. Тепер — лиш тиша.");
-        Add("ENDING_LINE_3",
-            "In the villages you rebuilt, first light breaks through the smoke.",
-            "У селищах, які ти відбудував, перше світло пробивається крізь дим.");
-        Add("ENDING_LINE_FINAL",
+        // === Ending narration (VictoryEndingSequence) — the Pale King's fall ===
+        // One text in every language; the old Slavic/Romance lines told a
+        // different ending from the English one.
+        Add7("ENDING_LINE_1",
+            "The Pale King falls. Beneath the crown of ash, a knight of our own banner — and for one breath, he remembers his name.",
+            "Блідий Король падає. Під короною з попелу — лицар нашого ж прапора, і на один подих він згадує своє ім'я.",
+            "Бледный Король падает. Под короной из пепла — рыцарь нашего же знамени, и на один вздох он вспоминает своё имя.",
+            "El Rey Pálido cae. Bajo la corona de ceniza, un caballero de nuestro propio estandarte, y por un instante recuerda su nombre.",
+            "Der Bleiche König fällt. Unter der Krone aus Asche ein Ritter unseres eigenen Banners – und für einen Atemzug erinnert er sich an seinen Namen.",
+            "Le Roi Blême tombe. Sous la couronne de cendre, un chevalier de notre propre bannière — et, le temps d'un souffle, il se souvient de son nom.",
+            "Blady Król upada. Pod koroną z popiołu — rycerz naszego własnego sztandaru, i przez jeden oddech pamięta swoje imię.");
+        Add7("ENDING_LINE_2",
+            "With no one left to give the order, the dead lie down. The Bone Tide ebbs.",
+            "Нікому більше віддавати наказ — і мертві лягають. Кістяний Приплив відступає.",
+            "Некому больше отдавать приказ — и мёртвые ложатся. Костяной Прилив отступает.",
+            "Sin nadie que dé la orden, los muertos se tienden. La Marea de Huesos se retira.",
+            "Niemand gibt mehr den Befehl, und die Toten legen sich nieder. Die Knochenflut weicht zurück.",
+            "Plus personne pour donner l'ordre : les morts se couchent. La Marée d'Os se retire.",
+            "Nie ma już kto wydać rozkazu — i umarli się kładą. Kościany Przypływ cofa się.");
+        Add7("ENDING_LINE_3",
+            "The Watchfires burn on. Not to frighten the dead now — to guide the living home.",
+            "Сторожові вогні горять і далі. Тепер не щоб лякати мертвих — щоб вести живих додому.",
+            "Сторожевые огни горят и дальше. Теперь не чтобы пугать мёртвых — чтобы вести живых домой.",
+            "Las Hogueras de Guardia siguen ardiendo. Ya no para asustar a los muertos, sino para guiar a los vivos a casa.",
+            "Die Wachfeuer brennen weiter. Nicht mehr, um die Toten zu schrecken – sondern um die Lebenden heimzuführen.",
+            "Les Feux de Garde brûlent toujours. Non plus pour effrayer les morts — mais pour guider les vivants jusque chez eux.",
+            "Ognie Strażnicze płoną dalej. Już nie po to, by straszyć umarłych — lecz by prowadzić żywych do domu.");
+        Add7("ENDING_LINE_FINAL",
             "You have restored Aethelgard.",
-            "Ти відродив Етельгард.");
+            "Ти відродив Етельгард.",
+            "Ты возродил Этельгард.",
+            "Has restaurado Aethelgard.",
+            "Du hast Aethelgard wiederhergestellt.",
+            "Tu as restauré Aethelgard.",
+            "Odrodziłeś Aethelgard.");
+
+        // === Elias's farewell — his first conversation after the ending ===
+        Add7("Elias: So it is done. I watched the mist lift from the map table — province by province, all the way to the throne.",
+            "Elias: So it is done. I watched the mist lift from the map table — province by province, all the way to the throne.",
+            "Еліас: Отже, все скінчено. Я бачив, як туман сходить з карти — провінція за провінцією, аж до самого трону.",
+            "Элиас: Значит, всё кончено. Я видел, как туман сходит с карты — провинция за провинцией, до самого трона.",
+            "Elias: Así que está hecho. Vi cómo la niebla se levantaba del mapa, provincia a provincia, hasta el mismo trono.",
+            "Elias: Es ist also vollbracht. Ich sah, wie sich der Nebel von der Karte hob – Provinz um Provinz, bis hin zum Thron.",
+            "Elias : C'est donc fini. J'ai vu la brume se lever de la carte, province après province, jusqu'au trône.",
+            "Elias: Więc to koniec. Patrzyłem, jak mgła schodzi z mapy — prowincja po prowincji, aż do samego tronu.");
+        Add7("Elias: I drew these borders once, for a king who is gone. I think I will draw them again. For whoever comes after us.",
+            "Elias: I drew these borders once, for a king who is gone. I think I will draw them again. For whoever comes after us.",
+            "Еліас: Колись я накреслив ці кордони для короля, якого вже нема. Думаю, накреслю їх знову. Для тих, хто прийде після нас.",
+            "Элиас: Когда-то я начертил эти границы для короля, которого больше нет. Думаю, начерчу их снова. Для тех, кто придёт после нас.",
+            "Elias: Una vez tracé estas fronteras para un rey que ya no está. Creo que volveré a trazarlas. Para quienes vengan después de nosotros.",
+            "Elias: Einst zog ich diese Grenzen für einen König, den es nicht mehr gibt. Ich glaube, ich ziehe sie noch einmal. Für die, die nach uns kommen.",
+            "Elias : J'ai tracé ces frontières autrefois, pour un roi qui n'est plus. Je crois que je vais les tracer à nouveau. Pour ceux qui viendront après nous.",
+            "Elias: Kiedyś wykreśliłem te granice dla króla, którego już nie ma. Chyba wykreślę je znowu. Dla tych, którzy przyjdą po nas.");
+        Add7("Elias: There is still land out there that has not heard the news. Take your time with it. It is ours now.",
+            "Elias: There is still land out there that has not heard the news. Take your time with it. It is ours now.",
+            "Еліас: Десь там ще є земля, до якої новина не дійшла. Не поспішай. Тепер вона наша.",
+            "Элиас: Где-то там ещё есть земля, до которой весть не дошла. Не спеши. Теперь она наша.",
+            "Elias: Aún queda tierra ahí fuera a la que no han llegado las noticias. Tómate tu tiempo. Ahora es nuestra.",
+            "Elias: Da draußen gibt es noch Land, das die Nachricht nicht erreicht hat. Lass dir Zeit. Es gehört jetzt uns.",
+            "Elias : Il reste là-bas des terres où la nouvelle n'est pas encore arrivée. Prends ton temps. Elles sont à nous, désormais.",
+            "Elias: Gdzieś tam jest jeszcze ziemia, do której wieść nie dotarła. Nie spiesz się. Teraz jest nasza.");
+        Add7("Elias: Every province on my map is ours. I never thought I would live to ink that.",
+            "Elias: Every province on my map is ours. I never thought I would live to ink that.",
+            "Еліас: Кожна провінція на моїй карті — наша. Не думав, що доживу, щоб це записати.",
+            "Элиас: Каждая провинция на моей карте — наша. Не думал, что доживу до того, чтобы это записать.",
+            "Elias: Cada provincia de mi mapa es nuestra. Nunca creí que viviría para escribirlo.",
+            "Elias: Jede Provinz auf meiner Karte gehört uns. Ich hätte nie gedacht, dass ich das noch eintragen darf.",
+            "Elias : Chaque province de ma carte est à nous. Je n'aurais jamais cru vivre assez longtemps pour l'écrire.",
+            "Elias: Każda prowincja na mojej mapie jest nasza. Nie sądziłem, że dożyję chwili, by to zapisać.");
+
+        // === Eternal Return (New Game+) — main menu button and its confirm ===
+        // {0} cycle numeral, {1} enemy bonus in percent (button); body: {0} percent, {1} cycle.
+        Add7("NG_BUTTON", "ETERNAL RETURN", "ВІЧНЕ ПОВЕРНЕННЯ", "ВЕЧНОЕ ВОЗВРАЩЕНИЕ", "ETERNO RETORNO", "EWIGE WIEDERKEHR", "ÉTERNEL RETOUR", "WIECZNY POWRÓT");
+        Add7("NG_BUTTON_SUB", "NEW GAME+ · CYCLE {0} · ENEMIES +{1}%", "НОВА ГРА+ · КОЛО {0} · ВОРОГИ +{1}%", "НОВАЯ ИГРА+ · КРУГ {0} · ВРАГИ +{1}%",
+             "NUEVA PARTIDA+ · CICLO {0} · ENEMIGOS +{1}%", "NEUES SPIEL+ · ZYKLUS {0} · FEINDE +{1} %", "NOUVELLE PARTIE+ · CYCLE {0} · ENNEMIS +{1} %", "NOWA GRA+ · KRĄG {0} · WROGOWIE +{1}%");
+        Add7("NG_CONFIRM_BODY",
+            "Aethelgard falls into darkness again — and this time the dead are stronger:\n<b>+{0}% enemy health and damage</b> (cycle {1}).",
+            "Етельгард знову падає в темряву — і цього разу мертві сильніші:\n<b>+{0}% здоров'я і шкоди ворогів</b> (коло {1}).",
+            "Этельгард снова погружается во тьму — и на этот раз мёртвые сильнее:\n<b>+{0}% к здоровью и урону врагов</b> (круг {1}).",
+            "Aethelgard vuelve a caer en la oscuridad, y esta vez los muertos son más fuertes:\n<b>+{0}% de salud y daño enemigos</b> (ciclo {1}).",
+            "Aethelgard versinkt erneut in Dunkelheit – und diesmal sind die Toten stärker:\n<b>+{0} % Leben und Schaden der Feinde</b> (Zyklus {1}).",
+            "Aethelgard sombre à nouveau dans les ténèbres — et cette fois, les morts sont plus forts :\n<b>+{0} % de vie et de dégâts ennemis</b> (cycle {1}).",
+            "Aethelgard znów pogrąża się w ciemności — a tym razem umarli są silniejsi:\n<b>+{0}% zdrowia i obrażeń wrogów</b> (krąg {1}).");
+        Add7("NG_KEEPS", "STAYS WITH YOU", "З ТОБОЮ ЛИШАЄТЬСЯ", "ОСТАЁТСЯ С ТОБОЙ", "SE QUEDA CONTIGO", "BLEIBT BEI DIR", "RESTE AVEC TOI", "ZOSTAJE Z TOBĄ");
+        Add7("NG_KEEPS_LIST",
+            "Gear and its upgrades\nSettings\nAchievements",
+            "Спорядження і його покращення\nНалаштування\nДосягнення",
+            "Снаряжение и его улучшения\nНастройки\nДостижения",
+            "El equipo y sus mejoras\nLos ajustes\nLos logros",
+            "Ausrüstung und ihre Verbesserungen\nEinstellungen\nErfolge",
+            "L'équipement et ses améliorations\nLes paramètres\nLes succès",
+            "Ekwipunek i jego ulepszenia\nUstawienia\nOsiągnięcia");
+        Add7("NG_RESETS", "STARTS OVER", "ПОЧИНАЄТЬСЯ ЗАНОВО", "НАЧИНАЕТСЯ ЗАНОВО", "EMPIEZA DE NUEVO", "BEGINNT VON VORN", "RECOMMENCE À ZÉRO", "ZACZYNA SIĘ OD NOWA");
+        Add7("NG_RESETS_LIST",
+            "The camp and its buildings\nAll 24 regions\nMercenaries and diamonds",
+            "Табір і його будівлі\nУсі 24 регіони\nНайманці й діаманти",
+            "Лагерь и его постройки\nВсе 24 региона\nНаёмники и алмазы",
+            "El campamento y sus edificios\nLas 24 regiones\nMercenarios y diamantes",
+            "Das Lager und seine Gebäude\nAlle 24 Regionen\nSöldner und Diamanten",
+            "Le camp et ses bâtiments\nLes 24 régions\nMercenaires et diamants",
+            "Obóz i jego budynki\nWszystkie 24 regiony\nNajemnicy i diamenty");
+        Add7("NG_CONFIRM_YES", "BEGIN CYCLE {0}", "ПОЧАТИ КОЛО {0}", "НАЧАТЬ КРУГ {0}", "EMPEZAR CICLO {0}", "ZYKLUS {0} BEGINNEN", "COMMENCER LE CYCLE {0}", "ROZPOCZNIJ KRĄG {0}");
 
         // === Mission element status tag ===
         Add("MISSION_DONE_TAG", "DONE", "ЗРОБЛЕНО");

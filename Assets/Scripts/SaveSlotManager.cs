@@ -115,11 +115,11 @@ public static class SaveSlotManager
 
     // Multiplier used by spawn / enemy stat code to scale to current
     // NG+ tier. 1.0 at base, +25% per tier capped at 5x.
-    public static float EnemyScalingMultiplier()
-    {
-        int tier = CurrentDifficultyTier;
-        return Mathf.Min(1f + tier * 0.25f, 5f);
-    }
+    public static float EnemyScalingMultiplier() => ScalingFor(CurrentDifficultyTier);
+
+    // The multiplier a given tier (0 = first playthrough) puts on enemy health
+    // and damage. Applied once per enemy: EnemyAI.Start and the boss tuning.
+    public static float ScalingFor(int tier) => Mathf.Min(1f + Mathf.Max(0, tier) * 0.25f, 5f);
 }
 
 // Hotkey handler — F5 quick save, F9 quick load. Self-installs.
