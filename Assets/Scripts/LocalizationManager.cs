@@ -4223,6 +4223,32 @@ public static partial class LocalizationManager
             "Elias : Chaque province de ma carte est à nous. Je n'aurais jamais cru vivre assez longtemps pour l'écrire.",
             "Elias: Każda prowincja na mojej mapie jest nasza. Nie sądziłem, że dożyję chwili, by to zapisać.");
 
+        // === Elias before the Throne Room (Elias_Lore5) ===
+        Add7("Elias: The Gates of Ruin have fallen. Nothing stands between you and the Throne Room now.",
+            "Elias: The Gates of Ruin have fallen. Nothing stands between you and the Throne Room now.",
+            "Еліас: Ворота Руїни впали. Тепер між тобою і Тронною залою нічого немає.",
+            "Элиас: Врата Разрухи пали. Теперь между тобой и Тронным залом ничего нет.",
+            "Elias: Las Puertas de la Ruina han caído. Ya nada se interpone entre tú y la Sala del Trono.",
+            "Elias: Die Tore des Ruins sind gefallen. Nichts steht mehr zwischen dir und dem Thronsaal.",
+            "Elias : Les Portes de la Ruine sont tombées. Plus rien ne se dresse entre toi et la Salle du Trône.",
+            "Elias: Bramy Ruiny upadły. Nic już nie stoi między tobą a Salą Tronową.");
+        Add7("Elias: The Pale King was one of ours once. A knight of our own banner — I marked his post on my maps myself.",
+            "Elias: The Pale King was one of ours once. A knight of our own banner — I marked his post on my maps myself.",
+            "Еліас: Блідий Король колись був одним із нас. Лицар нашого ж прапора — я сам позначав його пост на своїх мапах.",
+            "Элиас: Бледный Король когда-то был одним из нас. Рыцарь нашего же знамени — я сам отмечал его пост на своих картах.",
+            "Elias: El Rey Pálido fue uno de los nuestros. Un caballero de nuestro propio estandarte; yo mismo marqué su puesto en mis mapas.",
+            "Elias: Der Bleiche König war einst einer von uns. Ein Ritter unseres eigenen Banners – ich habe seinen Posten selbst auf meinen Karten eingezeichnet.",
+            "Elias : Le Roi Blême était des nôtres, autrefois. Un chevalier de notre propre bannière — j'ai moi-même marqué son poste sur mes cartes.",
+            "Elias: Blady Król był kiedyś jednym z nas. Rycerz naszego własnego sztandaru — sam zaznaczałem jego posterunek na swoich mapach.");
+        Add7("Elias: If anything of that man is left under the crown, he will remember. Do not let it stay your hand. End the order.",
+            "Elias: If anything of that man is left under the crown, he will remember. Do not let it stay your hand. End the order.",
+            "Еліас: Якщо під короною лишилося щось від того чоловіка, він згадає. Не дай цьому спинити твою руку. Зупини наказ.",
+            "Элиас: Если под короной осталось хоть что-то от того человека, он вспомнит. Не дай этому остановить твою руку. Останови приказ.",
+            "Elias: Si queda algo de aquel hombre bajo la corona, recordará. No dejes que eso detenga tu mano. Acaba con la orden.",
+            "Elias: Wenn unter der Krone noch etwas von jenem Mann übrig ist, wird er sich erinnern. Lass dir davon nicht die Hand aufhalten. Beende den Befehl.",
+            "Elias : S'il reste quelque chose de cet homme sous la couronne, il se souviendra. Ne laisse pas cela retenir ta main. Mets fin à l'ordre.",
+            "Elias: Jeśli pod koroną zostało coś z tamtego człowieka, przypomni sobie. Nie pozwól, by to powstrzymało twoją rękę. Zakończ ten rozkaz.");
+
         // === Eternal Return (New Game+) — main menu button and its confirm ===
         // {0} cycle numeral, {1} enemy bonus in percent (button); body: {0} percent, {1} cycle.
         Add7("NG_BUTTON", "ETERNAL RETURN", "ВІЧНЕ ПОВЕРНЕННЯ", "ВЕЧНОЕ ВОЗВРАЩЕНИЕ", "ETERNO RETORNO", "EWIGE WIEDERKEHR", "ÉTERNEL RETOUR", "WIECZNY POWRÓT");

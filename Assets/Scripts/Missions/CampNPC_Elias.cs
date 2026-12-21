@@ -126,6 +126,7 @@ public class CampNPC_Elias : MonoBehaviour
         if (conqueredCount >= 10 && PlayerPrefs.GetInt("Elias_Lore3", 0) == 0 && !PutOff("Elias_Lore3")) return true;
         if (lodgeLvl == 4 && PlayerPrefs.GetInt("Elias_WinterBuilt", 0) == 0) return true;
         if (conqueredCount >= 20 && PlayerPrefs.GetInt("Elias_Lore4", 0) == 0 && !PutOff("Elias_Lore4")) return true;
+        if (FinalRegionOpen() && PlayerPrefs.GetInt("Elias_Lore5", 0) == 0 && !PutOff("Elias_Lore5")) return true;
 
         return false;
     }
@@ -155,6 +156,20 @@ public class CampNPC_Elias : MonoBehaviour
     // the next time the player comes back.
     private static readonly System.Collections.Generic.HashSet<string> s_putOff = new System.Collections.Generic.HashSet<string>();
     private static bool PutOff(string beat) => s_putOff.Contains(beat);
+
+    // True while the final region (RegionData.isFinalRegion) is open but not
+    // yet taken — the moment the road to the Throne Room is clear.
+    private static bool FinalRegionOpen()
+    {
+        var mpm = MapProgressionManager.Instance;
+        if (mpm == null || mpm.allRegionsInGame == null) return false;
+        foreach (var r in mpm.allRegionsInGame)
+        {
+            if (r == null || !r.isFinalRegion) continue;
+            return PlayerPrefs.GetInt("RegionState_" + r.regionID, 0) == (int)RegionState.Available;
+        }
+        return false;
+    }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void ForgetPutOffOnSceneChange()
@@ -376,6 +391,21 @@ public class CampNPC_Elias : MonoBehaviour
             {
                 yield return StartCoroutine(ShowSubtitle("Elias: The King's personal guard fell in those mountains. They are ruthless. Prepare yourself.", 4.5f));
                 PlayerPrefs.SetInt("Elias_Lore4", 1);
+            }
+        }
+        // His last word before the end: the road to the Throne Room is open
+        // (the final region is Available), and he knew the man who waits there.
+        else if (FinalRegionOpen() && PlayerPrefs.GetInt("Elias_Lore5", 0) == 0 && !PutOff("Elias_Lore5"))
+        {
+            ConversationStage.Begin(transform);
+            yield return StartCoroutine(ShowSubtitle("Elias: The Gates of Ruin have fallen. Nothing stands between you and the Throne Room now.", 4f));
+            bool more = true;
+            yield return StartCoroutine(OfferMore("Elias_Lore5", m => more = m));
+            if (more)
+            {
+                yield return StartCoroutine(ShowSubtitle("Elias: The Pale King was one of ours once. A knight of our own banner — I marked his post on my maps myself.", 5f));
+                yield return StartCoroutine(ShowSubtitle("Elias: If anything of that man is left under the crown, he will remember. Do not let it stay your hand. End the order.", 5f));
+                PlayerPrefs.SetInt("Elias_Lore5", 1);
             }
         }
         else

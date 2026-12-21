@@ -457,6 +457,12 @@ public static partial class LocalizationManager
            "埃利亚斯：外面还有些土地没听到这个消息。不必着急。如今它们属于我们了。");
         Zh("Elias: Every province on my map is ours. I never thought I would live to ink that.",
            "埃利亚斯：我地图上的每一个行省都是我们的了。我从没想过能活着亲手写下这一笔。");
+        Zh("Elias: The Gates of Ruin have fallen. Nothing stands between you and the Throne Room now.",
+           "埃利亚斯：毁灭之门已经陷落。如今你与王座厅之间再无阻隔。");
+        Zh("Elias: The Pale King was one of ours once. A knight of our own banner — I marked his post on my maps myself.",
+           "埃利亚斯：苍白之王曾是我们的人。他是我们麾下的骑士——他的岗位还是我亲手标在地图上的。");
+        Zh("Elias: If anything of that man is left under the crown, he will remember. Do not let it stay your hand. End the order.",
+           "埃利亚斯：如果那顶王冠下还残存着那个人的一丝影子，他会记起来的。别因此停下你的手。终结那道命令。");
         Zh("NG_BUTTON", "永恒轮回");
         Zh("NG_BUTTON_SUB", "新游戏+ · 第{0}轮 · 敌人 +{1}%");
         Zh("NG_CONFIRM_BODY", "艾瑟加德再度陷入黑暗——而这一次，亡者更加强大：\n<b>敌人生命与伤害 +{0}%</b>（第{1}轮）。");
