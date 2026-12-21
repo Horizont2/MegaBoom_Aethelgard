@@ -33,6 +33,7 @@ MonoBehaviour:
   autoBattleDiamondReward: 950
   regionTotemPrefab: {fileID: 0}
   locationYOffset: 0
+  introKey: REGION_INTRO_DEEP
   regionBossPrefabs: []
   extraCaptureLocations: 0
   woodReward: 380

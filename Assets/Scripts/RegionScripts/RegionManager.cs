@@ -112,9 +112,26 @@ public partial class RegionManager : MonoBehaviour
             : LocalizationManager.Tr("UNKNOWN REGION");
         string objective = LocalizationManager.Tr("PURIFY THE CORRUPTED TOTEMS");
 
+        // ==== THE LORE PLAQUES THAT WERE NEVER SHOWN ====
+        // Five region intros ("Forest of Vael — once a hunting ground for
+        // kings...", "The Deep Approach — the road to the Pale King's keep...")
+        // were written and translated into every language and read by nothing.
+        // The first time the player enters a region that carries one
+        // (RegionData.introKey), it sits under the objective on the title card,
+        // which holds a little longer so it can be read.
+        float extraHold = 0f;
+        string intro = currentRegion != null ? currentRegion.introKey : null;
+        if (!string.IsNullOrEmpty(intro) && PlayerPrefs.GetInt("RegionIntroSeen_" + intro, 0) == 0)
+        {
+            objective += "\n<size=62%><i><color=#D9CFBF>" + LocalizationManager.Tr(intro) + "</color></i></size>";
+            extraHold = 2.5f;
+            PlayerPrefs.SetInt("RegionIntroSeen_" + intro, 1);
+            PlayerPrefs.Save();
+        }
+
         if (CinematicTitleUI.Instance != null)
         {
-            CinematicTitleUI.Instance.ShowTitle(regionName.ToUpper(), objective, false);
+            CinematicTitleUI.Instance.ShowTitle(regionName.ToUpper(), objective, false, extraHold);
         }
     }
 

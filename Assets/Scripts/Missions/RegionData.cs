@@ -88,6 +88,8 @@ public class RegionData : ScriptableObject
     public bool isFinalRegion = false;
     [Tooltip("The land's character, on top of its biome: Drowned (more rivers, a bigger lake), OldGrowth (deep forest, giant trees), Scoured (bare rock, sharp ridges), OpenDowns (wide grass, long sightlines). Typical = the map as tuned.")]
     public WorldGenerator.RegionArchetype terrainArchetype = WorldGenerator.RegionArchetype.Typical;
+    [Tooltip("Localisation key of the lore line shown under the region's title card the first time the player enters it (REGION_INTRO_*). Empty = none.")]
+    public string introKey = "";
     [Tooltip("Final region only: appears once every totem is purified, and the region falls when it dies (RegionManager.FinalBoss). Empty = no final boss.")]
     public GameObject finalBossPrefab;
     [Tooltip("Localisation key of the final boss's name (health bar and title card).")]

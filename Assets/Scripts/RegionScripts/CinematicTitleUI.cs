@@ -43,11 +43,18 @@ public class CinematicTitleUI : MonoBehaviour
 
     public void ShowTitle(string mainText, string subText, bool isVictory)
     {
-        StopAllCoroutines();
-        StartCoroutine(AnimateTitleRoutine(mainText, subText, isVictory));
+        ShowTitle(mainText, subText, isVictory, 0f);
     }
 
-    private IEnumerator AnimateTitleRoutine(string mainText, string subText, bool isVictory)
+    // extraHold: seconds added to the hold, for a card that carries a line
+    // worth reading (a region's lore intro under its objective).
+    public void ShowTitle(string mainText, string subText, bool isVictory, float extraHold)
+    {
+        StopAllCoroutines();
+        StartCoroutine(AnimateTitleRoutine(mainText, subText, isVictory, Mathf.Max(0f, extraHold)));
+    }
+
+    private IEnumerator AnimateTitleRoutine(string mainText, string subText, bool isVictory, float extraHold)
     {
         mainTitleText.text = mainText;
         subtitleText.text = subText;
@@ -106,7 +113,7 @@ public class CinematicTitleUI : MonoBehaviour
         // 2. ДИХАННЯ ВІТРУ (Утримання на екрані)
         // =====================================
         elapsed = 0f;
-        while (elapsed < holdDuration)
+        while (elapsed < holdDuration + extraHold)
         {
             elapsed += Time.deltaTime;
             textContainer.localScale += Vector3.one * (Time.deltaTime * zoomSpeed);
