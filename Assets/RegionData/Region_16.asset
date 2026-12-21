@@ -13,9 +13,8 @@ MonoBehaviour:
   m_Name: Region_16
   m_EditorClassIdentifier: Assembly-CSharp::RegionData
   regionID: 15
-  regionName: Desolate Tundra
-  loreDescription: A frozen wasteland where stamina drains fast. Perfect for gathering
-    rare frozen supplies.
+  regionName: Withered Hills
+  loreDescription: Wind-stripped hills on the edge of the north, the last autumn before the snow. The dead here guard rich stores.
   regionIllustration: {fileID: 21300000, guid: 5d54bb2fa91c6e643bbfbb498a89462d, type: 3}
   regionBiome: 1
   startsAvailable: 0
