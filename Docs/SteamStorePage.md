@@ -78,7 +78,7 @@ Day turns to night and the dead get faster in it. Weather runs from clear to sto
 
 [h2]At the end of it[/h2]
 
-The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord sitting in it. Twenty achievements mark the road.
+The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Pale King on his throne. Twenty achievements mark the road.
 ```
 
 ### Ukrainian
@@ -110,7 +110,7 @@ The Citadel Outskirts. The Gates of Ruin. The Throne Room, and the Overlord sitt
 
 [h2]А в кінці[/h2]
 
-Околиці цитаделі. Ворота Руїни. Тронна зала і Володар у ній. Двадцять досягнень позначають дорогу.
+Околиці цитаделі. Ворота Руїни. Тронна зала і Блідий Король на троні. Двадцять досягнень позначають дорогу.
 ```
 
 **All eight languages**, ready to paste one by one, are in `Docs/store_descriptions/` —
