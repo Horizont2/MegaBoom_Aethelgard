@@ -27,6 +27,8 @@ public partial class WorldGenerator
     public float slopeOutcropSpacing = 11f;
     [Tooltip("Absolute scale range. The formations are imported at 2x, so at 1 one is ~4.4 m across and ~5 m tall. Steeper ground adds up to a third on top.")]
     public Vector2 slopeOutcropScale = new Vector2(1.1f, 1.9f);
+    [Tooltip("Loose stones (riverRockPrefabs) fallen to the foot of each outcrop. 0 = none.")]
+    public Vector2Int screePerOutcrop = new Vector2Int(1, 4);
 
     private IEnumerator DressSteepSlopesRoutine()
     {
@@ -58,8 +60,9 @@ public partial class WorldGenerator
         container.SetParent(transform);
 
         var placed = new List<Vector2>();
+        var footprints = new List<Vector3>();   // x, z, radius: what the painted trees must clear
         float minGap = Mathf.Max(2f, slopeOutcropSpacing);
-        int count = 0;
+        int count = 0, screeCount = 0;
 
         foreach (Vector3 c in candidates)
         {
@@ -73,6 +76,7 @@ public partial class WorldGenerator
             if (NearForbiddenXZ(wx, wz, 14f)) continue;                  // roads, POIs, the totem
             if (InAnyLocationCircle(wx, wz, 6f)) continue;
             if (InLocationTerritory(wx, wz, 4f)) continue;               // a raised castle and its hill
+            if (_plateaus.Count > 0 && PlateauZoneAt(wx, wz) == 2) continue;   // the one way up stays open
             Vector3 pos = new Vector3(wx, wy, wz);
             if (!IsPositionClear(pos, 2.5f)) continue;
 
@@ -97,18 +101,90 @@ public partial class WorldGenerator
             // a 3.5x root scale and would come out a 60 m crag.
             rock.transform.localScale = Vector3.one * scale;
 
-            float temp = GetTemperature(c.x / w, c.y / l);
-            Color tint = temp >= 0.65f ? desertRockColor
-                       : (temp <= 0.35f || IsWinterRegion) ? snowRockColor
-                       : forestRockColor;
+            Color tint = RockTintAt(wx, wz);
             ApplyBiomeColor(rock, tint, true);
 
             placed.Add(new Vector2(wx, wz));
+            footprints.Add(new Vector3(wx, wz, radius * 0.8f));
             count++;
+
+            screeCount += SpawnScree(new Vector3(wx, wy, wz), normal, radius, tint, container, waterY);
             if (Time.realtimeSinceStartup - started > MAX_FRAME_TIME) { yield return null; started = Time.realtimeSinceStartup; }
         }
 
-        Debug.Log($"[WorldGenerator] Slope rock: {count} outcrops on {candidates.Count} steep cells.");
+        ClearPaintedTreesUnder(footprints);
+        Debug.Log($"[WorldGenerator] Slope rock: {count} outcrops, {screeCount} scree stones, on {candidates.Count} steep cells.");
+    }
+
+    // ==== WHAT FALLS OFF A CLIFF LANDS AT ITS FOOT ====
+    //
+    // A crag standing on a clean slope looks pasted on. Real ones shed: a few
+    // stones lie below, downhill, on ground shallow enough for them to have
+    // stopped. The river-bank stones are the right size and already tinted
+    // the same way.
+    private int SpawnScree(Vector3 at, Vector3 normal, float radius, Color tint, Transform container, float waterY)
+    {
+        if (riverRockPrefabs == null || riverRockPrefabs.Length == 0 || screePerOutcrop.y <= 0) return 0;
+        Vector3 down = new Vector3(normal.x, 0f, normal.z);
+        if (down.sqrMagnitude < 0.0001f) return 0;
+        down.Normalize();
+        Vector3 side = new Vector3(-down.z, 0f, down.x);
+
+        TerrainData td = terrain.terrainData;
+        Vector3 tPos = transform.position;
+        int n = GetRandomRangeInt(screePerOutcrop.x, screePerOutcrop.y + 1);
+        int made = 0;
+        for (int i = 0; i < n; i++)
+        {
+            Vector3 p = at + down * (radius * 0.9f + GetRandomRange(1f, 6f)) + side * GetRandomRange(-radius * 0.7f, radius * 0.7f);
+            float u = (p.x - tPos.x) / td.size.x, v = (p.z - tPos.z) / td.size.z;
+            if (u <= 0f || u >= 1f || v <= 0f || v >= 1f) continue;
+            if (td.GetSteepness(u, v) > 35f) continue;               // still falling: nowhere to rest
+            if (InBorderBand(p.x, p.z) || NearForbiddenXZ(p.x, p.z, 10f) || InAnyLocationCircle(p.x, p.z, 4f)
+                || InLocationTerritory(p.x, p.z, 2f) || PlateauZoneAt(p.x, p.z) == 2) continue;
+            p.y = terrain.SampleHeight(p) + tPos.y - 0.15f;
+            if (p.y <= waterY + 0.5f) continue;
+
+            GameObject prefab = GetRandomPrefab(riverRockPrefabs);
+            if (prefab == null) continue;
+            GameObject stone = Instantiate(prefab, p,
+                Quaternion.Euler(GetRandomRange(-15f, 15f), GetRandomRange(0f, 360f), GetRandomRange(-10f, 10f)), container);
+            stone.transform.localScale *= GetRandomRange(0.5f, 1.3f);
+            ApplyBiomeColor(stone, tint, true);
+            made++;
+        }
+        return made;
+    }
+
+    // Trees and bushes were painted before the outcrops existed, and a painted
+    // tree has no collider for the placement test to find, so a crag could
+    // come down round a trunk. Drop every painted instance inside one.
+    private void ClearPaintedTreesUnder(List<Vector3> footprints)
+    {
+        if (footprints.Count == 0 || terrain == null) return;
+        TerrainData td = terrain.terrainData;
+        TreeInstance[] trees = td.treeInstances;
+        if (trees == null || trees.Length == 0) return;
+
+        Vector3 tPos = transform.position;
+        var keep = new List<TreeInstance>(trees.Length);
+        int removed = 0;
+        for (int i = 0; i < trees.Length; i++)
+        {
+            float x = tPos.x + trees[i].position.x * td.size.x;
+            float z = tPos.z + trees[i].position.z * td.size.z;
+            bool inside = false;
+            for (int f = 0; f < footprints.Count; f++)
+            {
+                float dx = x - footprints[f].x, dz = z - footprints[f].y, r = footprints[f].z;
+                if (dx * dx + dz * dz < r * r) { inside = true; break; }
+            }
+            if (inside) removed++; else keep.Add(trees[i]);
+        }
+        if (removed == 0) return;
+        td.SetTreeInstances(keep.ToArray(), true);
+        terrain.Flush();
+        Debug.Log($"[WorldGenerator] Slope rock: cleared {removed} painted trees/bushes standing inside outcrops.");
     }
 
     private static bool TooCloseXZ(List<Vector2> pts, float x, float z, float gap)

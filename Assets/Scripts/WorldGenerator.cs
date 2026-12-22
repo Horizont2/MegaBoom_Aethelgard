@@ -1107,8 +1107,10 @@ public partial class WorldGenerator : MonoBehaviour
         yield return Phase("Biome scatter", PopulateBiomesRoutine());
         CurrentProgress = 0.85f;
 
-        // Steep ground dressed as rock (WorldGenerator.SlopeRock.cs).
+        // Steep ground dressed as rock (WorldGenerator.SlopeRock.cs), then the
+        // standing stones on the plateau tops (WorldGenerator.Relief.cs).
         yield return Phase("Slope rock", DressSteepSlopesRoutine());
+        yield return Phase("Plateau tops", DressPlateauTopsRoutine());
 
         // --- НОВЕ: ДЕКОРАЦІЇ ДОРІГ ---
         yield return Phase("Road decor", SpawnRoadDecorationsRoutine());
@@ -1956,8 +1958,7 @@ public partial class WorldGenerator : MonoBehaviour
                     Quaternion.Euler(GetRandomRange(-15f, 15f), GetRandomRange(0, 360), GetRandomRange(-10f, 10f)),
                     container);
                 rock.transform.localScale *= GetRandomRange(0.4f, 1.2f);
-                Color rc = GetTemperature(rPos.x / terrain.terrainData.size.x,
-                    rPos.z / terrain.terrainData.size.z) >= 0.65f ? desertRockColor : forestRockColor;
+                Color rc = RockTintAt(rPos.x, rPos.z);
                 ApplyBiomeColor(rock, rc, true);
             }
         }
@@ -1990,8 +1991,7 @@ public partial class WorldGenerator : MonoBehaviour
             float wallH = Mathf.Clamp(drop * 0.6f, 2f, 8f);
             backWall.transform.localScale = new Vector3(
                 Mathf.Max(2f, riverWidth * 0.5f), wallH, Mathf.Max(2f, riverWidth * 0.4f));
-            Color wc = GetTemperature(wallCenter.x / terrain.terrainData.size.x,
-                wallCenter.z / terrain.terrainData.size.z) >= 0.65f ? desertRockColor : forestRockColor;
+            Color wc = RockTintAt(wallCenter.x, wallCenter.z);
             ApplyBiomeColor(backWall, wc, true);
 
             float sideOfs = Mathf.Max(riverWidth * 0.7f, 3.5f);
@@ -2003,8 +2003,7 @@ public partial class WorldGenerator : MonoBehaviour
                 GameObject sideCliff = Instantiate(GetRandomPrefab(cliffPrefabs), sidePos, baseRot, parent);
                 float cs = Mathf.Clamp(drop * 0.5f, 1.5f, 6f);
                 sideCliff.transform.localScale = new Vector3(cs * 0.7f, cs, cs * 0.7f);
-                Color rc = GetTemperature(sidePos.x / terrain.terrainData.size.x,
-                    sidePos.z / terrain.terrainData.size.z) >= 0.65f ? desertRockColor : forestRockColor;
+                Color rc = RockTintAt(sidePos.x, sidePos.z);
                 ApplyBiomeColor(sideCliff, rc, true);
             }
         }
@@ -2491,6 +2490,13 @@ public partial class WorldGenerator : MonoBehaviour
                 // Same rule for the hand-built locations. See the stamp above.
                 float locKeep = locationKeep != null ? locationKeep[y, x] : 1f;
                 if (locKeep <= 0f) continue;
+
+                // The paint turns slopes to rock from 30 degrees and fully by
+                // 45; grass ran full density right up to 45, so every steep
+                // face was a rock texture with a lawn growing out of it. Thin
+                // it on the same curve.
+                locKeep *= Mathf.InverseLerp(42f, 28f, steepness);
+                if (locKeep <= 0.02f) continue;
 
                 // ==== VEGETATION LIVES IN THE BAND BETWEEN BARE AND BURIED ====
                 //
@@ -4354,6 +4360,16 @@ public partial class WorldGenerator : MonoBehaviour
                 if (!inForbiddenZone && _locationRects.Count > 0 && InLocationRect(worldX, worldZ, 0f)) inForbiddenZone = true;
                 if (inForbiddenZone) continue;
 
+                // ==== ALTITUDE AND PLATEAUS (WorldGenerator.Relief.cs) ====
+                // A plateau's ramp is the one way up: nothing grows or lies on
+                // it. Its top is a clearing more than a wood. And the forest
+                // thins with real height, so the valleys are wooded and the
+                // high ground opens into moor with copses — the land reads
+                // from a distance, and the high ground has sightlines.
+                int plateauZone = _plateaus.Count > 0 ? PlateauZoneAt(worldX, worldZ) : 0;
+                if (plateauZone == 2) continue;
+                float upland = Upland01(worldY - transform.position.y);
+
                 // ==== COMPUTED WHEN SOMETHING IS ACTUALLY SPAWNED ====
                 //
                 // GetInterpolatedNormal was called here, before most of the
@@ -4437,6 +4453,8 @@ public partial class WorldGenerator : MonoBehaviour
                 bool isMeadow = meadowNoise > meadowThreshold;
                 bool isVein = veinNoise > veinThreshold;
                 if (isMeadow) density = 0f;
+                density -= upland * uplandForestThinning;
+                if (plateauZone == 1) density -= 0.25f;
 
                 float randomSpawn = GetRandomFloat();
 
@@ -4467,6 +4485,7 @@ public partial class WorldGenerator : MonoBehaviour
                 // face or the inside of a wood.
                 bool vfxGroundOk = steepness <= 16f
                                    && normalizedHeight < 0.55f
+                                   && upland < 0.25f && plateauZone == 0      // mist settles in hollows
                                    && (isMeadow || density < forestThreshold);
                 GameObject[] vfxSet = isDesert && ambientVFXDesert != null && ambientVFXDesert.Length > 0 ? ambientVFXDesert
                                     : isSnow && ambientVFXWinter != null && ambientVFXWinter.Length > 0 ? ambientVFXWinter
@@ -4509,7 +4528,10 @@ public partial class WorldGenerator : MonoBehaviour
                         }
                     }
 
-                    if (currentTreeCount < maxTrees && giantTreeAllowed && density > forestThreshold + 0.2f && randomSpawn > 0.85f)
+                    // Giants are old valley trees: low ground, near level (their
+                    // root flare floats on anything steeper), never on a plateau.
+                    if (currentTreeCount < maxTrees && giantTreeAllowed && density > forestThreshold + 0.2f && randomSpawn > 0.85f
+                        && steepness <= 18f && upland < 0.35f && plateauZone == 0)
                     {
                         GameObject giantTreePrefab = GetRandomPrefab(giantTrees);
                         GameObject obj = Instantiate(giantTreePrefab, new Vector3(worldX, worldY, worldZ), UprightYaw(giantTreePrefab, GetRandomRange(0f, 360f)), treeContainer);
@@ -4725,10 +4747,15 @@ public partial class WorldGenerator : MonoBehaviour
                     }
                     else if (currentRockCount < maxRocks && randomSpawn > 0.95f)
                     {
-                        bool isRuin = ruinPrefabs != null && ruinPrefabs.Length > 0 && GetRandomFloat() > 0.8f;
+                        // Standing stones stand: upright, and only on ground
+                        // level enough to have been set up on. A rune stone
+                        // leaning with a 30-degree hillside reads as dropped.
+                        bool isRuin = ruinPrefabs != null && ruinPrefabs.Length > 0 && GetRandomFloat() > 0.8f && steepness <= 12f;
                         GameObject targetPrefab = isRuin ? GetRandomPrefab(ruinPrefabs) : GetRandomPrefab(baseRocks);
                         if (!slopeResolved) { slopeResolved = true; slopeRotation = SlopeAt(normalizedX, normalizedZ); }
-                        GameObject obj = Instantiate(targetPrefab, new Vector3(worldX, worldY, worldZ), slopeRotation * Quaternion.Euler(0, GetRandomRange(0f, 360f), 0), rockContainer);
+                        Quaternion placeRot = isRuin ? UprightYaw(targetPrefab, GetRandomRange(0f, 360f))
+                                                     : slopeRotation * Quaternion.Euler(0, GetRandomRange(0f, 360f), 0);
+                        GameObject obj = Instantiate(targetPrefab, new Vector3(worldX, worldY - (isRuin ? 0.15f : 0f), worldZ), placeRot, rockContainer);
                         // Ruins/rocks were spawning at a fixed size — vary them.
                         obj.transform.localScale = Vector3.Scale(obj.transform.localScale,
                             isRuin ? RandomDecorScale(0.85f, 1.25f, 0.08f) : RandomDecorScale(0.5f, 1.3f));
@@ -4738,7 +4765,9 @@ public partial class WorldGenerator : MonoBehaviour
                 }
                 else
                 {
-                    if (currentTreeCount < maxTrees && randomSpawn > 0.95f)
+                    // A fallen log lies along the ground; on a steep slope an
+                    // upright-placed one hangs half in the air.
+                    if (currentTreeCount < maxTrees && randomSpawn > 0.95f && steepness <= 20f)
                     {
                         GameObject log = GetRandomPrefab(logPrefabs);
                         if (log != null)

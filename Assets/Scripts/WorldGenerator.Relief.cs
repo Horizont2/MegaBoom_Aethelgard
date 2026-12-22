@@ -67,7 +67,45 @@ public partial class WorldGenerator
     // Metres added on top of the base terrain, per heightmap cell, laid out like
     // the heightmap ([z row, x column]). Null when nothing was lifted.
     private float[,] _reliefLift;
-    private readonly List<Vector4> _plateaus = new List<Vector4>();   // x, top y, z, radius (world)
+    private sealed class Plateau
+    {
+        public Vector2 centre;       // world XZ
+        public float radius, topY;   // topY is world height
+        public Vector2 rampDir;      // unit, XZ
+        public float rampStart, rampEnd, rampHalfWidth;
+    }
+    private readonly List<Plateau> _plateaus = new List<Plateau>();
+
+    [Header("Relief: what grows where")]
+    [Tooltip("Height above the terrain origin (m) where the forest starts thinning: the tree line.")]
+    public float uplandStart = 40f;
+    [Tooltip("Height (m) at which the thinning is complete.")]
+    public float uplandFull = 80f;
+    [Tooltip("How far the forest density noise is pushed down on full upland. Measured on a copy of the generator: 0.14 takes the high ground from ~30-50% forest to ~11-19% (groves on open moor) and leaves the valleys as they were; 0.22 strips it almost bare.")]
+    [Range(0f, 0.5f)] public float uplandForestThinning = 0.14f;
+
+    // 0 in the valleys, 1 on the high ground. Unlike ReliefNorm this is the
+    // REAL height: the snow line follows the land's own shape, the tree line
+    // follows altitude.
+    private float Upland01(float metresAboveOrigin) => Mathf.InverseLerp(uplandStart, uplandFull, metresAboveOrigin);
+
+    // 0 nowhere near a plateau, 1 on its flat top, 2 on its ramp.
+    private int PlateauZoneAt(float wx, float wz)
+    {
+        for (int i = 0; i < _plateaus.Count; i++)
+        {
+            Plateau p = _plateaus[i];
+            float dx = wx - p.centre.x, dz = wz - p.centre.y;
+            float along = dx * p.rampDir.x + dz * p.rampDir.y;
+            if (along > p.rampStart - 2f && along < p.rampEnd)
+            {
+                float across = Mathf.Abs(-dx * p.rampDir.y + dz * p.rampDir.x);
+                if (across < p.rampHalfWidth + 2f) return 2;
+            }
+            if (dx * dx + dz * dz < p.radius * p.radius * 0.72f) return 1;   // inside ~0.85 r: clear of the ragged rim
+        }
+        return 0;
+    }
 
     // The terrain's real height range. Everything that converts metres to a
     // heightmap value or back must use this, not `depth`.
@@ -208,8 +246,8 @@ public partial class WorldGenerator
             if (InLocationTerritory(p.x, p.y, reach + 30f)) continue;
             if (InAnyLocationCircle(p.x, p.y, reach + 30f)) continue;
             bool tooClose = false;
-            foreach (Vector4 q in _plateaus)
-                if (Vector2.Distance(p, new Vector2(q.x, q.z)) < 320f) { tooClose = true; break; }
+            foreach (Plateau q in _plateaus)
+                if (Vector2.Distance(p, q.centre) < 320f) { tooClose = true; break; }
             if (tooClose) continue;
 
             // Ground under the top: gentle, dry.
@@ -234,7 +272,14 @@ public partial class WorldGenerator
             if (!ChooseRamp(p, radius, ragX, ragZ, top, mid, waterM, GroundM, out float rampYaw, out float rampLen)) continue;
 
             RaisePlateau(h, res, td, tPos, p, radius, ragX, ragZ, top, top - median, rampYaw, rampLen);
-            _plateaus.Add(new Vector4(p.x, tPos.y + top, p.y, radius));
+            float rampStart = RimAt(radius, rampYaw, ragX, ragZ);
+            _plateaus.Add(new Plateau
+            {
+                centre = p, radius = radius, topY = tPos.y + top,
+                rampDir = new Vector2(Mathf.Cos(rampYaw), Mathf.Sin(rampYaw)),
+                rampStart = rampStart, rampEnd = rampStart + rampLen + 3f,
+                rampHalfWidth = Mathf.Max(3f, plateauRampWidth * 0.5f),
+            });
             made++;
 
             if (Time.realtimeSinceStartup - started > MAX_FRAME_TIME) { yield return null; started = Time.realtimeSinceStartup; }
@@ -371,5 +416,91 @@ public partial class WorldGenerator
     {
         float dCliff = cliffH / tanCliff;
         return d <= dCliff ? d * tanCliff : cliffH + (d - dCliff) * tanSkirt;
+    }
+
+    // The rock tint for a point, by the same rule the scatter uses: autumn
+    // where it is warm, snow where it is cold or the whole region is winter,
+    // forest grey otherwise. The river-bank and waterfall stones only knew the
+    // first and last of those, so a winter river ran between green-grey rocks.
+    private Color RockTintAt(float worldX, float worldZ)
+    {
+        if (terrain == null) return forestRockColor;
+        TerrainData td = terrain.terrainData;
+        float temp = GetTemperature((worldX - transform.position.x) / td.size.x, (worldZ - transform.position.z) / td.size.z);
+        if (temp >= 0.65f) return desertRockColor;
+        if (temp <= 0.35f || IsWinterRegion) return snowRockColor;
+        return forestRockColor;
+    }
+
+    // ==== SOMETHING TO CLIMB UP FOR ====
+    //
+    // A flat empty top is a plateau nobody has a reason to climb. High ground
+    // is where people set up stones, so each top that nothing else has claimed
+    // (no POI, totem or location — those sit in forbiddenZones and the
+    // location lists) gets a rune stone ringed by small stones. Ruin prefabs
+    // the generator already scatters, keeping their authored material as the
+    // scatter does.
+    private IEnumerator DressPlateauTopsRoutine()
+    {
+        if (_plateaus.Count == 0 || ruinPrefabs == null || ruinPrefabs.Length == 0 || terrain == null) yield break;
+
+        var rune = new List<GameObject>();
+        var small = new List<GameObject>();
+        foreach (GameObject g in ruinPrefabs)
+        {
+            if (g == null) continue;
+            if (g.name.IndexOf("RuneRock", System.StringComparison.OrdinalIgnoreCase) >= 0) rune.Add(g);
+            else if (g.name.IndexOf("StoneSmall", System.StringComparison.OrdinalIgnoreCase) >= 0) small.Add(g);
+        }
+        if (rune.Count == 0) yield break;
+
+        TerrainData td = terrain.terrainData;
+        Vector3 tPos = transform.position;
+        Transform container = new GameObject("PlateauTops").transform;
+        container.SetParent(transform);
+        int dressed = 0;
+
+        foreach (Plateau p in _plateaus)
+        {
+            for (int attempt = 0; attempt < 14; attempt++)
+            {
+                float a = GetRandomRange(0f, Mathf.PI * 2f);
+                float r = GetRandomRange(0f, p.radius * 0.45f);
+                float x = p.centre.x + Mathf.Cos(a) * r, z = p.centre.y + Mathf.Sin(a) * r;
+                float u = (x - tPos.x) / td.size.x, v = (z - tPos.z) / td.size.z;
+                if (td.GetSteepness(u, v) > 8f) continue;
+                if (NearForbiddenXZ(x, z, 16f) || InAnyLocationCircle(x, z, 6f) || InLocationTerritory(x, z, 4f)) continue;
+                Vector3 pos = new Vector3(x, terrain.SampleHeight(new Vector3(x, 0f, z)) + tPos.y, z);
+                if (!IsPositionClear(pos, 3f)) continue;
+
+                GameObject stonePrefab = rune[GetRandomRangeInt(0, rune.Count)];
+                GameObject stone = Instantiate(stonePrefab, pos - Vector3.up * 0.2f,
+                    UprightYaw(stonePrefab, GetRandomRange(0f, 360f)), container);
+                stone.transform.localScale *= GetRandomRange(1.0f, 1.35f);
+
+                if (small.Count > 0)
+                {
+                    int ring = GetRandomRangeInt(5, 8);
+                    float ringR = GetRandomRange(3.5f, 5f);
+                    float phase = GetRandomRange(0f, Mathf.PI * 2f);
+                    for (int i = 0; i < ring; i++)
+                    {
+                        float ang = phase + i * Mathf.PI * 2f / ring + GetRandomRange(-0.15f, 0.15f);
+                        Vector3 sp = pos + new Vector3(Mathf.Cos(ang), 0f, Mathf.Sin(ang)) * ringR;
+                        sp.y = terrain.SampleHeight(sp) + tPos.y - 0.1f;
+                        GameObject sPrefab = small[GetRandomRangeInt(0, small.Count)];
+                        GameObject s = Instantiate(sPrefab, sp, UprightYaw(sPrefab, GetRandomRange(0f, 360f)), container);
+                        s.transform.localScale *= GetRandomRange(0.8f, 1.2f);
+                    }
+                }
+
+                // Keep later placements (and the slope pass, already done) off it.
+                forbiddenZones.Add(pos);
+                dressed++;
+                break;
+            }
+            yield return null;
+        }
+        if (dressed > 0) Debug.Log($"[WorldGenerator] Plateau tops: {dressed} standing stones.");
     }
 }
