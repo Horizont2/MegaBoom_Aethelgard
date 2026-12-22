@@ -511,6 +511,10 @@ public class PlayerController : MonoBehaviour, IDamageable
 
     private void Start()
     {
+        // A scene starts with him dropped onto his spawn point; that first
+        // touch-down is not a landing.
+        _quietLandingUntil = Time.unscaledTime + 2f;
+
         if (runDustParticles != null)
         {
             var em = runDustParticles.emission;
@@ -1406,7 +1410,17 @@ public class PlayerController : MonoBehaviour, IDamageable
             // accelerating downward forever.
             velocity.y = Mathf.Lerp(velocity.y, swimVerticalVelocity, 1f - Mathf.Exp(-8f * safeDeltaTime));
         }
-        else velocity.y += gravity * safeDeltaTime;
+        else if (characterController.enabled) velocity.y += gravity * safeDeltaTime;
+        else
+        {
+            // Nothing moves him while the controller is off, so nothing should
+            // build up either: falling speed piled up here for as long as he
+            // was held, and the first frame back on he hit the ground at it.
+            // A controller that was off means he was just put somewhere, and
+            // settling there is not a landing worth a sound.
+            velocity.y = 0f;
+            _quietLandingUntil = Mathf.Max(_quietLandingUntil, Time.unscaledTime + 1f);
+        }
 
         if (characterController.enabled)
         {
@@ -1424,7 +1438,7 @@ public class PlayerController : MonoBehaviour, IDamageable
         bool isGroundedNow = ccGroundedThisFrame
             || (Time.unscaledTime - lastGroundedRealTime < COYOTE_GROUND_WINDOW && velocity.y <= 0.5f);
 
-        if (!wasGroundedLastFrame && isGroundedNow)
+        if (!wasGroundedLastFrame && isGroundedNow && Time.unscaledTime >= _quietLandingUntil)
         {
             // Landing sound fires on a REAL landing from a height (fall/jump),
             // scaled by how hard the drop was — not at the end of a dash on flat
@@ -2272,12 +2286,38 @@ public class PlayerController : MonoBehaviour, IDamageable
     // noclipping and while dead; anything else that keeps it off for more than
     // a moment is a bug, and the recovery costs one comparison per frame.
     private float _rootedSince = -1f;
+    private float _quietLandingUntil;
+
+    // ==== HELD OFF THE GROUND WHILE THE WORLD IS BUILT ====
+    //
+    // The world generator parks the player 1000 m up with the controller off
+    // for the whole generation. The watchdog took that for a dead coroutine
+    // after 1.5 s and switched the controller back on, so the player fell onto
+    // half-built terrain mid-load (one landing sound), and then was put down at
+    // the spawn point when generation finished (another). The generator now
+    // says it is holding him; the hold lapses on its own after two minutes so
+    // a generation that throws still cannot leave him hanging forever.
+    private float _spawnHoldUntil = -1f;
+    private bool SpawnHeld => _spawnHoldUntil > 0f && Time.unscaledTime < _spawnHoldUntil;
+
+    public void HoldForSpawn()
+    {
+        _spawnHoldUntil = Time.unscaledTime + 120f;
+        velocity.y = 0f;
+    }
+
+    public void ReleaseAtSpawn()
+    {
+        _spawnHoldUntil = -1f;
+        velocity.y = -2f;
+        _quietLandingUntil = Time.unscaledTime + 1.5f;
+    }
 
     private void ControllerWatchdog()
     {
         if (characterController == null) return;
 
-        bool allowed = isDead || isNoclip || isDashing;
+        bool allowed = isDead || isNoclip || isDashing || SpawnHeld;
         if (characterController.enabled || allowed) { _rootedSince = -1f; return; }
 
         if (_rootedSince < 0f) { _rootedSince = Time.unscaledTime; return; }

@@ -862,6 +862,10 @@ public partial class WorldGenerator : MonoBehaviour
             Rigidbody rb = player.GetComponent<Rigidbody>();
             if (rb != null) { rb.isKinematic = true; rb.linearVelocity = Vector3.zero; }
             player.transform.position = new Vector3(transform.position.x + terrain.terrainData.size.x / 2f, 1000f, transform.position.z + terrain.terrainData.size.z / 2f);
+            // Tell him he is being held, or his controller watchdog switches
+            // the controller back on and drops him onto the half-built map.
+            PlayerController pc = player.GetComponent<PlayerController>();
+            if (pc != null) pc.HoldForSpawn();
         }
 
         int mapSeed = 0;
@@ -1139,7 +1143,9 @@ public partial class WorldGenerator : MonoBehaviour
                 }
             }
 
-            if (!foundSafeSpot) safePos.y += 5f;
+            // He is still parked 1000 m up, so "where he is, a bit higher" is
+            // not a fallback: put him on the ground under that point instead.
+            if (!foundSafeSpot) safePos.y = terrain.SampleHeight(safePos) + transform.position.y + 2f;
             // Do the synchronous realtime-GI refresh HERE — before control is
             // handed back — instead of after. Running it once the player could
             // already walk produced the hitch right as gameplay started.
@@ -1148,6 +1154,9 @@ public partial class WorldGenerator : MonoBehaviour
             CharacterController cc = player.GetComponent<CharacterController>();
             if (cc != null) { cc.enabled = false; player.transform.position = safePos; cc.enabled = true; }
             else { player.transform.position = safePos; Rigidbody rb = player.GetComponent<Rigidbody>(); if (rb != null) { rb.isKinematic = false; rb.linearVelocity = Vector3.zero; } }
+            // Put down 2 m above the ground; settling onto it is not a landing.
+            PlayerController placed = player.GetComponent<PlayerController>();
+            if (placed != null) placed.ReleaseAtSpawn();
             if (Camera.main != null)
             {
                 CameraFollow camFollow = Camera.main.GetComponent<CameraFollow>();
