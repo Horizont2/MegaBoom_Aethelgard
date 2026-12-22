@@ -1076,6 +1076,10 @@ public partial class WorldGenerator : MonoBehaviour
         // rivers that follow flow round its hill (WorldGenerator.RaisedSite.cs).
         yield return Phase("Location site", PlanRaisedLocationSiteRoutine());
 
+        // Flat-topped hills, after the castle has its site and before the
+        // rivers, which then flow round them (WorldGenerator.Relief.cs).
+        yield return Phase("Plateaus", RaisePlateausRoutine());
+
         yield return Phase("Rivers", CalculateAndCarveRiversRoutine(terrain.terrainData));
         CurrentProgress = 0.20f;
 
@@ -1239,8 +1243,8 @@ public partial class WorldGenerator : MonoBehaviour
         int bankPx = Mathf.Max(riverPx + 2, Mathf.RoundToInt(riverBankWidth * 0.5f * pxPerMeter));
         int lakePx = Mathf.Max(4, Mathf.RoundToInt(lakeRadius * pxPerMeter));
 
-        float carveN = riverDepthCarve / depth;
-        float lakeCarveN = (riverDepthCarve * lakeDepthMultiplier) / depth;
+        float carveN = riverDepthCarve / HeightRange;
+        float lakeCarveN = (riverDepthCarve * lakeDepthMultiplier) / HeightRange;
         float maxCarveN = carveN * 1.8f;
         int smoothPx = Mathf.Max(bankPx, Mathf.RoundToInt(terrainSmoothWidth * 0.5f * pxPerMeter));
 
@@ -1480,7 +1484,7 @@ public partial class WorldGenerator : MonoBehaviour
                 float surfH = heights[cy, cx];
                 float desired = surfH - carveN;
                 runningMin = Mathf.Min(runningMin, desired);
-                bedHeights[i] = Mathf.Max(runningMin, (absWaterH - 1f - transform.position.y) / depth);
+                bedHeights[i] = Mathf.Max(runningMin, (absWaterH - 1f - transform.position.y) / HeightRange);
             }
 
             for (int i = 0; i < pc; i++)
@@ -1492,13 +1496,13 @@ public partial class WorldGenerator : MonoBehaviour
             }
 
             CarveCircle(heights, res, td, river.lakePos, lakePx,
-                ((absWaterH - 1.5f * lakeDepthMultiplier) - transform.position.y) / depth,
+                ((absWaterH - 1.5f * lakeDepthMultiplier) - transform.position.y) / HeightRange,
                 maxCarveN * lakeDepthMultiplier);
 
             foreach (WaterfallData wf in river.waterfalls)
             {
                 int basinPx = Mathf.Max(3, Mathf.RoundToInt(riverBankWidth * 0.9f * pxPerMeter));
-                float basinBedN = ((wf.bottomPos.y - 1.5f) - transform.position.y) / depth;
+                float basinBedN = ((wf.bottomPos.y - 1.5f) - transform.position.y) / HeightRange;
                 CarveCircle(heights, res, td, wf.bottomPos, basinPx, basinBedN, maxCarveN * 1.3f);
             }
 
@@ -1636,7 +1640,7 @@ public partial class WorldGenerator : MonoBehaviour
         int sweepSteps = 14;
         int cliffWidthPx = Mathf.Max(bankPx, Mathf.RoundToInt(riverBankWidth * 1.2f * pxPerMeter));
 
-        float targetBottomN = (bottomPt.y - 0.5f - transform.position.y) / depth;
+        float targetBottomN = (bottomPt.y - 0.5f - transform.position.y) / HeightRange;
 
         for (int step = 0; step < sweepSteps; step++)
         {
@@ -1692,7 +1696,7 @@ public partial class WorldGenerator : MonoBehaviour
     {
         int hx = Mathf.Clamp(Mathf.RoundToInt(((worldPos.x - transform.position.x) / td.size.x) * (res - 1)), 0, res - 1);
         int hy = Mathf.Clamp(Mathf.RoundToInt(((worldPos.z - transform.position.z) / td.size.z) * (res - 1)), 0, res - 1);
-        return h[hy, hx] * depth;
+        return h[hy, hx] * HeightRange;
     }
 
     private void CarveCircle(float[,] h, int res, TerrainData td, Vector3 worldPos,
@@ -2060,6 +2064,13 @@ public partial class WorldGenerator : MonoBehaviour
     {
         int width = terrainData.heightmapResolution; int height = terrainData.heightmapResolution;
         float[,] heights = new float[width, height]; float centerX = width / 2f; float centerY = height / 2f; float startTime = Time.realtimeSinceStartup;
+        // Highlands (WorldGenerator.Relief.cs): the heightmap is built in metres
+        // so the lift can sit on top of the base terrain, then divided by the
+        // real range. With no lift the result is the old heightmap exactly.
+        float range = depth + ReliefHeadroom();
+        float highlandThreshold = HighlandThreshold();
+        _reliefLift = _highlandMul > 0f || _plateauTarget > 0 ? new float[width, height] : null;
+        float waterM = waterLevel * depth;
 
         for (int x = 0; x < width; x++)
         {
@@ -2086,13 +2097,15 @@ public partial class WorldGenerator : MonoBehaviour
                 float sharpenedNoise = Mathf.Pow(normalizedHeight, peakSharpness);
                 float distFromCenter = Vector2.Distance(new Vector2(x, y), new Vector2(centerX, centerY));
                 float edgeWall = Mathf.Pow(distFromCenter / centerX, 4f) * edgeMountainMultiplier;
-                float finalHeight = Mathf.Clamp01(sharpenedNoise + edgeWall);
-                if (finalHeight < waterLevel) finalHeight = Mathf.Lerp(finalHeight, waterLevel * 0.8f, 0.5f);
-                heights[x, y] = finalHeight;
+                float lift = HighlandLift((float)x / width, (float)y / height, distFromCenter / centerX, highlandThreshold);
+                float finalM = Mathf.Clamp01(sharpenedNoise + edgeWall) * depth + lift;
+                if (finalM < waterM) finalM = Mathf.Lerp(finalM, waterM * 0.8f, 0.5f);
+                heights[x, y] = Mathf.Clamp01(finalM / range);
+                if (_reliefLift != null) _reliefLift[x, y] = lift;
             }
             if (Time.realtimeSinceStartup - startTime > MAX_FRAME_TIME) { yield return null; startTime = Time.realtimeSinceStartup; }
         }
-        terrainData.SetHeights(0, 0, heights); terrainData.size = new Vector3(terrainData.size.x, depth, terrainData.size.z);
+        terrainData.SetHeights(0, 0, heights); terrainData.size = new Vector3(terrainData.size.x, range, terrainData.size.z);
     }
 
     // True only in a winter REGION MISSION. Ordinary maps get snow from the
@@ -2264,7 +2277,7 @@ public partial class WorldGenerator : MonoBehaviour
             {
                 float temp = GetTemperature((float)x / aWidth, (float)y / aHeight);
                 float steepness = cellSteep[y, x];
-                float normalizedHeight = cellHeight[y, x] / depth;
+                float normalizedHeight = ReliefNorm(cellHeight[y, x], (float)x / aWidth, (float)y / aHeight);
                 weights[0] = weights[1] = weights[2] = weights[3] = weights[4] = 0f;
 
                 // Rock that shows because the snow was stripped off it, as
@@ -2465,7 +2478,7 @@ public partial class WorldGenerator : MonoBehaviour
                 float normZ = (float)y / dRes;
 
                 float steepness = cellSteep[y, x];
-                float normHeight = cellHeight01[y, x] * td.size.y / depth;
+                float normHeight = ReliefNorm(cellHeight01[y, x] * td.size.y, normX, normZ);
 
                 if (steepness > 45f || normHeight <= waterLevel + 0.02f) continue;
 
@@ -3561,7 +3574,7 @@ public partial class WorldGenerator : MonoBehaviour
     // filter — does not modify terrain or prefab position.
     private bool IsSummerZone(float normX, float normZ, float worldY)
     {
-        float normalizedHeight = (worldY - transform.position.y) / depth;
+        float normalizedHeight = ReliefNorm(worldY - transform.position.y, normX, normZ);
         if (normalizedHeight > 0.65f) return false;                   // snow / mountaintop
         if (normalizedHeight <= waterLevel + 0.02f) return false;     // sandy shoreline
 
@@ -3848,8 +3861,10 @@ public partial class WorldGenerator : MonoBehaviour
             else if (regionBiomeTypeCached == 2) { peakSharpness = 3.5f; edgeMountainMultiplier = 3.5f; }
             else { peakSharpness = 3.0f; edgeMountainMultiplier = 3.0f; }
 
+            ResetReliefProfile(true);
             ApplyRegionArchetype();
         }
+        else ResetReliefProfile(false);
     }
 
     public enum RegionArchetype { Typical, Drowned, OldGrowth, Scoured, OpenDowns }
@@ -3918,6 +3933,8 @@ public partial class WorldGenerator : MonoBehaviour
             case RegionArchetype.Drowned:
                 riverCount = Mathf.Clamp(riverCount + 2, 1, 5);
                 lakeRadius *= 1.55f;
+                // Wetland sits low: barely any highland, no plateau.
+                _highlandMul = 0.45f; _plateauTarget = 0;
                 meadowThreshold = Mathf.Clamp(meadowThreshold - 0.10f, 0.3f, 0.9f);
                 forestThreshold = Mathf.Clamp(forestThreshold + 0.05f, 0.2f, 0.7f);
                 break;
@@ -3929,6 +3946,7 @@ public partial class WorldGenerator : MonoBehaviour
                 forestThreshold = Mathf.Clamp(forestThreshold - 0.11f, 0.2f, 0.7f);
                 maxGiantTrees = Mathf.Clamp(Mathf.RoundToInt(maxGiantTrees * 1.5f), 10, 60);
                 maxTrees = Mathf.Clamp(Mathf.RoundToInt(maxTrees * 1.15f), 500, 4000);
+                _highlandMul = 0.8f;
                 meadowThreshold = Mathf.Clamp(meadowThreshold + 0.08f, 0.3f, 0.9f);
                 break;
 
@@ -3941,6 +3959,8 @@ public partial class WorldGenerator : MonoBehaviour
                 maxRocks = Mathf.Clamp(Mathf.RoundToInt(maxRocks * 1.7f), 100, 2000);
                 maxGiantTrees = Mathf.Clamp(Mathf.RoundToInt(maxGiantTrees * 0.4f), 5, 60);
                 peakSharpness = Mathf.Clamp(peakSharpness + 0.45f, 1f, 5f);
+                // The tallest, barest country, and a second plateau to see it from.
+                _highlandMul = 1.25f; _plateauTarget = plateausPerRegion + 1;
                 break;
 
             // Wide open grass. Long sightlines, which makes a camp or a tower
@@ -3951,6 +3971,9 @@ public partial class WorldGenerator : MonoBehaviour
                 maxGiantTrees = Mathf.Clamp(Mathf.RoundToInt(maxGiantTrees * 0.45f), 5, 60);
                 lakeRadius *= 0.8f;
                 peakSharpness = Mathf.Clamp(peakSharpness - 0.35f, 1f, 5f);
+                // Rolling rather than lifted; the plateaus are what you spot
+                // across the open grass.
+                _highlandMul = 0.7f; _plateauTarget = plateausPerRegion + 1;
                 break;
         }
 
@@ -4301,7 +4324,7 @@ public partial class WorldGenerator : MonoBehaviour
                 float worldY = terrain.SampleHeight(new Vector3(worldX, 0, worldZ)) + transform.position.y;
 
                 float normalizedX = px / w; float normalizedZ = pz / l;
-                float normalizedHeight = (worldY - transform.position.y) / depth;
+                float normalizedHeight = ReliefNorm(worldY - transform.position.y, normalizedX, normalizedZ);
                 float steepness = terrain.terrainData.GetSteepness(normalizedX, normalizedZ);
                 float localTemp = GetTemperature(normalizedX, normalizedZ);
 
