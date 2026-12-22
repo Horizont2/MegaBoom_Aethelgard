@@ -25,8 +25,8 @@ public partial class WorldGenerator
     public float slopeOutcropStep = 9f;
     [Tooltip("Smallest gap between two outcrops (m).")]
     public float slopeOutcropSpacing = 11f;
-    [Tooltip("Random scale range applied on top of the prefab's own; steeper ground pushes towards the top of it.")]
-    public Vector2 slopeOutcropScale = new Vector2(2.2f, 4.0f);
+    [Tooltip("Absolute scale range. The formations are imported at 2x, so at 1 one is ~4.4 m across and ~5 m tall. Steeper ground adds up to a third on top.")]
+    public Vector2 slopeOutcropScale = new Vector2(1.1f, 1.9f);
 
     private IEnumerator DressSteepSlopesRoutine()
     {
@@ -77,18 +77,25 @@ public partial class WorldGenerator
             if (!IsPositionClear(pos, 2.5f)) continue;
 
             // Grow out of the slope: tilt part-way towards the surface normal,
-            // and bury the base deeper the steeper the ground.
+            // then sink it until the downhill edge is in the ground. Whatever
+            // slope the tilt does not take up is still under the rock, and over
+            // its radius that is radius * tan(residual) metres of air on the
+            // low side.
+            const float Tilt = 0.45f;
             Vector3 normal = td.GetInterpolatedNormal(c.x / w, c.y / l);
             float steepT = Mathf.InverseLerp(cliffSteepnessThreshold, 65f, steep);
-            float scale = Mathf.Lerp(slopeOutcropScale.x, slopeOutcropScale.y, GetRandomFloat()) * (1f + 0.35f * steepT);
-            Quaternion tilt = Quaternion.FromToRotation(Vector3.up, Vector3.Slerp(Vector3.up, normal, 0.45f));
+            float scale = Mathf.Lerp(slopeOutcropScale.x, slopeOutcropScale.y, GetRandomFloat()) * (1f + 0.33f * steepT);
+            Quaternion tilt = Quaternion.FromToRotation(Vector3.up, Vector3.Slerp(Vector3.up, normal, Tilt));
             Quaternion rot = tilt * Quaternion.Euler(0f, GetRandomRange(0f, 360f), 0f);
-            pos.y -= scale * (0.35f + 0.35f * steepT);
+            float radius = 2.2f * scale;
+            pos.y -= radius * Mathf.Tan(steep * (1f - Tilt) * Mathf.Deg2Rad) + 0.3f;
 
             GameObject prefab = GetRandomPrefab(cliffPrefabs);
             if (prefab == null) continue;
             GameObject rock = Instantiate(prefab, pos, rot, container);
-            rock.transform.localScale *= scale;
+            // Absolute, not on top of the prefab's own: one of the four carries
+            // a 3.5x root scale and would come out a 60 m crag.
+            rock.transform.localScale = Vector3.one * scale;
 
             float temp = GetTemperature(c.x / w, c.y / l);
             Color tint = temp >= 0.65f ? desertRockColor
