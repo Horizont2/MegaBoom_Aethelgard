@@ -76,7 +76,9 @@ public class TreasureDigSite : MonoBehaviour
             _nextClod = Time.time + 0.7f;
             if (_set != null && _set.digEffectPrefab != null)
                 Destroy(Instantiate(_set.digEffectPrefab, transform.position + Vector3.up * 0.1f, Quaternion.identity), 3f);
-            if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX3D(AudioID.Player_HitResource_Stone, transform.position);
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.PlaySFX3D(AudioManager.Instance.HasEvent(AudioID.Treasure_Dig)
+                    ? AudioID.Treasure_Dig : AudioID.Player_HitResource_Stone, transform.position);
         }
 
         if (_progress >= 1f) StartCoroutine(Unearth(pc));

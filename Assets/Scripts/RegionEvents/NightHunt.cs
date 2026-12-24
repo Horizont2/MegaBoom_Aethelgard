@@ -88,6 +88,8 @@ public class NightHunt : MonoBehaviour
         }
 
         Running = true;
+        if (AudioManager.Instance != null)
+            AudioManager.Instance.ClaimMusic(this, AudioID.Music_NightHunt, AudioManager.MusicEvent, () => !_over);
         _nextTrack = Time.time + 0.6f;           // after their Start() has run
         _forceAggroAt = Time.time + 50f;         // a hunt that never arrives is no hunt
 

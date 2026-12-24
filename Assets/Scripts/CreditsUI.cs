@@ -218,6 +218,14 @@ public class CreditsUI : MonoBehaviour
 
         H("CREDITS_HEADER_AUDIO");
         L("Made with FMOD Studio by Firelight Technologies Pty Ltd.");
+        // REQUIRED by CC BY: author, title, licence. Drop a line only together
+        // with the sound it names (Docs/legal/AUDIO_SOURCES.md).
+        L("Music by Kevin MacLeod · incompetech.com · CC BY 4.0");
+        L("Clash Defiant · Final Battle of the Dark Wizards · Long Road Ahead · Ascending the Vale");
+        L("Night Vigil · Drums of the Deep · Teller of the Tales");
+        L("Annoyed Mhm — qubodup · freesound.org · CC BY 3.0");
+        L("06_dictator_uitademing, 03_dictator_inademing — Greencouch · freesound.org · CC BY 3.0");
+        L("Field recordings from the FSD50K dataset · freesound.org · CC0");
 
         H("CREDITS_HEADER_ASSETS");
         L("Facepunch.Steamworks © Garry Newman (MIT License)");

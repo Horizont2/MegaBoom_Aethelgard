@@ -2038,7 +2038,11 @@ public class EnemyAI : MonoBehaviour, IDamageable
         if (isBoss)
         {
             SetAnimTriggerSafe("Roar");
-            if (AudioManager.Instance != null) AudioManager.Instance.NotifyCombat(20f);
+            if (AudioManager.Instance != null)
+            {
+                AudioManager.Instance.NotifyCombat(20f);
+                AudioManager.Instance.ClaimMusic(this, AudioID.Music_Boss, AudioManager.MusicBoss, () => !isDead && isAggroed);
+            }
         }
     }
 

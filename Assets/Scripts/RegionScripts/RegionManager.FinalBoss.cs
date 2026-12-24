@@ -43,8 +43,21 @@ public partial class RegionManager
     private IEnumerator FinalBossRoutine(Vector3 lastTotemPos)
     {
         // A breath after the last purification, so it reads as won — and then not.
+        // His entrance swells for three seconds before the gong. Started here, the
+        // gong lands as he steps out: 1.26 s to the end of the breath, 1.8 s of title.
         float t = 0f;
-        while (t < 2.5f) { t += Time.deltaTime; yield return null; }
+        bool sounded = false;
+        while (t < 2.5f)
+        {
+            if (!sounded && t >= 1.24f)
+            {
+                sounded = true;
+                if (AudioManager.Instance != null && AudioManager.Instance.HasEvent(AudioID.FinalBoss_Entrance))
+                    AudioManager.Instance.PlaySFX(AudioID.FinalBoss_Entrance);
+            }
+            t += Time.deltaTime;
+            yield return null;
+        }
 
         // The throne room is his: no stray patrols wandering into the duel.
         // The adds he raises himself still come.
@@ -81,6 +94,7 @@ public partial class RegionManager
             boss.ApplyBaseTint(PaleTint, 0.85f);
             boss.InitializeBoss(SoftenForFinalBoss(currentRegion.enemyHpMultiplier),
                                 SoftenForFinalBoss(currentRegion.enemyDamageMultiplier));
+            boss.musicId = AudioID.Music_FinalBoss;
             boss.ActivateBoss();
         }
         else

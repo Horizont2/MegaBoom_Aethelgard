@@ -29,6 +29,7 @@ public class AmbientBeds : MonoBehaviour
     private DayNightCycle _regionClock;
     private SmartSeasonManager _campClock;
     private Transform _ear;
+    private bool _waitForWorld;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Hook()
@@ -51,6 +52,7 @@ public class AmbientBeds : MonoBehaviour
         var beds = new GameObject("[AmbientBeds]").AddComponent<AmbientBeds>();
         beds._dayId = day;
         beds._nightId = night;
+        beds._waitForWorld = scene == "GameScene";
     }
 
     private void Start()
@@ -83,9 +85,23 @@ public class AmbientBeds : MonoBehaviour
             _ear = cam.transform;
         }
 
+        // A region decides between birds and snow once the generator has said
+        // which kind it is; until then it is behind the loading screen anyway.
+        if (_waitForWorld)
+        {
+            if (!WorldGenerator.IsGenerationDone) return;
+            _waitForWorld = false;
+            _arrival = Time.time;
+            if (WorldGenerator.RegionIsWinter && am.HasEvent(AudioID.Ambient_RegionWinter))
+            {
+                _dayId = AudioID.Ambient_RegionWinter;   // one bed round the clock
+                _nightId = null;
+            }
+        }
+
         // Start each bed once its slot has a sound; an empty slot is skipped.
-        if (_day < 0 && am.HasEvent(_dayId)) _day = am.PlayLoopingSFX3D(_dayId, _ear);
-        if (_night < 0 && am.HasEvent(_nightId)) _night = am.PlayLoopingSFX3D(_nightId, _ear);
+        if (_day < 0 && am.HasEvent(_dayId)) _day = am.PlayLoopingBed(_dayId, _ear);
+        if (_night < 0 && am.HasEvent(_nightId)) _night = am.PlayLoopingBed(_nightId, _ear);
         if (_day < 0 && _night < 0) return;
 
         float arrive = Mathf.Clamp01((Time.time - _arrival) / Mathf.Max(0.1f, fadeInSeconds));

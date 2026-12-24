@@ -194,6 +194,9 @@ public class TutorialBossAI : MonoBehaviour, IDamageable
         currentHealth = maxHealth;
     }
 
+    // The final boss is told to bring his own (RegionManager.FinalBoss.cs).
+    [System.NonSerialized] public string musicId = AudioID.Music_Boss;
+
     public void ActivateBoss()
     {
         // ФІКС: Робимо так, щоб HUD, рик і музика вмикалися суворо 1 раз, 
@@ -204,7 +207,11 @@ public class TutorialBossAI : MonoBehaviour, IDamageable
             hasShownBossUI = true;
 
             if (AudioManager.Instance != null) AudioManager.Instance.PlaySFX(AudioID.Boss_Roar);
-            if (AudioManager.Instance != null) AudioManager.Instance.PlayMusic(AudioID.Music_Battle);
+            // His music for as long as he stands, then back to whatever it cut into.
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.ClaimMusic(this, musicId,
+                    musicId == AudioID.Music_FinalBoss ? AudioManager.MusicFinalBoss : AudioManager.MusicBoss,
+                    () => !isDead);
 
             // There has been a roar on the soundtrack here since forever with
             // nothing on screen making it. Now the boss actually roars.

@@ -500,7 +500,7 @@ public class PreBattlePanel : MonoBehaviour
         if (MercenaryCampaignManager.Instance == null) return;
 
         MercenaryCampaignManager.Instance.StartCampaign(currentRegion, chosenUIDs, currentTactic);
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.UI_Click);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Map_ArmyMarch);
         Close();
     }
 

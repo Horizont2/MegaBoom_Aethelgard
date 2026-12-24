@@ -998,7 +998,7 @@ public class PlayerController : MonoBehaviour, IDamageable
                 SpawnFeelFX(stack15VFX, attach: true, life: 2f);   // the tier nothing marked
 
             if (AudioManager.Instance != null)
-                AudioManager.Instance.PlaySFX(currentMultiplier >= 5 ? AudioID.Boss_Enrage : AudioID.Player_Crit);
+                AudioManager.Instance.PlaySFX(currentMultiplier >= 5 ? AudioID.Boss_Roar : AudioID.Player_Crit);
 
             CameraShakeUtil.TryShake(currentMultiplier >= 5 ? 0.35f : 0.2f, 0.18f);
         }

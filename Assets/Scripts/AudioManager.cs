@@ -84,6 +84,15 @@ public static class AudioID
     public const string Music_Battle = "Music/Music_Journey";
     public const string Music_Level1 = "Music/Music_Level1";
 
+    // One track per situation (AudioManager.Score.cs decides which plays).
+    public const string Music_Explore = "Music/Music_Explore";       // a region between fights
+    public const string Music_Winter = "Music/Music_Winter";         // the same in a winter region
+    public const string Music_Boss = "Music/Music_Boss";
+    public const string Music_FinalBoss = "Music/Music_FinalBoss";   // the Pale King
+    public const string Music_NightHunt = "Music/Music_NightHunt";
+    public const string Music_Shop = "Music/Music_Shop";
+    public const string Music_Ending = "Music/Music_Ending";         // plays once: last narration and credits
+
     public const string Ambient_Wind = "AMB/AMB_Wind";
     // Fire crackle for the camp bonfire — needs an FMOD event at this
     // path; CampfireAudio will silently no-op if the event isn't wired.
@@ -195,6 +204,11 @@ public static class AudioID
     public const string Ambient_RegionNight = "AMB/Region_Night";     // LOOP: wild regions by night (insects, owls)
     public const string Map_Open = "UI/Map_Open";                     // unrolling the region map at the table
     public const string Map_Close = "UI/Map_Close";
+    public const string Ambient_RegionWinter = "AMB/Region_Winter";   // LOOP: winter regions, day and night
+    public const string FinalBoss_Entrance = "Enemy/Boss/Pale_King_Entrance";
+    public const string Map_ArmyMarch = "UI/Army_March";              // an army setting out on the world map
+    public const string Lore_Open = "UI/Lore_Open";                   // unrolling a letter
+    public const string Treasure_Dig = "ENV/Treasure_Dig";            // each spadeful at a buried chest
 }
 
 [System.Serializable]
@@ -423,6 +437,17 @@ public partial class AudioManager : MonoBehaviour
     public SoundGroup musicCamp;
     public SoundGroup musicBattle;
     public SoundGroup musicLevel1;
+    [Tooltip("A region between fights. The battle track takes over in combat and hands back after it.")]
+    public SoundGroup musicExplore;
+    [Tooltip("The same, in winter regions.")]
+    public SoundGroup musicWinter;
+    public SoundGroup musicBoss;
+    [Tooltip("The Pale King.")]
+    public SoundGroup musicFinalBoss;
+    public SoundGroup musicNightHunt;
+    public SoundGroup musicShop;
+    [Tooltip("The closing narration and the credits. Plays once, it does not loop.")]
+    public SoundGroup musicEnding;
 
     [Header("=== DIALOGUES ===")]
     public SoundGroup dialogue1;
@@ -465,6 +490,18 @@ public partial class AudioManager : MonoBehaviour
     public SoundGroup ambientRegionDay;
     [Tooltip("Wild regions by night: insects, owls.")]
     public SoundGroup ambientRegionNight;
+    [Tooltip("Winter regions, day and night: wind and snow instead of birds and crickets.")]
+    public SoundGroup ambientRegionWinter;
+
+    [Header("=== STORY MOMENTS ===")]
+    [Tooltip("The Pale King steps out. The gong lands about 3 s in; RegionManager.FinalBoss starts it early so it lands on his arrival.")]
+    public SoundGroup finalBossEntrance;
+    [Tooltip("An army sets out on the world map.")]
+    public SoundGroup mapArmyMarch;
+    [Tooltip("A letter is opened.")]
+    public SoundGroup loreOpen;
+    [Tooltip("Each spadeful while digging up treasure.")]
+    public SoundGroup treasureDig;
 
     private Dictionary<string, SoundGroup> sfxDictionary;
     private EventInstance currentMusicInstance;
@@ -604,6 +641,7 @@ public partial class AudioManager : MonoBehaviour
         // / storm ambience, enemy vocals, etc.) BEFORE the new scene starts its
         // own — otherwise they bleed through (rain heard in the camp).
         StopAllLoopedSFX();
+        ResetScore();
 
         // Match every gameplay context to a track so the game is never
         // silent on scene entry. Menu / Shop / camp share the calmer
@@ -611,8 +649,10 @@ public partial class AudioManager : MonoBehaviour
         switch (scene.name)
         {
             case "CampScene":
-            case "ShopScene":
                 PlayMusic(AudioID.Music_Camp);
+                break;
+            case "ShopScene":
+                PlayMusicOrFallback(AudioID.Music_Shop, AudioID.Music_Camp);
                 break;
             case "Menu":
                 // ААА Архітектура: Аудіоменеджер перевіряє стан гри.
@@ -638,7 +678,9 @@ public partial class AudioManager : MonoBehaviour
                 PlayMusicOrFallback(AudioID.Music_Level1, AudioID.Music_Battle);
                 break;
             case "GameScene":
-                PlayMusic(AudioID.Music_Battle);
+                // Between fights a region has its own, calmer track; the battle
+                // score comes in with the enemies (AudioManager.Score.cs).
+                PlayMusicOrFallback(RegionTrack(), AudioID.Music_Battle);
                 break;
         }
     }
@@ -828,7 +870,9 @@ public partial class AudioManager : MonoBehaviour
 
     public void NotifyCombat(float sustain = 6f)
     {
-        _combatUntil = Time.unscaledTime + sustain;
+        // 0 ends it; otherwise a short tap never cuts a longer hold short.
+        _combatUntil = sustain <= 0f ? Time.unscaledTime : Mathf.Max(_combatUntil, Time.unscaledTime + sustain);
+        if (_claimed) return;            // a boss or an event owns the music
         if (_inCombatMusic) return;
         _inCombatMusic = true;
         if (currentMusicName == AudioID.Music_Battle) return; // already battle (e.g. GameScene)
@@ -839,7 +883,8 @@ public partial class AudioManager : MonoBehaviour
     private void Update()
     {
         TickClips();
-        if (_inCombatMusic && Time.unscaledTime > _combatUntil)
+        TickScore();
+        if (_inCombatMusic && Time.unscaledTime > _combatUntil + CombatTail)
         {
             _inCombatMusic = false;
             if (!string.IsNullOrEmpty(_combatBaseTrack) && _combatBaseTrack != AudioID.Music_Battle)
@@ -1020,6 +1065,13 @@ public partial class AudioManager : MonoBehaviour
         sfxDictionary.Add(AudioID.Music_Camp, musicCamp);
         sfxDictionary.Add(AudioID.Music_Battle, musicBattle);
         sfxDictionary.Add(AudioID.Music_Level1, musicLevel1);
+        sfxDictionary.Add(AudioID.Music_Explore, musicExplore);
+        sfxDictionary.Add(AudioID.Music_Winter, musicWinter);
+        sfxDictionary.Add(AudioID.Music_Boss, musicBoss);
+        sfxDictionary.Add(AudioID.Music_FinalBoss, musicFinalBoss);
+        sfxDictionary.Add(AudioID.Music_NightHunt, musicNightHunt);
+        sfxDictionary.Add(AudioID.Music_Shop, musicShop);
+        sfxDictionary.Add(AudioID.Music_Ending, musicEnding);
 
         sfxDictionary.Add("Dialogue/Dialogue1", dialogue1);
         sfxDictionary.Add("Dialogue/Dialogue2", dialogue2);
@@ -1045,6 +1097,11 @@ public partial class AudioManager : MonoBehaviour
         sfxDictionary.Add(AudioID.Ambient_CampNight, ambientCampNight);
         sfxDictionary.Add(AudioID.Ambient_RegionDay, ambientRegionDay);
         sfxDictionary.Add(AudioID.Ambient_RegionNight, ambientRegionNight);
+        sfxDictionary.Add(AudioID.Ambient_RegionWinter, ambientRegionWinter);
+        sfxDictionary.Add(AudioID.FinalBoss_Entrance, finalBossEntrance);
+        sfxDictionary.Add(AudioID.Map_ArmyMarch, mapArmyMarch);
+        sfxDictionary.Add(AudioID.Lore_Open, loreOpen);
+        sfxDictionary.Add(AudioID.Treasure_Dig, treasureDig);
 
         AuditUnwiredEvents();
     }
@@ -1141,6 +1198,8 @@ public partial class AudioManager : MonoBehaviour
         { AudioID.Map_Open,              AudioID.UI_Open },
         { AudioID.Map_Close,             AudioID.UI_Close },
         { AudioID.Dialogue_ChoiceSelect, AudioID.UI_Click },
+        { AudioID.Lore_Open,             AudioID.Board_PaperTake },
+        { AudioID.Map_ArmyMarch,         AudioID.UI_Click },
     };
 
     // Play a sound EXACTLY once, guaranteed to stop after `maxSeconds`, even if
@@ -1579,11 +1638,15 @@ public partial class AudioManager : MonoBehaviour
 
     private IEnumerator FadeAndReleaseRoutine(EventInstance inst, float duration)
     {
+        // From where it is: starting the fade at full made the outgoing track
+        // jump up to 100% before it went, whatever the music slider said.
+        float startVol = 1f;
+        if (inst.isValid()) inst.getVolume(out startVol, out _);
         float t = 0f;
         while (t < duration)
         {
             t += Time.unscaledDeltaTime;
-            if (inst.isValid()) inst.setVolume(1f - Mathf.Clamp01(t / duration));
+            if (inst.isValid()) inst.setVolume(startVol * (1f - Mathf.Clamp01(t / duration)));
             yield return null;
         }
         if (inst.isValid()) { inst.stop(FMOD.Studio.STOP_MODE.ALLOWFADEOUT); inst.release(); }

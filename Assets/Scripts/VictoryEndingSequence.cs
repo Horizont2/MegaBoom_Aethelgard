@@ -168,7 +168,11 @@ public class VictoryEndingSequence : MonoBehaviour
 
         try
         {
-            // 2. Fade to black.
+            // 2. Fade to black. The closing music starts with it and runs under
+            // the narration and the credits; the claim ends with this object, and
+            // the camp's own music comes back.
+            if (AudioManager.Instance != null)
+                AudioManager.Instance.ClaimMusic(this, AudioID.Music_Ending, AudioManager.MusicEnding);
             yield return Fade(0f, 1f, 2f);
 
             // 3. Three narration beats and the final line.

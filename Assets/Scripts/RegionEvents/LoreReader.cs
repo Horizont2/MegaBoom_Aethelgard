@@ -79,7 +79,7 @@ public class LoreReader : MonoBehaviour
         _prevTimeScale = Time.timeScale;
         Time.timeScale = 0f;
         if (GlobalHUD.Instance != null) GlobalHUD.Instance.HidePrompt();
-        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Board_PaperTake);
+        if (AudioManager.Instance != null) AudioManager.Instance.PlayUI(AudioID.Lore_Open);
 
         if (page != null) _pageHome = page.anchoredPosition;
         StartCoroutine(FadeIn());

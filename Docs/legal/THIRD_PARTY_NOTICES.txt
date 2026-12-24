@@ -35,6 +35,26 @@ Liberation Sans — Digitized data copyright (c) 2010 Google Corporation,
     Copyright (c) 2012 Red Hat, Inc.                   (Licenses/OFL-LiberationSans.txt)
 
 
+MUSIC (CC BY 4.0)
+-----------------
+Music by Kevin MacLeod — https://incompetech.com
+    "Clash Defiant", "Final Battle of the Dark Wizards", "Long Road Ahead",
+    "Ascending the Vale", "Night Vigil", "Drums of the Deep",
+    "Teller of the Tales"
+Licensed under Creative Commons: By Attribution 4.0
+https://creativecommons.org/licenses/by/4.0/
+Edited for this game: sections cut to loop, levels adjusted.
+
+
+SOUND RECORDINGS (CC BY 3.0)
+----------------------------
+"Annoyed Mhm" by qubodup — https://freesound.org/s/169742/
+"06_dictator_uitademing.aif" by Greencouch — https://freesound.org/s/124792/
+"03_dictator_inademing.aif" by Greencouch — https://freesound.org/s/124788/
+https://creativecommons.org/licenses/by/3.0/
+Edited for this game: cut, pitched and filtered.
+
+
 EMOJI
 -----
 Emoji artwork provided free by EmojiOne — https://www.emojione.com
@@ -46,6 +66,8 @@ ART RELEASED INTO THE PUBLIC DOMAIN (CC0 1.0) — credited with thanks
 KayKit (Skeletons, Character Animations, Dungeon Remastered) by Kay Lousberg
     https://www.kaylousberg.com
 Stylized Nature MegaKit by Quaternius — https://quaternius.com
+Sound recordings by many Freesound contributors, from the FSD50K dataset
+    (Fonseca et al., Universitat Pompeu Fabra) — https://freesound.org
 
 
 UNITY ASSET STORE

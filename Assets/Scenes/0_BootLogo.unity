@@ -332,6 +332,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 957dab2f4b8a4527b8dc1d577e6b2caf, type: 3}
+    - {fileID: 8300000, guid: 989e5f3e331d4734b2b438f57f669bc4, type: 3}
+    - {fileID: 8300000, guid: 7855f502649848d3a7b09d77c43e32fa, type: 3}
+    volume: 0.516
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
   blockGuardBreak:
     fmodEvent:
       Guid:
@@ -340,6 +347,12 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 91c06298d3614ec0a407275c2e51c592, type: 3}
+    - {fileID: 8300000, guid: e0d40e84cf0144fd8c4721b199a62d4e, type: 3}
+    volume: 0.473
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
   staminaEmpty:
     fmodEvent:
       Guid:
@@ -348,6 +361,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 5fa65e4240c24b9a8923abe365a249e4, type: 3}
+    - {fileID: 8300000, guid: 7c73383b453540cd9658238cfafedc03, type: 3}
+    - {fileID: 8300000, guid: 70f97bf1f9814632880b2929474bcb70, type: 3}
+    volume: 0.255
+    pitch: {x: 0.96, y: 1.04}
+    loop: 0
   enemyUnblockable:
     fmodEvent:
       Guid:
@@ -364,6 +384,12 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 1bab5c5fbd4a4017aa17ddcfb3e0d983, type: 3}
+    - {fileID: 8300000, guid: 8a60eec47e5c4725962c5070c8fcb384, type: 3}
+    volume: 0.449
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
   chestVigilStart:
     fmodEvent:
       Guid:
@@ -380,6 +406,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: d0021a827aa940a992c2ce4fe4571857, type: 3}
+    - {fileID: 8300000, guid: ea7b7e0a9c4f4ba384824242655ae258, type: 3}
+    - {fileID: 8300000, guid: 23ae6cb6d5244a239b90652ce1f45b91, type: 3}
+    volume: 0.447
+    pitch: {x: 1, y: 1}
+    loop: 0
   chestVigilDone:
     fmodEvent:
       Guid:
@@ -388,6 +421,11 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: f87e450c2f4d427e8a3c33e4a4ce91ad, type: 3}
+    volume: 0.501
+    pitch: {x: 1, y: 1}
+    loop: 0
   rewardReveal:
     fmodEvent:
       Guid:
@@ -404,6 +442,14 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: e34c4f06cbb546dbb76c37b3041285bf, type: 3}
+    - {fileID: 8300000, guid: 48d531df5234458a8b58b5c202680481, type: 3}
+    - {fileID: 8300000, guid: 2a65479ad1934ac7bd0206a50a6518a1, type: 3}
+    - {fileID: 8300000, guid: 165317302a114c1ca16b93ac18043d33, type: 3}
+    volume: 0.453
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   pickupStone:
     fmodEvent:
       Guid:
@@ -412,6 +458,14 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: d7da09ba2a094e1d80878ee947dde6a1, type: 3}
+    - {fileID: 8300000, guid: 4b44a56bf12e4e3b9bc3df6f2cbf4628, type: 3}
+    - {fileID: 8300000, guid: 8246fca15c114476a0b526f8aefbc46c, type: 3}
+    - {fileID: 8300000, guid: e96a970e60244acfbd139a828783c493, type: 3}
+    volume: 0.478
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   pickupFood:
     fmodEvent:
       Guid:
@@ -420,6 +474,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 72d9034feaa042b7a45d64bf097502ce, type: 3}
+    - {fileID: 8300000, guid: 40ccd798cf08418ea897c51772c7b9ab, type: 3}
+    - {fileID: 8300000, guid: 96bfb8204c59405986f3709f7a026120, type: 3}
+    volume: 0.475
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   ambientBlizzard:
     fmodEvent:
       Guid:
@@ -428,6 +489,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 3c7e8f3dcecd4b2ab2ac6b26ffc8f97e, type: 3}
+    - {fileID: 8300000, guid: 007102ba57b34980bf337af8d8fd8d62, type: 3}
+    - {fileID: 8300000, guid: 8e956e925deb42358de37df0eba38c3c, type: 3}
+    volume: 0.155
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
   footstepSnow:
     fmodEvent:
       Guid:
@@ -436,6 +504,17 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 0142aa36f7b641a084d72a7e1f138af1, type: 3}
+    - {fileID: 8300000, guid: f51afbe0bc904ef8bae464a507930275, type: 3}
+    - {fileID: 8300000, guid: 22a28826745d450382b7e223ebbc7753, type: 3}
+    - {fileID: 8300000, guid: 8381a9ab154046018e7752cbf4329f71, type: 3}
+    - {fileID: 8300000, guid: ac4422c9eaa74e09b605eb2b1a8eafe4, type: 3}
+    - {fileID: 8300000, guid: a16e50c4aa4d46ae920377ba3489a4a9, type: 3}
+    - {fileID: 8300000, guid: eb3137e7faa64a679c9fa14e9227636c, type: 3}
+    volume: 0.164
+    pitch: {x: 0.94, y: 1.06}
+    loop: 0
   footstepStone:
     fmodEvent:
       Guid:
@@ -444,6 +523,17 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 19f844e043f448398163f9902f2d4699, type: 3}
+    - {fileID: 8300000, guid: a90cde64eb7d44b4adc15b97f88a15af, type: 3}
+    - {fileID: 8300000, guid: da6f0e255a824707b28dfcbb6b35745b, type: 3}
+    - {fileID: 8300000, guid: 630ea44a23b246529b99993571c9a061, type: 3}
+    - {fileID: 8300000, guid: d0a90b73b63d479aab2ba427169d4910, type: 3}
+    - {fileID: 8300000, guid: 1e5220c9e37843f7bc294428204d7ed1, type: 3}
+    - {fileID: 8300000, guid: 7ba00ce53094442191ff82dcf01af7ee, type: 3}
+    volume: 0.199
+    pitch: {x: 0.94, y: 1.06}
+    loop: 0
   footstepWood:
     fmodEvent:
       Guid:
@@ -452,6 +542,17 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 33cabe68d67040ee80b907add42e0b61, type: 3}
+    - {fileID: 8300000, guid: 63dec96277cc451b915c29bc9b8a696e, type: 3}
+    - {fileID: 8300000, guid: 220b0b2d3aeb4777b5e10a1be121cbc5, type: 3}
+    - {fileID: 8300000, guid: b3e218a602ac48c4bf4d0d086bdee946, type: 3}
+    - {fileID: 8300000, guid: fa17a15a89414216b88cb5faf7899393, type: 3}
+    - {fileID: 8300000, guid: 191ed9d972ed4d388121bb6079a40d31, type: 3}
+    - {fileID: 8300000, guid: 21ef96ab0f004a9a828b296eadc2f40a, type: 3}
+    volume: 0.161
+    pitch: {x: 0.94, y: 1.06}
+    loop: 0
   envIceCrack:
     fmodEvent:
       Guid:
@@ -500,6 +601,12 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 5400180ce0bd47a28d804f2b474b5eef, type: 3}
+    - {fileID: 8300000, guid: 4401962e8ef145faa19445a9c17b5114, type: 3}
+    volume: 0.423
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   enemyAgro:
     fmodEvent:
       Guid:
@@ -572,6 +679,14 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: fa407605b1bf49c1b7107db283227277, type: 3}
+    - {fileID: 8300000, guid: 69e241a6205d4a7f8f03e36c32036b36, type: 3}
+    - {fileID: 8300000, guid: a5780f1bcc5c4045addff6541cf2cf09, type: 3}
+    - {fileID: 8300000, guid: c2127a5f54cc42b1b6f908ac7ea4c7dc, type: 3}
+    volume: 0.722
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   campCollectItem:
     fmodEvent:
       Guid:
@@ -964,6 +1079,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 83ceb943e49042dda138ae436319a28c, type: 3}
+    - {fileID: 8300000, guid: 0fbdcac21dfc406abb33003b9d37ec60, type: 3}
+    - {fileID: 8300000, guid: e80df260f5694673a019b7f34ba23747, type: 3}
+    volume: 0.398
+    pitch: {x: 0.96, y: 1.04}
+    loop: 0
   bossEnrage:
     fmodEvent:
       Guid:
@@ -972,6 +1094,12 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 2b93fed3c0ea433dbe67be92cf6856f1, type: 3}
+    - {fileID: 8300000, guid: 28981255677a4ccf8e47b04fc0c515bb, type: 3}
+    volume: 0.501
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
   envTreeFall:
     fmodEvent:
       Guid:
@@ -1220,6 +1348,282 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+  treasureDig:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 8eb25f16e73d4ab7a9b414fc01c5ff9b, type: 3}
+    - {fileID: 8300000, guid: 37a426d72d704eb7b542fb5536402d78, type: 3}
+    - {fileID: 8300000, guid: d0f01c99b2d04772bbdf5d54dc5fcc69, type: 3}
+    volume: 0.376
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
+  npcFootstep:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: f7dcefa307a245ecbdda3443d340cfe2, type: 3}
+    - {fileID: 8300000, guid: e5a5fef674d440a6bfd2628b80c5c2e1, type: 3}
+    - {fileID: 8300000, guid: f9409ba5cdc5424a98b4905aef60170a, type: 3}
+    - {fileID: 8300000, guid: c6ce1fd8d1784d9bb89f4480c8afe9d4, type: 3}
+    - {fileID: 8300000, guid: 39222edda86e44c68b536e86fab09480, type: 3}
+    - {fileID: 8300000, guid: 9ec3d9b3b9694c7cb299358e3029549c, type: 3}
+    volume: 0.127
+    pitch: {x: 0.93, y: 1.07}
+    loop: 0
+  dialogueTick:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 0ced2f52f5284eab9479fce440c9f51b, type: 3}
+    - {fileID: 8300000, guid: b3a0e8062e984c77bb1468cbb5b4634b, type: 3}
+    - {fileID: 8300000, guid: 12abd371aa2949d683409514c9d764b8, type: 3}
+    - {fileID: 8300000, guid: 89484c7c1b704f2ab0239aa02163dd32, type: 3}
+    volume: 0.239
+    pitch: {x: 0.92, y: 1.08}
+    loop: 0
+  dialogueChoiceShow:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 074d7636927a495db032773565245ecb, type: 3}
+    volume: 0.164
+    pitch: {x: 1, y: 1}
+    loop: 0
+  dialogueChoiceSelect:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 43bf35dab73e4ab28a23152353414f6b, type: 3}
+    volume: 0.509
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
+  voiceStranger:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: e45b6e401a5840f9af017c8e55395349, type: 3}
+    - {fileID: 8300000, guid: 742719ba6e164f59967d8bdf0c720de6, type: 3}
+    - {fileID: 8300000, guid: 53981114ba34407ba354144bfb28ea08, type: 3}
+    - {fileID: 8300000, guid: 64d702492c8a4c43b78fc62670b81bf4, type: 3}
+    volume: 0.371
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
+  npcGreet:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: c40b70320ba04100a6f8e2468f72b9f1, type: 3}
+    - {fileID: 8300000, guid: 28a25d612fbe402f998e4c0f28d00cb8, type: 3}
+    - {fileID: 8300000, guid: bd219668560d40ab8312b19b753e41d4, type: 3}
+    - {fileID: 8300000, guid: a528004602dc4d82be5e030d026021aa, type: 3}
+    volume: 0.162
+    pitch: {x: 0.96, y: 1.04}
+    loop: 0
+  ambientRegionDay:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: a1207b68ccba4fb7b0e6f6910132ba3d, type: 3}
+    volume: 0.094
+    pitch: {x: 1, y: 1}
+    loop: 1
+  ambientRegionNight:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 1881d8ec591042dc927ab1e1c0bfcff4, type: 3}
+    volume: 0.089
+    pitch: {x: 1, y: 1}
+    loop: 1
+  ambientRegionWinter:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 3393af5ae6f04aec9d40b5e3131047fc, type: 3}
+    volume: 0.117
+    pitch: {x: 1, y: 1}
+    loop: 1
+  finalBossEntrance:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 58136690373149c7b79bb160646a6b54, type: 3}
+    volume: 0.442
+    pitch: {x: 1, y: 1}
+    loop: 0
+  mapArmyMarch:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: bb918274e1b349b8b51a97c0431b5532, type: 3}
+    volume: 0.501
+    pitch: {x: 1, y: 1}
+    loop: 0
+  loreOpen:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 5973c65931f643018ed2dd93757beb3b, type: 3}
+    volume: 0.144
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
+  musicBoss:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 9c948877350c4322b3983dc6598da498, type: 3}
+    volume: 0.282
+    pitch: {x: 1, y: 1}
+    loop: 1
+  musicFinalBoss:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 4d95ae22d5cb44c08e6d4ce8c8f2ac5f, type: 3}
+    volume: 0.316
+    pitch: {x: 1, y: 1}
+    loop: 1
+  musicEnding:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 84529ff3c6fa45829ae16e6bfab9a538, type: 3}
+    volume: 0.446
+    pitch: {x: 1, y: 1}
+    loop: 0
+  musicExplore:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 7e05ea44f73449e7ae26669a075788ab, type: 3}
+    volume: 0.178
+    pitch: {x: 1, y: 1}
+    loop: 1
+  musicWinter:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 47b4f0d7df224662ae689d67479069d2, type: 3}
+    volume: 0.178
+    pitch: {x: 1, y: 1}
+    loop: 1
+  musicNightHunt:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: ffbd43b89cda4f1b90bea784cfa96823, type: 3}
+    volume: 0.259
+    pitch: {x: 1, y: 1}
+    loop: 1
+  musicShop:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 9b327fa12e1b40078654e7d9bd10a749, type: 3}
+    volume: 0.144
+    pitch: {x: 1, y: 1}
+    loop: 1
 --- !u!4 &61894746
 Transform:
   m_ObjectHideFlags: 0
