@@ -2928,6 +2928,12 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 254944ded89844308d5e1c09b30ee27b, type: 3}
+    - {fileID: 8300000, guid: e78aef3664d04695bdaeb54b2f6c1f7f, type: 3}
+    volume: 0.508
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
   chestLocked:
     fmodEvent:
       Guid:
@@ -2950,6 +2956,11 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: c54ec0d6b3e94a939be70ac2b1b7e729, type: 3}
+    volume: 0.586
+    pitch: {x: 1, y: 1}
+    loop: 0
   chestVigilTick:
     fmodEvent:
       Guid:
@@ -3113,6 +3124,13 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: cc183c0c48f647d9a14bcdfabdec5dbe, type: 3}
+    - {fileID: 8300000, guid: 4876327f212246378641cb6b797f013b, type: 3}
+    - {fileID: 8300000, guid: 6df7a4dc6f0f43c1b4a0b2f61bc3dce2, type: 3}
+    volume: 0.355
+    pitch: {x: 0.95, y: 1.05}
+    loop: 0
   campUpgradeReady:
     fmodEvent:
       Guid:
@@ -3121,6 +3139,11 @@ MonoBehaviour:
         Data3: 0
         Data4: 0
       Path: 
+    clips:
+    - {fileID: 8300000, guid: 8824a9975b0f4d44adc796a6d6c04f8a, type: 3}
+    volume: 0.607
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
   shopEquip:
     fmodEvent:
       Guid:
@@ -4174,6 +4197,75 @@ MonoBehaviour:
     clips:
     - {fileID: 8300000, guid: 9b327fa12e1b40078654e7d9bd10a749, type: 3}
     volume: 0.144
+    pitch: {x: 1, y: 1}
+    loop: 1
+  mapOpen:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: cd904b9ca4bf4471b0dfaa3815e96cd7, type: 3}
+    volume: 0.708
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
+  mapClose:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 62597a2babe6437b94b0d063b9c85d98, type: 3}
+    volume: 0.359
+    pitch: {x: 0.98, y: 1.02}
+    loop: 0
+  voiceElias:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: ad644b679df8463e89932665395d6e74, type: 3}
+    - {fileID: 8300000, guid: f670cffef9bd483f950213ce51f59f48, type: 3}
+    - {fileID: 8300000, guid: f6334037ca564379985cbd3c5e0761a1, type: 3}
+    - {fileID: 8300000, guid: b6d734df934449f18bcde29d21255fd3, type: 3}
+    - {fileID: 8300000, guid: 49e77365a099476bb4dfb451c325f033, type: 3}
+    volume: 0.188
+    pitch: {x: 0.97, y: 1.03}
+    loop: 0
+  ambientCampDay:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 0e2a81831299451191aa1b70a06276ce, type: 3}
+    volume: 0.095
+    pitch: {x: 1, y: 1}
+    loop: 1
+  ambientCampNight:
+    fmodEvent:
+      Guid:
+        Data1: 0
+        Data2: 0
+        Data3: 0
+        Data4: 0
+      Path: 
+    clips:
+    - {fileID: 8300000, guid: 8ff448cf50ff421ea43713c740d5ee4e, type: 3}
+    volume: 0.066
     pitch: {x: 1, y: 1}
     loop: 1
 --- !u!4 &528534513

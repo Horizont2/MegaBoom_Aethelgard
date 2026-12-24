@@ -199,10 +199,10 @@ public static class AudioID
     public const string NPC_Footstep = "NPC/Footstep";                // camp people walking (Elias, workers, porter)
     public const string NPC_Greet = "NPC/Greet";                      // a villager noticing the player walk up
     public const string Ambient_CampDay = "AMB/Camp_Day";             // LOOP: camp by day (birds, distant work)
-    public const string Ambient_CampNight = "AMB/Camp_Night";         // LOOP: camp by night (crickets, fire)
+    public const string Ambient_CampNight = "AMB/Camp_Night";         // LOOP: camp by night (a cricket, an owl; the fire has its own sound)
     public const string Ambient_RegionDay = "AMB/Region_Day";         // LOOP: wild regions by day (forest, wind in leaves)
     public const string Ambient_RegionNight = "AMB/Region_Night";     // LOOP: wild regions by night (insects, owls)
-    public const string Map_Open = "UI/Map_Open";                     // unrolling the region map at the table
+    public const string Map_Open = "UI/Map_Open";                     // the region map at the table
     public const string Map_Close = "UI/Map_Close";
     public const string Ambient_RegionWinter = "AMB/Region_Winter";   // LOOP: winter regions, day and night
     public const string FinalBoss_Entrance = "Enemy/Boss/Pale_King_Entrance";
@@ -1174,7 +1174,7 @@ public partial class AudioManager : MonoBehaviour
         // map. Borrowing an unrelated sound for them would be a new noise, not
         // a safety net: Stamina_Empty, Chest_Locked, Chest_VigilTick,
         // Chest_VigilDone, Reward_Reveal, Camp_UpgradeReady and Env_IceCrack
-        // stay silent until somebody authors them, which is what they do today.
+        // are silent if their slot is ever emptied again.
         //
         // Ambient_Blizzard is the one exception, and for the opposite reason: it
         // takes the LARGEST share of the winter ambient pool, so leaving it
