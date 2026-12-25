@@ -48,10 +48,20 @@ public class BuildingTiers : MonoBehaviour
     private bool _scanned;
     private int _shown = -1;
 
+    private static readonly Regex LowerLod = new Regex(@"_LOD[1-9]\d*$");
+
     private void Awake()
     {
         foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
         {
+            // A coarser LOD with no LODGroup above it would draw on top of
+            // LOD0 (an import that did not group them): keep only LOD0 then.
+            if (LowerLod.IsMatch(mf.name) && mf.GetComponentInParent<LODGroup>(true) == null)
+            {
+                var lr = mf.GetComponent<MeshRenderer>();
+                if (lr != null) lr.enabled = false;
+                continue;
+            }
             var mr = mf.GetComponent<MeshRenderer>();
             if (!ColName.IsMatch(mf.name))
             {
