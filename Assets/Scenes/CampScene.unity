@@ -88789,7 +88789,7 @@ MonoBehaviour:
   routeOutboundColor: {r: 1, g: 0.85, b: 0.55, a: 0.85}
   routeReturnColor: {r: 0.65, g: 0.85, b: 1, a: 0.6}
   dashesFadeBehindMarker: 1
-  useUnitFigurine: 0
+  useUnitFigurine: 1
 --- !u!1 &876628619 stripped
 GameObject:
   m_CorrespondingSourceObject: {fileID: 427588332354682805, guid: 320a2153c306f124e9df52b52a0f4e19, type: 3}
