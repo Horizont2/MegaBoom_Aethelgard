@@ -1924,14 +1924,10 @@ MonoBehaviour:
   - {fileID: 100000, guid: 203b2b8f3a2ab7a4589ca5e13eecd9f9, type: 3}
   - {fileID: 100000, guid: 76a4663a496d6584ab5fb3442baf5ef5, type: 3}
   - {fileID: 100000, guid: e7eb8f75f6fc044428e573c50addae3c, type: 3}
-  - {fileID: 919132149155446097, guid: 2f9828e9ada5f054ab7a929edb5d7555, type: 3}
   - {fileID: 8142392612343546995, guid: 41ecda8a1339cd44791b517be79ca6e9, type: 3}
   deadEndAssets:
   - {fileID: 100000, guid: f76b41ce1e7c04448838dd8b9a2e6aa9, type: 3}
   - {fileID: 100000, guid: f69f28799b5cc6c4682e7ed9461457e1, type: 3}
-  - {fileID: 4023568738264474037, guid: 4b70a786868e3454abd45e3722daf949, type: 3}
-  - {fileID: 2108520984331156871, guid: abc6ec378eed0054981426f1ec67fe69, type: 3}
-  - {fileID: 4139279790599894358, guid: 1475476e89ff72449b07531346c665a1, type: 3}
   - {fileID: 9060351450338965875, guid: 543a4caa223cb8b438c8cf1a3cc3b53c, type: 3}
   roadDecorSpawnChance: 0.4
   extraDeadEndRoads: 7
@@ -1985,11 +1981,10 @@ MonoBehaviour:
   cliffSteepnessThreshold: 40
   maxGrassDensity: 200
   waterPlantsPrefabs:
-  - {fileID: 4763368041989940180, guid: 9aa1ebd2266f0fa489786f9dc7e73ef8, type: 3}
-  - {fileID: 4730359611221080716, guid: cd4f3d4d483a45a449a673764c29df88, type: 3}
-  - {fileID: 5222068761851187070, guid: 418e2421d73e25d4cae49958115aafea, type: 3}
-  - {fileID: 916887014011405087, guid: d421783df02613f419f42f64015b9390, type: 3}
-  waterPlantScale: {x: 0.35, y: 0.6}
+  - {fileID: 7658452977839805270, guid: 7bfc69592d8bf2a4e9e5fa6842e93043, type: 3}
+  - {fileID: 4443322738932377894, guid: bc5b42b028de0d147b9ff044c717abab, type: 3}
+  - {fileID: 3494242108322356216, guid: 0705a288beaec634f9c86420f3aa893a, type: 3}
+  waterPlantScale: {x: 0.9, y: 1.4}
   deadTreesPrefabs:
   - {fileID: 2809105836309699613, guid: 152257b5c99f8cd4b9c6b925e5ab2f36, type: 3}
   - {fileID: 7006040512898528087, guid: 50c6b75a59436424ebe4d0fae94c29d6, type: 3}
@@ -2114,8 +2109,6 @@ MonoBehaviour:
   - {fileID: 6014058737199555822, guid: 029a438a1c9fa9f42aca194d882c553d, type: 3}
   - {fileID: 1296085670021301474, guid: f386126a8005fa348bccd7bac0cb0d48, type: 3}
   logPrefabs:
-  - {fileID: 1255758057252634, guid: 0761e9c9debdfd34fa20f5859c6f08ff, type: 3}
-  - {fileID: 1330862079685384, guid: 7c1b7eb3905d5694688d9bb9fe2c0d47, type: 3}
   - {fileID: 100000, guid: 5affa7e903710d24b94e5df319d5c1a1, type: 3}
   - {fileID: 100000, guid: 76a4663a496d6584ab5fb3442baf5ef5, type: 3}
   baseBushesAutumn:
@@ -2141,8 +2134,6 @@ MonoBehaviour:
   - {fileID: 6310305199660489239, guid: 24fe89b75313a9543b206678fb1aac80, type: 3}
   - {fileID: 6275887495030995592, guid: dad84275082ef8a4ba07ebc1c4ce9e05, type: 3}
   ruinPrefabs:
-  - {fileID: 3414317473238138344, guid: a758c9966af9e45ab9f4f272a35a2e08, type: 3}
-  - {fileID: 6368552768545127503, guid: 871c34634d3fd4159ac7d149e826b61a, type: 3}
   - {fileID: 2921669142860546498, guid: 62827684f2773b04c9a21b55023bf41b, type: 3}
   - {fileID: 2921669142860546498, guid: e55a16918fb405a43bf39954caa1ce88, type: 3}
   - {fileID: 280050219226227683, guid: 0690f32c926b83b4dbc9e51bef8ac978, type: 3}
