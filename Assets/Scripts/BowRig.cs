@@ -24,8 +24,10 @@ public class BowRig : MonoBehaviour
     public GameObject backBow;
     public Transform tipTop, tipBottom;
     public Transform drawHand;
-    [Tooltip("Animator state names (base layer) in which the bow is in the hand and the string can be drawn.")]
-    public string[] drawStates = { "Work", "Bow_Attack", "Attack" };
+    [Tooltip("Animator states (base layer) in which the bow is in the hand and the drawing hand can take the string.")]
+    public string[] drawStates = { "Work" };
+    [Tooltip("States in which the bow stays in the hand with the string at rest (the release).")]
+    public string[] holdStates = { "WorkRelease" };
     public bool alwaysInHand;
     [Tooltip("How close the hand must come to the resting string to take it.")]
     public float grabRadius = 0.18f;
@@ -36,7 +38,7 @@ public class BowRig : MonoBehaviour
 
     private LineRenderer _line;
     private bool _grabbed;
-    private int[] _hashes;
+    private int[] _draw, _hold;
 
     private void Awake()
     {
@@ -47,8 +49,8 @@ public class BowRig : MonoBehaviour
         if (tipTop == null) tipTop = FindDeep(root, "BowTip_Top");
         if (tipBottom == null) tipBottom = FindDeep(root, "BowTip_Bottom");
         if (drawHand == null) drawHand = FindDeep(transform, "handslot.r") ?? FindDeep(transform, "hand.r");
-        _hashes = new int[drawStates.Length];
-        for (int i = 0; i < drawStates.Length; i++) _hashes[i] = Animator.StringToHash("Base Layer." + drawStates[i]);
+        _draw = Hashes(drawStates);
+        _hold = Hashes(holdStates);
 
         if (tipTop != null && tipBottom != null)
         {
@@ -67,22 +69,30 @@ public class BowRig : MonoBehaviour
         }
     }
 
-    private bool InDrawState()
+    private static int[] Hashes(string[] names)
     {
-        if (animator == null || !animator.isActiveAndEnabled) return false;
-        var cur = animator.GetCurrentAnimatorStateInfo(0);
-        for (int i = 0; i < _hashes.Length; i++)
-        {
-            if (cur.fullPathHash == _hashes[i]) return true;
-            if (animator.IsInTransition(0) && animator.GetNextAnimatorStateInfo(0).fullPathHash == _hashes[i]) return true;
-        }
+        if (names == null) return new int[0];
+        var h = new int[names.Length];
+        for (int i = 0; i < names.Length; i++) h[i] = Animator.StringToHash("Base Layer." + names[i]);
+        return h;
+    }
+
+    // Current state only for the string (it lets go as the clip blends out),
+    // current or next for the bow (it is in the hand before the draw starts).
+    private bool In(int[] set, bool orNext)
+    {
+        if (animator == null || !animator.isActiveAndEnabled || set.Length == 0) return false;
+        int cur = animator.GetCurrentAnimatorStateInfo(0).fullPathHash;
+        int next = orNext && animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0).fullPathHash : 0;
+        for (int i = 0; i < set.Length; i++)
+            if (cur == set[i] || next == set[i]) return true;
         return false;
     }
 
     private void LateUpdate()
     {
-        bool draw = InDrawState();
-        bool inHand = alwaysInHand || draw;
+        bool draw = In(_draw, false);
+        bool inHand = alwaysInHand || draw || In(_draw, true) || In(_hold, true);
         if (handBow != null && handBow.activeSelf != inHand) handBow.SetActive(inHand);
         if (backBow != null && backBow.activeSelf == inHand) backBow.SetActive(!inHand);
 
