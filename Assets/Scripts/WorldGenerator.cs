@@ -2605,17 +2605,32 @@ public partial class WorldGenerator : MonoBehaviour
             // no conquest goal, and no clear-condition. Borrow the
             // prefab from any earlier region in the same
             // MapProgressionManager pool so the run at least completes.
+            //
+            // The mercenary regions have no totem prefab by design, and the
+            // player only walks into them after the army took them. They all
+            // borrowed the first arena in the list, Region 1's lumberyard, so a
+            // winter region showed green birches in the snow. Borrow an arena of
+            // the same biome instead, picked by region id so each region keeps
+            // the same one; any arena only if the biome has none.
             if (totemPrefab == null && MapProgressionManager.Instance != null
                 && MapProgressionManager.Instance.allRegionsInGame != null)
             {
+                var sameBiome = new List<RegionData>();
+                RegionData anyArena = null;
                 foreach (var r in MapProgressionManager.Instance.allRegionsInGame)
                 {
-                    if (r != null && r.regionTotemPrefab != null)
-                    {
-                        Debug.LogWarning($"[WorldGenerator] Region '{activeRegionData.regionName}' (ID {activeRegionData.regionID}) has NO regionTotemPrefab wired — falling back to '{r.regionName}' totem. Wire the field on the RegionData asset to remove this warning.");
-                        totemPrefab = r.regionTotemPrefab;
-                        break;
-                    }
+                    if (r == null || r.regionTotemPrefab == null || r.isFinalRegion) continue;
+                    if (anyArena == null) anyArena = r;
+                    if (r.regionBiome == activeRegionData.regionBiome) sameBiome.Add(r);
+                }
+                RegionData from = sameBiome.Count > 0
+                    ? sameBiome[Mathf.Abs(activeRegionData.regionID) % sameBiome.Count]
+                    : anyArena;
+                if (from != null)
+                {
+                    Debug.Log($"[WorldGenerator] Region '{activeRegionData.regionName}' (ID {activeRegionData.regionID}) has no arena of its own — borrowing '{from.regionName}' ({from.regionBiome}).");
+                    totemPrefab = from.regionTotemPrefab;
+                    locationYOffset = from.locationYOffset;
                 }
             }
         }
