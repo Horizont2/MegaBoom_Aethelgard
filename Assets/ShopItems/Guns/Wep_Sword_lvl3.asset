@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponID: 2
   weaponName: Iron Oathkeeper
   category: 0
-  icon: {fileID: 21300000, guid: 2e6644d95d419504ba7643bd6521e297, type: 3}
+  icon: {fileID: 21300000, guid: 27025e713a824c519114e854ea72c306, type: 3}
   description: Forged in the Royal Smithy. What a knight receives at his vigil — plain steel, perfect balance.
   price: 500
   shopPrefab: {fileID: 4292794119454397175, guid: 0e62603268aa13a468fb711d3737de96, type: 3}

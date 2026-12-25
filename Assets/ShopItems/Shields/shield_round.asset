@@ -15,12 +15,12 @@ MonoBehaviour:
   weaponID: 900
   weaponName: Wayfarer's Round
   category: 6
-  icon: {fileID: 21300000, guid: b743c2061014eda49855e2bd19c530b7, type: 3}
+  icon: {fileID: 21300000, guid: b45ae2066b9d42a380ec9b6631b3a42f, type: 3}
   description: Light limewood. Quick to bring up and cheap to hold, but it covers
     little.
   price: 0
-  shopPrefab: {fileID: 919132149155446097, guid: e034dd1bf44aefb41a762f7f981f561e, type: 3}
-  inGamePrefab: {fileID: 919132149155446097, guid: e034dd1bf44aefb41a762f7f981f561e, type: 3}
+  shopPrefab: {fileID: 919132149155446097, guid: e1b1788c638a4cfba2e4477a5e41df14, type: 3}
+  inGamePrefab: {fileID: 919132149155446097, guid: e1b1788c638a4cfba2e4477a5e41df14, type: 3}
   shopRotationEuler: {x: 0, y: 0, z: 0}
   basePower: 8
   powerPerLevel: 4

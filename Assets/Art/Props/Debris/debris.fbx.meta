@@ -1,0 +1,181 @@
+fileFormatVersion: 2
+guid: 18ce129c84c24827a9561e15c94143aa
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable:
+  - first:
+      1: -2730350688441816775
+    second: Clod_B
+  - first:
+      1: -3932922001502586001
+    second: Clod_C
+  - first:
+      1: -992247672821001048
+    second: Clod_D
+  - first:
+      1: 3743295713837331528
+    second: Clod_A
+  - first:
+      1: 919132149155446097
+    second: //RootNode
+  - first:
+      4: -1829562159559054850
+    second: Clod_C
+  - first:
+      4: -2458456494120617529
+    second: Clod_A
+  - first:
+      4: -2951044079790059550
+    second: Clod_D
+  - first:
+      4: -3591422735532160901
+    second: Clod_B
+  - first:
+      4: -8679921383154817045
+    second: //RootNode
+  - first:
+      23: -1757384044463383451
+    second: Clod_A
+  - first:
+      23: -2669115574277401585
+    second: Clod_C
+  - first:
+      23: -2920574290704790748
+    second: Clod_B
+  - first:
+      23: -3113154572902775856
+    second: Clod_D
+  - first:
+      33: -105451125854392723
+    second: Clod_B
+  - first:
+      33: 1826188858426966177
+    second: Clod_D
+  - first:
+      33: 4304003315974366619
+    second: Clod_A
+  - first:
+      33: 4566088063888490207
+    second: Clod_C
+  - first:
+      43: -1927827785247716426
+    second: Clod_B
+  - first:
+      43: -2430092145225463042
+    second: Clod_A
+  - first:
+      43: 1745107441410086729
+    second: Clod_C
+  - first:
+      43: 966051970419656116
+    second: Clod_D
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: Debris_mesh_mat
+    second: {fileID: 2100000, guid: 1ce8c5d7a73a4076b0a07d770bf3ba42, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

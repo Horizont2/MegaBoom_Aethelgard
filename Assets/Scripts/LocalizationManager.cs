@@ -2236,6 +2236,16 @@ public static partial class LocalizationManager
              "Aus dem Königsgrab unter Alt-Aethelgard geborgen. Der Stahl ist älter als das Königreich und erinnert sich an jede Hand.",
              "Récupérée de la tombe du Roi sous la Vieille Aethelgard. L'acier est plus vieux que le royaume et se souvient de chaque main.",
              "Wydobyty z grobowca króla pod Starym Aethelgardem. Stal jest starsza niż królestwo i pamięta każdą dłoń.");
+        // The sixth shop weapon: the obsidian relic.
+        Add7("Oathbreaker", "Oathbreaker", "Клятволомець", "Клятвопреступник", "Rompejuramentos", "Eidbrecher", "Briseur de serment", "Łamacz Przysięgi");
+        Add7("Black glass cut in the Throne Room for the knight who became the Pale King. The light inside it never went out, and it hums in the hand as if it remembers whose it was.",
+             "Black glass cut in the Throne Room for the knight who became the Pale King. The light inside it never went out, and it hums in the hand as if it remembers whose it was.",
+             "Чорне скло, вирізане в Тронній залі для лицаря, що став Блідим Королем. Світло в ньому так і не згасло, і в руці воно гуде, ніби пам’ятає, чиїм було.",
+             "Чёрное стекло, вырезанное в Тронном зале для рыцаря, ставшего Бледным Королём. Свет внутри так и не погас, и в руке клинок гудит, будто помнит, чьим он был.",
+             "Vidrio negro tallado en la Sala del Trono para el caballero que se convirtió en el Rey Pálido. La luz de su interior nunca se apagó, y zumba en la mano como si recordara de quién fue.",
+             "Schwarzes Glas, im Thronsaal für den Ritter geschliffen, der zum Bleichen König wurde. Das Licht darin ist nie erloschen, und es summt in der Hand, als wüsste es noch, wem es gehörte.",
+             "Verre noir taillé dans la Salle du Trône pour le chevalier devenu le Roi Blême. La lumière qu'il renferme ne s'est jamais éteinte, et il vibre dans la main comme s'il se souvenait de son maître.",
+             "Czarne szkło oszlifowane w Sali Tronowej dla rycerza, który stał się Bladym Królem. Światło w nim nigdy nie zgasło, a w dłoni brzęczy, jakby pamiętało, czyje było.");
         Add5("Crude work of the Northclans. Hard wood, harder iron, and a leather thong stained with last winter's blood.",
              "Грубая работа Северных Кланов. Твёрдое дерево, ещё твёрже железо и кожаный ремень, залитый прошлозимней кровью.",
              "Obra tosca de los Clanes del Norte. Madera dura, hierro más duro, correa de cuero manchada con sangre del último invierno.",

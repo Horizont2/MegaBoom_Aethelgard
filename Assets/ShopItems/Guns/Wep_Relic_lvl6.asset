@@ -1,0 +1,33 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9ba1d0e895a576047b59f0e41baf8fff, type: 3}
+  m_Name: Wep_Relic_lvl6
+  m_EditorClassIdentifier: Assembly-CSharp::WeaponData
+  weaponID: 5
+  weaponName: Oathbreaker
+  category: 0
+  icon: {fileID: 21300000, guid: 4ab12e922abe49f6ac21daf58d16a84f, type: 3}
+  description: Black glass cut in the Throne Room for the knight who became the Pale King. The light inside it never went out, and it hums in the hand as if it remembers whose it was.
+  price: 4000
+  shopPrefab: {fileID: 3030662099941857429, guid: 75c6aa43675f4de3aca21b9bce7607a5, type: 3}
+  inGamePrefab: {fileID: 7705683734966450536, guid: b2055469826a4894ab7aa5d33aeb2589, type: 3}
+  basePower: 550
+  powerPerLevel: 55
+  maxUpgradeLevel: 15
+  baseUpgradeCost: 380
+  upgradeCostMultiplier: 1.25
+  damageBonus: 140
+  attackSpeed: 1.3
+  critChance: 0.3
+  damagePerLevel: 28
+  attackSpeedPerLevel: 0.05
+  critChancePerLevel: 0.05

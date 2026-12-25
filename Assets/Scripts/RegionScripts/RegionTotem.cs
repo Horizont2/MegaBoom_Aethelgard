@@ -81,6 +81,10 @@ public class RegionTotem : MonoBehaviour
     [Tooltip("Local-Y offset applied to the sky beam so it looks like it emerges from the top of the totem instead of the totem's origin. Negative = lower.")]
     public float skyBeamYOffset = -1.5f;
     public Light totemLight;
+    [Tooltip("The glow the core takes once the totem is purified; the corrupted glow is the one on the model. Empty = the core keeps its colour.")]
+    public Material purifiedGlowMaterial;
+    [Tooltip("The glowing core's renderer. Empty = looked up by name (Totem_Core) under this totem.")]
+    public Renderer coreRenderer;
 
     [Tooltip("Ефект, який працює як маяк і показує, що з тотемом можна взаємодіяти")]
     public GameObject interactHintVFX;
@@ -1011,6 +1015,17 @@ public class RegionTotem : MonoBehaviour
         }
     }
 
+    // The core turns with the light: corrupted pink until the totem is taken, then
+    // the cyan the light goes to. A shared material swap, nothing per frame.
+    public void ShowPurifiedGlow()
+    {
+        if (purifiedGlowMaterial == null) return;
+        if (coreRenderer == null)
+            foreach (var r in GetComponentsInChildren<Renderer>(true))
+                if (r.name == "Totem_Core") { coreRenderer = r; break; }
+        if (coreRenderer != null) coreRenderer.sharedMaterial = purifiedGlowMaterial;
+    }
+
     private void LocalPurify()
     {
         isPurified = true;
@@ -1033,6 +1048,7 @@ public class RegionTotem : MonoBehaviour
 
         if (skyBeamVFX != null) { skyBeamVFX.gameObject.SetActive(true); skyBeamVFX.Play(); }
         if (totemLight != null) { totemLight.color = new Color(0f, 0.8f, 1f); totemLight.intensity *= 3f; }
+        ShowPurifiedGlow();
         CameraShakeUtil.TryShake(0.4f, 0.1f);
 
         // Purification stinger — the region is cleansed.

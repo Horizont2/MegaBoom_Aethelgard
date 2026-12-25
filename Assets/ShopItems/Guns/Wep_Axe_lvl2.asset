@@ -15,7 +15,7 @@ MonoBehaviour:
   weaponID: 1
   weaponName: Barbarian Axe
   category: 1
-  icon: {fileID: 21300000, guid: 8ccdbeec05403e6488b87a47c0b6adb4, type: 3}
+  icon: {fileID: 21300000, guid: bf141b29361a4f5c864aba50f13de0d5, type: 3}
   description: Crude work of the Northclans. Hard wood, harder iron, and a leather thong stained with last winter's blood.
   price: 180
   shopPrefab: {fileID: 7292583777197831632, guid: 264c445fd8372214891a5e34393d63be, type: 3}

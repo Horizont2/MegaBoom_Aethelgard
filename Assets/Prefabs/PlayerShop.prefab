@@ -11831,11 +11831,12 @@ MonoBehaviour:
   hitFlinchDuration: 0.08
   hitFlinchCooldown: 0.7
   weaponPrefabs:
-  - {fileID: 919132149155446097, guid: 1b7c5ebd1e164cc4cb2698c1f9995749, type: 3}
+  - {fileID: 919132149155446097, guid: f045505d9cff4dd78c4a21f35140284f, type: 3}
   - {fileID: 4722655034226915781, guid: 8528f67867808024094886c081baccc0, type: 3}
   - {fileID: 7009237522966617082, guid: 2ef440fda02775e4aafd89e90690bb2d, type: 3}
   - {fileID: 5548968681433392241, guid: d9ebcf06070c13044a82cab96c409270, type: 3}
   - {fileID: 7705683734966450536, guid: 4f6e37ac6643cd14e84eb94f9516c131, type: 3}
+  - {fileID: 7705683734966450536, guid: b2055469826a4894ab7aa5d33aeb2589, type: 3}
   weaponHandRotations: []
   noclipSpeed: 30
   moveSpeed: 6

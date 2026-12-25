@@ -248,10 +248,6 @@ PrefabInstance:
       propertyPath: m_Name
       value: Crystal
       objectReference: {fileID: 0}
-    - target: {fileID: 8937104675087446574, guid: 4ada982a3347b6249b1a7b199b532b2e, type: 3}
-      propertyPath: 'm_Materials.Array.data[0]'
-      value: 
-      objectReference: {fileID: 2100000, guid: 84ed54c3a3569bd42be6f8d944714e6d, type: 2}
     m_RemovedComponents:
     - {fileID: 1172034803097206653, guid: 4ada982a3347b6249b1a7b199b532b2e, type: 3}
     m_RemovedGameObjects: []

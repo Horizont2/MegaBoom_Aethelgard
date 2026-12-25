@@ -177,6 +177,9 @@ public static partial class LocalizationManager
         Zh("Additional models, textures and effects from the Unity Asset Store", "其他模型、贴图与特效来自 Unity 资源商店");
         Zh("Aethelgard Plate", "艾瑟加德板甲");
         Zh("Aethelgard's Vengeance", "艾瑟加德的复仇");
+        Zh("Oathbreaker", "背誓者");
+        Zh("Black glass cut in the Throne Room for the knight who became the Pale King. The light inside it never went out, and it hums in the hand as if it remembers whose it was.",
+           "为那位后来成为苍白之王的骑士，在王座厅里切割而成的黑色玻璃。其中的光从未熄灭，握在手中时会嗡嗡作响，仿佛仍记得自己曾属于谁。");
         Zh("Aether Motherlode", "以太主矿脉");
         Zh("Aether shards leap toward you from farther afield.", "以太碎片会从更远的地方飞向你。");
         Zh("Aether shards spill heavier where you walk.", "你所经之处，以太碎片掉落更多。");

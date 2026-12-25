@@ -43,7 +43,7 @@ MonoBehaviour:
   shields:
   - {fileID: 1988507371774194, guid: 37435aefe5da6f74f8b28c81bb4ffad4, type: 3}
   - {fileID: 1680521860787764, guid: 0aae23549399ae240aa3fcaf1b7ae6b0, type: 3}
-  doorLantern: {fileID: 9105888542923654724, guid: fbd2e5e94f47a404fa2b4cdcfd1113de, type: 3}
+  doorLantern: {fileID: 5100000000001234568, guid: fd488db1954344b0902c627ef3bca54e, type: 3}
   lanternFlame: {fileID: 5552329143184161630, guid: 59cc06e47548d9a46b8f9597dabab339, type: 3}
   lanternGlassHeight: 0.19
   doorLightFromLevel: 4
