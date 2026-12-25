@@ -140,10 +140,12 @@ public static class RoadsideScenes
     // `root` sits on the road's verge, facing along the road, with +x pointing
     // away from it. The cart runs along the road and has slumped onto its
     // off-road side where the wheel came away; the horse is long gone.
+    // The broken-cart model already sits on its axle on a stone, so it is
+    // not rolled any further (the old whole cart was tipped -14° to fake it).
     public static BrokenWagon Wagon(Transform root, RegionEventSet set)
     {
         s_root = root;
-        var cart = P(set.brokenCartPrefab, 0f, 0f, 0f, 1f, 0.18f, 0f, -14f, solid: true, jitter: 0f);
+        var cart = P(set.brokenCartPrefab, 0f, 0f, 0f, 1f, 0.18f, 0f, 0f, solid: true, jitter: 0f);
         RegionEventSites.AddMeshBoxes(cart, replaceExact: true);
         P(set.looseWheelPrefab, 2.1f, 0.9f, 70f, 1f, 0.02f, 90f, 0f);             // the wheel that came off
         // The cargo is solid: an ambush is fought around it.

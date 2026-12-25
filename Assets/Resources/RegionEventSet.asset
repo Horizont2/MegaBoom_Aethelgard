@@ -14,23 +14,23 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::RegionEventSet
   merchantChance: 0.45
   merchantPrefab: {fileID: 5085960376529935563, guid: 5f0bea39e07f4b94aa928a7a1fe4104d, type: 3}
-  wagonPrefab: {fileID: 732758857197802258, guid: d6e46c2136379984abb93f8f94432db0, type: 3}
-  cratePrefab: {fileID: 107330965301280746, guid: 10144f24d9285ac4e95d6e57d64b01e9, type: 3}
-  barrelPrefab: {fileID: 4885867388348757343, guid: 7334adf1919e6a74992b854cd035d745, type: 3}
-  lanternPrefab: {fileID: 9105888542923654724, guid: fbd2e5e94f47a404fa2b4cdcfd1113de, type: 3}
+  wagonPrefab: {fileID: 2069987291686381892, guid: 2b6712d6c91d4b22879a1c871923c065, type: 3}
+  cratePrefab: {fileID: 3423346711949753785, guid: a47039536df34602b2be478220ffd273, type: 3}
+  barrelPrefab: {fileID: 1305749203825798284, guid: 42a8f153cb6a4eb183b9fc9c41b01662, type: 3}
+  lanternPrefab: {fileID: 5100000000001234568, guid: fd488db1954344b0902c627ef3bca54e, type: 3}
   lanternFlamePrefab: {fileID: 5552329143184161630, guid: 59cc06e47548d9a46b8f9597dabab339, type: 3}
   merchantScale: 1
-  bannerPrefab: {fileID: 2954197365772609762, guid: 701bbfe8215af1645865255e9f01423f, type: 3}
-  signPrefab: {fileID: 4023568738264474037, guid: 4b70a786868e3454abd45e3722daf949, type: 3}
-  stoolPrefab: {fileID: 1909275912492490596, guid: 3507044859ce2cc48b9680e03cd62a47, type: 3}
+  bannerPrefab: {fileID: 4265456847174595536, guid: 5ce74f9302fd4cb880ada58a1dc4eab6, type: 3}
+  signPrefab: {fileID: 3308993889785974193, guid: c0b5ae17fc944615a01be5e609b95524, type: 3}
+  stoolPrefab: {fileID: 3139162854622031666, guid: 91f871a347074cdab8b2975515352764, type: 3}
   scoutCampChance: 0.5
   treasureAmbushChance: 0.4
-  bedrollPrefab: {fileID: 3374189165119483625, guid: 76c56d2ece18e3f4e9ff262f7ba21b61, type: 3}
-  backpackPrefab: {fileID: 4491154335116048309, guid: 0ae46db1792e7114389f5a40a747a647, type: 3}
-  campfirePrefab: {fileID: 4331521055192881963, guid: dfe678baaa2592a468d246f84fcb0012, type: 3}
+  bedrollPrefab: {fileID: 3608458243592029337, guid: be23bc4595c84064843cfc2c82887563, type: 3}
+  backpackPrefab: {fileID: 405439639490485613, guid: 209c0cae463b495d830bccb7bff15fb8, type: 3}
+  campfirePrefab: {fileID: 1848636183439583039, guid: 6bc74f3b5fdf4251b08ede4d38caaccb, type: 3}
   chestPrefab: {fileID: 775842495299661133, guid: 2eb10133a4a914749813cddea3013665, type: 3}
   digEffectPrefab: {fileID: 9136076963120838541, guid: f276865553c461c47b8986863dd5d668, type: 3}
-  digMarkerPrefab: {fileID: 2954197365772609762, guid: 701bbfe8215af1645865255e9f01423f, type: 3}
+  digMarkerPrefab: {fileID: 4265456847174595536, guid: 5ce74f9302fd4cb880ada58a1dc4eab6, type: 3}
   treasureGuardPrefabs:
   - {fileID: 4104418599950814217, guid: c38876e7e4e1a354eaebb6048da8bf8c, type: 3}
   - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
@@ -42,20 +42,20 @@ MonoBehaviour:
   - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}
   - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
   huntPackSize: 5
-  letterPrefab: {fileID: 5156838890994186592, guid: 5e435f285f3d011488dbec2c20cb435d, type: 3}
+  letterPrefab: {fileID: 2330198744734148060, guid: a6c213da6329479e96f7be65db9dcd5a, type: 3}
   deadEndFindChance: 0.6
   maxDeadEndFinds: 3
-  travellerBottlePrefab: {fileID: 4198714705994911163, guid: 8b451c1633ef365418fc17dd12ec072f, type: 3}
-  prospectorPickaxePrefab: {fileID: 5676840300738598790, guid: 2ce7f3f60a7219d478bdc624979d8024, type: 3}
-  prospectorShovelPrefab: {fileID: 4169698474936265552, guid: a8d1317027e9eb24b8544ccf6085320d, type: 3}
-  prospectorCratePrefab: {fileID: 571172768294240588, guid: 8dd821ae3be276340b13c1c3f0404982, type: 3}
-  prospectorLanternPrefab: {fileID: 7413659883413514334, guid: 9380f34c10f5fe34e863c769353585c0, type: 3}
+  travellerBottlePrefab: {fileID: 2322903675311893208, guid: 300947f2dd554add8046f9ecbeef0b75, type: 3}
+  prospectorPickaxePrefab: {fileID: 4154372983020872904, guid: 5c369c15b0ef4e49b2161c2e67b7b74f, type: 3}
+  prospectorShovelPrefab: {fileID: 1024233529748429285, guid: 42bb046abe884480b0237875fead02d7, type: 3}
+  prospectorCratePrefab: {fileID: 4172970646386024987, guid: 1483cd3f57604a46b7b6e40ce525194b, type: 3}
+  prospectorLanternPrefab: {fileID: 5100000000001234568, guid: fd488db1954344b0902c627ef3bca54e, type: 3}
   spoilHeapPrefab: {fileID: 4795111736551831, guid: 100a41bea6e5d404e99b8d484925397b, type: 3}
   gemClusterPrefab: {fileID: 1063066679028149284, guid: 2b8da405a5a51644b9cf209254b5df86, type: 3}
-  meatRackPrefab: {fileID: 6665897574302582410, guid: 277e374160505874693acc0a12139a63, type: 3}
+  meatRackPrefab: {fileID: 750491095283134149, guid: cf93851522df49c2b6bd149051d25a52, type: 3}
   hidePrefab: {fileID: 4946564921223155263, guid: 08441e675aa177c45a27d34fb11c3114, type: 3}
-  firewoodPrefab: {fileID: 3642673388449493917, guid: 2c7ee968c4b79eb41bc3844662918f22, type: 3}
-  axePrefab: {fileID: 1824015202911033504, guid: 815f27a7bd315194891d4183114dee84, type: 3}
+  firewoodPrefab: {fileID: 504517569844082612, guid: 691b148484224daabdf481851643f1da, type: 3}
+  axePrefab: {fileID: 1412634889401307259, guid: 1445fc97d8a34a439be8157e0ade56c7, type: 3}
   shrineStonePrefab: {fileID: 2921669142860546498, guid: e55a16918fb405a43bf39954caa1ce88, type: 3}
   candlePrefab: {fileID: 1796996555959122785, guid: 429ca87d569343b499097a924d9bce7e, type: 3}
   tallCandlePrefab: {fileID: 7384789797468950272, guid: df67c344126af214f920717018c17eca, type: 3}
@@ -66,8 +66,8 @@ MonoBehaviour:
   scoutFoodAsked: 15
   brokenWagonChance: 0.45
   wagonAmbushChance: 0.7
-  brokenCartPrefab: {fileID: 732758857197802258, guid: d6e46c2136379984abb93f8f94432db0, type: 3}
-  looseWheelPrefab: {fileID: 5564452998844837551, guid: 1d7bc254a8d6ede41999b5f8f77484eb, type: 3}
+  brokenCartPrefab: {fileID: 3856452221109095727, guid: 570a24f6f5ad4ff3a353d1f6e396b57f, type: 3}
+  looseWheelPrefab: {fileID: 3250800627425864856, guid: b7dcde9685404395abdfcb9bbd214217, type: 3}
   wagonAmbushPrefabs:
   - {fileID: 4198843849923204017, guid: 3ec02a62dc643804ab363c06a0d9de90, type: 3}
   - {fileID: 2058852120935944091, guid: c7c47f0ce5b83fa46918e9cf2dbb7155, type: 3}

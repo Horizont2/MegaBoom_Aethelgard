@@ -1,0 +1,204 @@
+fileFormatVersion: 2
+guid: 9f96a35fbdf7435ba185c353eac1ff3a
+ModelImporter:
+  serializedVersion: 24200
+  internalIDToNameTable:
+  - first:
+      1: -1426972192569597619
+    second: Reliq_Mill_Body
+  - first:
+      1: -1914107052243244587
+    second: Reliq_Mill_Body_glow
+  - first:
+      1: -1995131361167803631
+    second: Reliq_Mill_Col
+  - first:
+      1: -2639266323971259570
+    second: Reliq_Mill_Fan
+  - first:
+      1: -538735096072158405
+    second: Fan
+  - first:
+      1: -876140854231631560
+    second: Reliq_Mill_col
+  - first:
+      1: 4294358309372809763
+    second: Reliq_Mill_Body_atlas
+  - first:
+      1: 919132149155446097
+    second: //RootNode
+  - first:
+      4: -152298004914474323
+    second: Reliq_Mill_Col
+  - first:
+      4: -3412191565219641636
+    second: Fan
+  - first:
+      4: -3930829553288117689
+    second: Reliq_Mill_Body_glow
+  - first:
+      4: -3996318667023694915
+    second: Reliq_Mill_Fan
+  - first:
+      4: -8679921383154817045
+    second: //RootNode
+  - first:
+      4: 2655167589256102873
+    second: Reliq_Mill_Body
+  - first:
+      4: 4559482335115028984
+    second: Reliq_Mill_col
+  - first:
+      4: 747497870276404081
+    second: Reliq_Mill_Body_atlas
+  - first:
+      23: -4568943186408772332
+    second: Reliq_Mill_col
+  - first:
+      23: -93452925283731814
+    second: Reliq_Mill_Body_glow
+  - first:
+      23: 1570236485873102338
+    second: Reliq_Mill_Body_atlas
+  - first:
+      23: 3627721703579886047
+    second: Fan
+  - first:
+      33: -1703287411092204965
+    second: Reliq_Mill_Body_glow
+  - first:
+      33: -2787067692044481090
+    second: Reliq_Mill_col
+  - first:
+      33: 1214038166787561605
+    second: Fan
+  - first:
+      33: 4382483613101656398
+    second: Reliq_Mill_Body_atlas
+  - first:
+      43: -2364402631353563802
+    second: Reliq_Mill_Body_glow
+  - first:
+      43: -2526763286829735736
+    second: Fan
+  - first:
+      43: 1566823235983794206
+    second: Reliq_Mill_col
+  - first:
+      43: 1880133446451227103
+    second: Reliq_Mill_Body_atlas
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: bld_atlas
+    second: {fileID: 2100000, guid: 48ffa5b83eb74cf3a891ac66b6ca100a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: bld_glow
+    second: {fileID: 2100000, guid: 216a18720b8f4d74a58b642f32b5c127, type: 2}
+  materials:
+    materialImportMode: 2
+    materialName: 0
+    materialSearch: 1
+    materialLocation: 1
+  animations:
+    legacyGenerateAnimations: 4
+    bakeSimulation: 0
+    resampleCurves: 1
+    optimizeGameObjects: 0
+    removeConstantScaleCurves: 0
+    motionNodeName: 
+    animationImportErrors: 
+    animationImportWarnings: 
+    animationRetargetingWarnings: 
+    animationDoRetargetingWarnings: 0
+    importAnimatedCustomProperties: 0
+    importConstraints: 0
+    animationCompression: 1
+    animationRotationError: 0.5
+    animationPositionError: 0.5
+    animationScaleError: 0.5
+    animationWrapMode: 0
+    extraExposedTransformPaths: []
+    extraUserProperties: []
+    clipAnimations: []
+    isReadable: 0
+  meshes:
+    lODScreenPercentages: []
+    globalScale: 1
+    meshCompression: 0
+    addColliders: 0
+    useSRGBMaterialColor: 1
+    sortHierarchyByName: 1
+    importPhysicalCameras: 1
+    importVisibility: 1
+    importBlendShapes: 1
+    importCameras: 1
+    importLights: 1
+    nodeNameCollisionStrategy: 1
+    fileIdsGeneration: 1
+    swapUVChannels: 0
+    generateSecondaryUV: 0
+    useFileUnits: 1
+    keepQuads: 0
+    weldVertices: 1
+    bakeAxisConversion: 0
+    preserveHierarchy: 0
+    skinWeightsMode: 0
+    maxBonesPerVertex: 4
+    minBoneWeight: 0.001
+    optimizeBones: 1
+    generateMeshLods: 0
+    meshLodGenerationFlags: 0
+    maximumMeshLod: -1
+    meshOptimizationFlags: -1
+    indexFormat: 0
+    secondaryUVAngleDistortion: 8
+    secondaryUVAreaDistortion: 15.000001
+    secondaryUVHardAngle: 88
+    secondaryUVMarginMethod: 1
+    secondaryUVMinLightmapResolution: 40
+    secondaryUVMinObjectScale: 1
+    secondaryUVPackMargin: 4
+    useFileScale: 1
+    strictVertexDataChecks: 0
+  tangentSpace:
+    normalSmoothAngle: 60
+    normalImportMode: 0
+    tangentImportMode: 3
+    normalCalculationMode: 4
+    legacyComputeAllNormalsFromSmoothingGroupsWhenMeshHasBlendShapes: 0
+    blendShapeNormalImportMode: 1
+    normalSmoothingSource: 0
+  referencedClips: []
+  importAnimation: 0
+  humanDescription:
+    serializedVersion: 3
+    human: []
+    skeleton: []
+    armTwist: 0.5
+    foreArmTwist: 0.5
+    upperLegTwist: 0.5
+    legTwist: 0.5
+    armStretch: 0.05
+    legStretch: 0.05
+    feetSpacing: 0
+    globalScale: 1
+    rootMotionBoneName: 
+    hasTranslationDoF: 0
+    hasExtraRoot: 0
+    skeletonHasParents: 1
+  lastHumanDescriptionAvatarSource: {instanceID: 0}
+  autoGenerateAvatarMappingIfUnspecified: 1
+  animationType: 2
+  humanoidOversampling: 1
+  avatarSetup: 0
+  addHumanoidExtraRootOnlyWhenUsingAvatar: 1
+  importBlendShapeDeformPercent: 1
+  remapMaterialsIfMaterialImportModeIsNone: 0
+  additionalBone: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
