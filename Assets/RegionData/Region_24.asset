@@ -33,14 +33,14 @@ MonoBehaviour:
   regionTotemPrefab: {fileID: 8880581433793355739, guid: b02c650d96056eb429ab005ac44abf35, type: 3}
   locationYOffset: 0
   isFinalRegion: 1
-  finalBossPrefab: {fileID: 4104418599950814217, guid: 66ac95c89d91db94caea8c58efb64a67, type: 3}
+  finalBossPrefab: {fileID: 4104418599950814217, guid: 3334914705a94b6fb380a1c8e24b91e3, type: 3}
   finalBossNameKey: FINAL_BOSS_NAME
   finalBossScale: 1.45
   finalBossHealth: 2400
   finalBossDamage: 28
   regionBossPrefabs:
-  - {fileID: 4104418599950814217, guid: 66ac95c89d91db94caea8c58efb64a67, type: 3}
-  - {fileID: 4104418599950814217, guid: 66ac95c89d91db94caea8c58efb64a67, type: 3}
+  - {fileID: 4104418599950814217, guid: de22e99fc1c940f4aeb746765bd90eaa, type: 3}
+  - {fileID: 4104418599950814217, guid: de22e99fc1c940f4aeb746765bd90eaa, type: 3}
   extraCaptureLocations: 0
   reliquaryChance: -1
   maxReliquaries: -1

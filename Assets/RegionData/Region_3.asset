@@ -33,7 +33,7 @@ MonoBehaviour:
   regionTotemPrefab: {fileID: 8299824053145540121, guid: 446dff08dec8fd7448778d479dc4ed3d, type: 3}
   locationYOffset: 0
   regionBossPrefabs:
-  - {fileID: 4198843849923204017, guid: 8ae7c7da82ddcbb4b8a2880d591d798a, type: 3}
+  - {fileID: 4104418599950814217, guid: 55db9b4aefe1408492837755641647ac, type: 3}
   extraCaptureLocations: 0
   woodReward: 130
   stoneReward: 70

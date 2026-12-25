@@ -34,7 +34,7 @@ MonoBehaviour:
   locationYOffset: 0
   terrainArchetype: 3
   regionBossPrefabs:
-  - {fileID: 2058852120935944091, guid: 566386cdff57847489df448d42981283, type: 3}
+  - {fileID: 4104418599950814217, guid: 0be261edf46646f59483d3a42328cb92, type: 3}
   extraCaptureLocations: 0
   woodReward: 170
   stoneReward: 280

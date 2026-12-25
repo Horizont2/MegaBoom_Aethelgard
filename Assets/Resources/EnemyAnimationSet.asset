@@ -68,4 +68,7 @@ MonoBehaviour:
   bossAttacks:
   - {fileID: -7026903285959738687, guid: 2efaaac2b6357bd4a8a2696ae880e704, type: 3}
   - {fileID: 5509831886509256486, guid: 2efaaac2b6357bd4a8a2696ae880e704, type: 3}
-  bossSlam: {fileID: 0}
+  bossSlam: {fileID: -6659182238757913153, guid: 29f8484d344046c5a720430b2a59835e, type: 3}
+  bossCleave: {fileID: -4441315342160763912, guid: 29f8484d344046c5a720430b2a59835e, type: 3}
+  bossCharge: {fileID: 707162139546336415, guid: 29f8484d344046c5a720430b2a59835e, type: 3}
+  bossRoar: {fileID: 5650640986755051221, guid: 29f8484d344046c5a720430b2a59835e, type: 3}
