@@ -2564,6 +2564,7 @@ GameObject:
   - component: {fileID: 394392939311435686}
   - component: {fileID: 2751396463636205889}
   - component: {fileID: 4217375815821558716}
+  - component: {fileID: 2111173448094810294}
   m_Layer: 0
   m_Name: Location_Castle
   m_TagString: Untagged
@@ -2571,6 +2572,122 @@ GameObject:
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
   m_IsActive: 1
+--- !u!114 &2111173448094810294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8880581433793355739}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 259733b2a730429a8071ca931b99bc3c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  pairs:
+  - from: {fileID: 2100000, guid: ef52226f86345c343b5a33676990b7b5, type: 2}
+    to: {fileID: 2100000, guid: f8e1fd3483e544aea2897489fe0ec7a6, type: 2}
+  - from: {fileID: 2100000, guid: ce1c7a0cc1452704783b9b079a6ccf3c, type: 2}
+    to: {fileID: 2100000, guid: fdba5808333943bab923eb944c02ef6e, type: 2}
+  - from: {fileID: 2100000, guid: 5cf03c744b128ca4eb647e2a04372872, type: 2}
+    to: {fileID: 2100000, guid: 4bb55903a9974e1dbb40e006cdeb4674, type: 2}
+  - from: {fileID: 2100000, guid: c95c354baddaa4742a6af52a02403370, type: 2}
+    to: {fileID: 2100000, guid: 5dcf01c30ec44a729bf17ce2da60bb81, type: 2}
+  - from: {fileID: 2100000, guid: e67f778589bff4d449011f7675f39ab8, type: 2}
+    to: {fileID: 2100000, guid: 6bc48fe768bf46fc8fad93ea5cd9f561, type: 2}
+  - from: {fileID: 2100000, guid: 7fae7417c3471be4f9051637fccb239a, type: 2}
+    to: {fileID: 2100000, guid: e84304c050dd401cb0c00f784bfaec26, type: 2}
+  - from: {fileID: 2100000, guid: 6abfe26b5a93f4249b0a71120a6035bd, type: 2}
+    to: {fileID: 2100000, guid: dc05e2696de24792aa8754a379fe9c74, type: 2}
+  - from: {fileID: 2100000, guid: 7bc7931d95b4f0146b98378b01aff951, type: 2}
+    to: {fileID: 2100000, guid: 80f6e556829442a69c39da1cd6dcb5a7, type: 2}
+  - from: {fileID: 2100000, guid: 7acc54b1111ca59449d42ba33c500a22, type: 2}
+    to: {fileID: 2100000, guid: 136c28c84a5346abbb317f9bf54628b9, type: 2}
+  - from: {fileID: 2100000, guid: 4c3ddd27f7d9db647b549eb3e20796aa, type: 2}
+    to: {fileID: 2100000, guid: a5fa58f1c8354fd787a6664cbbad69c8, type: 2}
+  - from: {fileID: 2100000, guid: 51e5a19efc404fe468e7ddcd08327318, type: 2}
+    to: {fileID: 2100000, guid: 82c20d42563c4b1d9d9330f3268e0b46, type: 2}
+  - from: {fileID: 2100000, guid: 1cd67fc73d27f0a42954958fcd0a3ab3, type: 2}
+    to: {fileID: 2100000, guid: 58d370ff35ac4437af5e900ae51488c9, type: 2}
+  - from: {fileID: 2100000, guid: 20079b53ef04cc04fbd9c0e39d19279c, type: 2}
+    to: {fileID: 2100000, guid: b1025a6efd494fe79f8eb2443da46071, type: 2}
+  - from: {fileID: 2100000, guid: dce838f3f23d9ce47b62f891f1747347, type: 2}
+    to: {fileID: 2100000, guid: 5e0ff9918c0a4dc1ba5fbb356cae478a, type: 2}
+  - from: {fileID: 2100000, guid: 19d2c298a87662b4a902b59a5ddfa7bb, type: 2}
+    to: {fileID: 2100000, guid: 1777885893444f30a8ec8f095a3f7b30, type: 2}
+  - from: {fileID: 2100000, guid: 8389b05efa0240544b8c53d312f4a3aa, type: 2}
+    to: {fileID: 2100000, guid: 7841aae4e2fd4c70ae91900f361be712, type: 2}
+  - from: {fileID: 2100000, guid: fffaa4b3c35ac6f42ac76b0a446e3748, type: 2}
+    to: {fileID: 2100000, guid: 8f27243fca16440faefec700c1584a7d, type: 2}
+  - from: {fileID: 2100000, guid: 1e72e99ea583d324b9f9792463776955, type: 2}
+    to: {fileID: 2100000, guid: 2c2adaceb3744fea8a0a07d3c3e99b1c, type: 2}
+  - from: {fileID: 2100000, guid: a6e101aad07a2754fa105a94b5cbb8b8, type: 2}
+    to: {fileID: 2100000, guid: 7562bb0ada9f4d07ad95afca45ed6a69, type: 2}
+  - from: {fileID: 2100000, guid: 6060e843f3acf9e4bbccfc761c62734a, type: 2}
+    to: {fileID: 2100000, guid: dd12eb28e25648cdba92482d8652616e, type: 2}
+  - from: {fileID: 2100000, guid: 27daa861a2aa79446a7205b62939ef9a, type: 2}
+    to: {fileID: 2100000, guid: 15cacef817ac43bd85c0147ed98e8b4f, type: 2}
+  - from: {fileID: 2100000, guid: 1fc2711610af66c439e6cd1e47fdaea3, type: 2}
+    to: {fileID: 2100000, guid: f1c00c30b1be4462b61d3f04f091e2ef, type: 2}
+  - from: {fileID: 2100000, guid: 619770fbd7f0a7046ad6b4b7e02ea5db, type: 2}
+    to: {fileID: 2100000, guid: 2bed878e57694378a026eff474ecfc1f, type: 2}
+  - from: {fileID: 2100000, guid: 1d443a4dcec542a44bdef309884a7ca2, type: 2}
+    to: {fileID: 2100000, guid: 688950674c264bcfa709059c11e61d37, type: 2}
+  - from: {fileID: 2100000, guid: 40855774def57b543b551858b83f6c98, type: 2}
+    to: {fileID: 2100000, guid: 57d277ae534e464f92cfbb8b11e4ae7a, type: 2}
+  - from: {fileID: 2100000, guid: fbb32ce8ca83ab448a55a8fcfe2179e4, type: 2}
+    to: {fileID: 2100000, guid: 6f3df3e856784e8bb185f4b53b5c777f, type: 2}
+  - from: {fileID: 2100000, guid: 56883642a18f140418db455f631d7b6c, type: 2}
+    to: {fileID: 2100000, guid: ef843a5f0f6149ca89f639eb4d5b2560, type: 2}
+  - from: {fileID: 2100000, guid: 451075f4c1c928d4ba7c1e8da6f08724, type: 2}
+    to: {fileID: 2100000, guid: 7dbd703b7ab345a28796bbf4ce7d3252, type: 2}
+  byName:
+  - name: Roof
+    to: {fileID: 2100000, guid: 80f6e556829442a69c39da1cd6dcb5a7, type: 2}
+  - name: Wall
+    to: {fileID: 2100000, guid: e84304c050dd401cb0c00f784bfaec26, type: 2}
+  - name: Concrate
+    to: {fileID: 2100000, guid: fdba5808333943bab923eb944c02ef6e, type: 2}
+  - name: Concrate.3
+    to: {fileID: 2100000, guid: 5dcf01c30ec44a729bf17ce2da60bb81, type: 2}
+  - name: Color_1
+    to: {fileID: 2100000, guid: e84304c050dd401cb0c00f784bfaec26, type: 2}
+  - name: Wood 2
+    to: {fileID: 2100000, guid: 8f27243fca16440faefec700c1584a7d, type: 2}
+  - name: Wood3
+    to: {fileID: 2100000, guid: 8f27243fca16440faefec700c1584a7d, type: 2}
+  - name: Wood 3.002
+    to: {fileID: 2100000, guid: 1777885893444f30a8ec8f095a3f7b30, type: 2}
+  - name: Wood 3.003
+    to: {fileID: 2100000, guid: 1777885893444f30a8ec8f095a3f7b30, type: 2}
+  - name: Wood 4.001
+    to: {fileID: 2100000, guid: 7841aae4e2fd4c70ae91900f361be712, type: 2}
+  - name: wOOD
+    to: {fileID: 2100000, guid: 8f27243fca16440faefec700c1584a7d, type: 2}
+  - name: Wood Bright.001
+    to: {fileID: 2100000, guid: 5e0ff9918c0a4dc1ba5fbb356cae478a, type: 2}
+  - name: WoodPlanks
+    to: {fileID: 2100000, guid: f1c00c30b1be4462b61d3f04f091e2ef, type: 2}
+  - name: Bark.005
+    to: {fileID: 2100000, guid: dd12eb28e25648cdba92482d8652616e, type: 2}
+  - name: Bark.006
+    to: {fileID: 2100000, guid: dd12eb28e25648cdba92482d8652616e, type: 2}
+  - name: Bark.007
+    to: {fileID: 2100000, guid: dd12eb28e25648cdba92482d8652616e, type: 2}
+  - name: Bark_3
+    to: {fileID: 2100000, guid: dd12eb28e25648cdba92482d8652616e, type: 2}
+  - name: Leather
+    to: {fileID: 2100000, guid: 2bed878e57694378a026eff474ecfc1f, type: 2}
+  - name: Leather.001
+    to: {fileID: 2100000, guid: 2bed878e57694378a026eff474ecfc1f, type: 2}
+  - name: Metal_1
+    to: {fileID: 2100000, guid: a5fa58f1c8354fd787a6664cbbad69c8, type: 2}
+  - name: Metal_2
+    to: {fileID: 2100000, guid: a5fa58f1c8354fd787a6664cbbad69c8, type: 2}
+  - name: Metal 2
+    to: {fileID: 2100000, guid: 82c20d42563c4b1d9d9330f3268e0b46, type: 2}
+  - name: Metal 2.003
+    to: {fileID: 2100000, guid: 82c20d42563c4b1d9d9330f3268e0b46, type: 2}
 --- !u!4 &63259505570890709
 Transform:
   m_ObjectHideFlags: 0
