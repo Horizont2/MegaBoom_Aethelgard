@@ -295,6 +295,8 @@ public class CampBuilding : MonoBehaviour
                 realModel.transform.localPosition = originalModelPos;
                 FinishAssembly();
             }
+            // Our own models show their level in the building itself (BuildingTiers).
+            BuildingTiers.Apply(this, currentLevel, false);
             // What has piled up around it by this level (BuildingDressing).
             BuildingDressing.Apply(this, currentLevel, false);
         }
@@ -404,6 +406,8 @@ public class CampBuilding : MonoBehaviour
                                 {
                                     assembly = realModel.AddComponent<BuildAssembly>();
                                     assembly.ghostMaterial = GhostMaterial();
+                                    // An upgrade builds its own tier; what stands stays standing.
+                                    assembly.onlyUnder = BuildingTiers.BeginBuild(this, currentLevel + 1);
                                 }
                                 if (assembly.Prepare())
                                 {
@@ -1072,7 +1076,8 @@ public class CampBuilding : MonoBehaviour
 
         ApplyBuildingEffects();
         UpdateGlimmerState();
-        // The new level shows: its props grow in around the building.
+        // The new level shows: its tier is up and its props grow in around the building.
+        BuildingTiers.Apply(this, currentLevel, true);
         BuildingDressing.Apply(this, currentLevel, true);
 
         isAnimating = false;

@@ -57,6 +57,12 @@ public class EnemyAnimationSet : ScriptableObject
     [Header("Boss (Rig_Large)")]
     public AnimationClip[] bossAttacks;
     public AnimationClip bossSlam;
+    [Tooltip("One-handed radial sweep for TutorialBossAI's cleave (Boss_Moves.fbx). Empty = the old fallbacks.")]
+    public AnimationClip bossCleave;
+    [Tooltip("The thrust that ends a boss charge (Boss_Moves.fbx).")]
+    public AnimationClip bossCharge;
+    [Tooltip("A boss's roar on activation and enrage; ordinary skeletons keep the taunts.")]
+    public AnimationClip bossRoar;
 
     // ---- loading ------------------------------------------------------------
 

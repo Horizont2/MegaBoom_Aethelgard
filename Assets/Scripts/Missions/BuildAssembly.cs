@@ -46,6 +46,8 @@ public class BuildAssembly : MonoBehaviour
 
     [Tooltip("Translucent plan material. When set, the plan of the building is drawn piece by piece and each piece of it disappears as the real piece lands, so the plan only ever shows what is still to be built.")]
     public Material ghostMaterial;
+    [Tooltip("Only assemble parts under this transform (an upgrade tier, see BuildingTiers). Empty = the whole model.")]
+    public Transform onlyUnder;
     public bool HasGhost => _ok && ghostMaterial != null;
 
     private readonly List<Piece> _pieces = new List<Piece>();
@@ -67,6 +69,8 @@ public class BuildAssembly : MonoBehaviour
             var mr = mf.GetComponent<MeshRenderer>();
             var mesh = mf.sharedMesh;
             if (mr == null || !mr.enabled || mesh == null || !mesh.isReadable) continue;
+            if (onlyUnder != null && !mf.transform.IsChildOf(onlyUnder)) continue;
+            if (BuildingTiers.HiddenByTier(mf.transform, transform)) continue;
             SplitIntoIslands(mf, mr, mesh, islandsAll);
         }
         if (islandsAll.Count == 0) { _ok = false; return false; }

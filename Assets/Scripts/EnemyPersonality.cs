@@ -449,17 +449,20 @@ public class EnemyPersonality : MonoBehaviour
             // A cleave is a radial sweep centred on the boss, so a spin is
             // literally the motion — not an approximation of it.
             case Move.Cleave:
-                return First(_set.attacks2H, "Melee_2H_Attack_Spin")
+                return _set.bossCleave
+                    ?? First(_set.attacks2H, "Melee_2H_Attack_Spin")
                     ?? First(_set.attacks2H, "Melee_2H_Attack_Slice")
                     ?? _basicAttack;
             // A charge ends in a thrust, because the body is already travelling.
             case Move.Charge:
-                return First(_set.attacks2H, "Melee_2H_Attack_Stab")
+                return _set.bossCharge
+                    ?? First(_set.attacks2H, "Melee_2H_Attack_Stab")
                     ?? First(_set.attacks1H, "Melee_1H_Attack_Stab")
                     ?? _basicAttack;
             case Move.Summon:
                 return _set.summon ?? EnemyAnimationSet.Pick(_set.spellcasts, _rng) ?? _basicAttack;
             case Move.Taunt:
+                if (archetype == Archetype.Boss && _set.bossRoar != null) return _set.bossRoar;
                 return EnemyAnimationSet.Pick(_set.taunts, _rng) ?? _basicAttack;
             default:
                 return _basicAttack;

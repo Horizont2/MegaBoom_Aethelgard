@@ -1683,6 +1683,14 @@ public static partial class LocalizationManager
         Zh("WARE_PADDING", "棉甲衬垫（本区域内受到的伤害 -10%）");
         Zh("WARE_WHETSTONE", "磨刀石（本区域内伤害 +15%）");
         Zh("WARRIOR SKELETON", "骷髅战士");
+        Zh("BONE WOODSMAN", "骸骨伐木者");
+        Zh("THICKET STALKER", "密林潜猎者");
+        Zh("BANDIT BONE-CAPTAIN", "骸骨匪首");
+        Zh("SHRINE WARDEN", "圣祠守卫");
+        Zh("DROWNED SERGEANT", "溺亡军士");
+        Zh("IRON SENTINEL", "钢铁哨卫");
+        Zh("ABYSS HERALD", "深渊使者");
+        Zh("ROYAL BONE GUARD", "王室骸骨卫士");
         Zh("WASD to move, mouse to look. Hold <b>SHIFT</b> to dash and slip past attacks.",
            "WASD 移动，鼠标控制视角。按住 <b>SHIFT</b> 冲刺，闪过敌人的攻击。");
         Zh("WEAPON UPGRADE", "武器强化");
