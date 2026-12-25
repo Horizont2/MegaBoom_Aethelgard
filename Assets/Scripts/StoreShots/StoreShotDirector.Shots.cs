@@ -32,6 +32,7 @@ public partial class StoreShotDirector
 
     private IEnumerable<KeyValuePair<string, Func<IEnumerator>>> ShotsFor(string id)
     {
+        if (StoreShotPlan.IsTrailer(id)) return TrailerShotsFor(id);
         switch (id)
         {
             case "camp":

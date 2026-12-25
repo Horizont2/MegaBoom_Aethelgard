@@ -176,6 +176,10 @@ public partial class StoreShotDirector : MonoBehaviour
 
     // One broken shot must not stop the rest: its steps are run by hand so an
     // exception anywhere is caught, logged, and the next shot starts.
+    // A trailer take is 60 fps at twice full HD and can run far slower than real
+    // time in a busy fight, so it gets longer before it is called stuck.
+    private float ShotTimeLimit => _session != null && StoreShotPlan.IsTrailer(_session.id) ? 1200f : 240f;
+
     private IEnumerator Guarded(string title, IEnumerator body)
     {
         var stack = new Stack<IEnumerator>();
@@ -183,7 +187,7 @@ public partial class StoreShotDirector : MonoBehaviour
         float started = Time.realtimeSinceStartup;
         while (stack.Count > 0)
         {
-            if (Time.realtimeSinceStartup - started > 240f) { Fail(title, new TimeoutException("took over 4 minutes")); yield break; }
+            if (Time.realtimeSinceStartup - started > ShotTimeLimit) { Fail(title, new TimeoutException($"took over {ShotTimeLimit / 60f:0} minutes")); yield break; }
             IEnumerator top = stack.Peek();
             bool moved;
             object current;

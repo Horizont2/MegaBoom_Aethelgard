@@ -47,9 +47,31 @@ public static class StoreShotPlan
         new Session { id = "shop",   title = "Shop — weapons and armour", scene = "ShopScene", stage = StageShop },
     };
 
+    // ==== TRAILER TAKES ====
+    //
+    // The launch trailer and the vertical shorts (the storyboard lives with the
+    // marketing files). Not part of "Capture everything": a trailer session is
+    // long, and is run from its own menu (Store Shots > Trailer takes). The
+    // shots of each are in StoreShotDirector.Trailer.cs.
+    public const int TrailerMode = 3;
+
+    public static readonly Session[] Trailer =
+    {
+        new Session { id = "tr_camp",   title = "Trailer: camp — the forge goes up, five levels, dusk", scene = "CampScene", stage = StageCampTrailer },
+        new Session { id = "tr_map",    title = "Trailer: kingdom map — armies on the march", scene = "CampScene", stage = StageMap },
+        new Session { id = "tr_forest", title = "Trailer: Old Lumberyard — the horde, the Bone Woodsman", scene = "GameScene", region = 1,  seed = 41017, stage = StageRegion },
+        new Session { id = "tr_autumn", title = "Trailer: Ironpeak Pass — the Iron Sentinel at dusk", scene = "GameScene", region = 11, seed = 11071, stage = StageRegion },
+        new Session { id = "tr_winter", title = "Trailer: Shattered Bridge — totem, ice, the warrior", scene = "GameScene", region = 18, seed = 18233, stage = StageRegion },
+        new Session { id = "tr_abyss",  title = "Trailer: Abyssal Descent — the Abyss Herald", scene = "GameScene", region = 21, seed = 21017, stage = StageRegion },
+        new Session { id = "tr_castle", title = "Trailer: The Throne Room — the castle, the Pale King", scene = "GameScene", region = 24, seed = 24007, stage = StageRegion },
+    };
+
+    public static bool IsTrailer(string id) => id != null && id.StartsWith("tr_");
+
     public static Session Find(string id)
     {
         foreach (var s in All) if (s.id == id) return s;
+        foreach (var s in Trailer) if (s.id == id) return s;
         if (IsArt(id, out int n))
             return new Session { id = id, title = "Region art — Region_" + n, scene = "GameScene", region = n, seed = 7000 + n, stage = StageRegion };
         return null;
@@ -125,6 +147,19 @@ public static class StoreShotPlan
         // Five regions taken: the map then shows all three states at once,
         // and their neighbours open on their own when the map syncs.
         Conquer(5);
+    }
+
+    // The camp for the trailer: the forge not built yet (it goes up on camera,
+    // plank by plank, then through its five levels), everything else well on.
+    private static void StageCampTrailer()
+    {
+        StageCamp();
+        Build("Forge_01", 0);
+        Build("Lumberjack_01", 5);
+        Build("Hunter_01", 4);
+        Build("Storage_01", 4);
+        Build("BarracksBuilding", 4);
+        Build("ScoutsLodge", 4);
     }
 
     private static void StageMap()
