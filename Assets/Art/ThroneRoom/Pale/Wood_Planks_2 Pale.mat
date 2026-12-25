@@ -30,7 +30,7 @@ Material:
     m_Ints: []
     m_Floats:
     - _Metallic: 0.146
-    - _Smoothness: 0.46
+    - _Smoothness: 0.3
     - _SmoothnessTextureChannel: 1
     m_Colors:
     - _BaseColor: {r: 0.432, g: 0.416, b: 0.396, a: 1}
