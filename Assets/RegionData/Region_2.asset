@@ -28,10 +28,10 @@ MonoBehaviour:
   recommendedPower: 240
   enemyHpMultiplier: 1.08
   enemyDamageMultiplier: 1.03
-  combatMode: 0
+  combatMode: 2
   enemyStrength: 65
   autoBattleDiamondReward: 40
-  regionTotemPrefab: {fileID: 0}
+  regionTotemPrefab: {fileID: 8127212624578260654, guid: 1864ad3b64b643b5aa846039e757cece, type: 3}
   locationYOffset: 0
   terrainArchetype: 2
   regionBossPrefabs:

@@ -105,6 +105,8 @@ public class RegionData : ScriptableObject
     public float finalBossDamage = 28f;
     [Tooltip("������ ����, �� ������������ �� ��� ��������� ������")]
     public GameObject[] regionBossPrefabs;
+    [Tooltip("The region's bosses come one at a time: the next arrives when the last one falls. Off = all of them together.")]
+    public bool bossesOneAtATime = false;
     [Tooltip("Extra capture LOCATIONS beyond the main totem. When > 0, that many " +
              "additional totems are placed at spread-out clearings as bonus " +
              "capture points (side objectives that reward but don't gate the " +

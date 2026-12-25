@@ -252,7 +252,7 @@ public partial class StoreShotDirector
         var open = RegionsIn(RegionState.Available);
         if (open.Count == 0) throw Skip("no available region on the map");
         // One with a totem: its panel shows the capture rewards and the boss.
-        RegionUI pick = open.Find(r => r.myRegionData.regionTotemPrefab != null) ?? open[0];
+        RegionUI pick = open.Find(r => !r.myRegionData.UsesMercenaryAutoBattle) ?? open[0];
         pick.OnPointerClick(null);
         Quiet();
         yield return Seconds(2f);

@@ -457,8 +457,10 @@ public class RegionTotem : MonoBehaviour
                     yield break;
                 }
 
+                bool oneAtATime = manager.currentRegion.bossesOneAtATime;
                 for (int i = 0; i < manager.currentRegion.regionBossPrefabs.Length; i++)
                 {
+                    if (oneAtATime && i > 0) yield return StartCoroutine(WaitForBossesDown());
                     SpawnBoss(manager.currentRegion.regionBossPrefabs[i], finalHpMult, finalDmgMult);
                     yield return new WaitForSeconds(0.8f);
                 }
@@ -656,6 +658,28 @@ public class RegionTotem : MonoBehaviour
         return mult >= 1f ? 1f + (mult - 1f) * 0.55f : mult;
     }
 
+    // A region can ask for its bosses one at a time (RegionData.bossesOneAtATime):
+    // the next one comes out once every boss already summoned is gone, after a
+    // short breath. The combat monitor only starts after the last spawn, so the
+    // totem can't purify between them.
+    private bool BossesOneAtATime()
+    {
+        RegionData r = manager != null ? manager.currentRegion : null;
+        if (r == null && GameManager.Instance != null) r = GameManager.Instance.currentRegion;
+        return r != null && r.bossesOneAtATime;
+    }
+
+    private IEnumerator WaitForBossesDown()
+    {
+        while (true)
+        {
+            activeBosses.RemoveAll(b => b == null);
+            if (activeBosses.Count == 0) break;
+            yield return new WaitForSeconds(0.25f);
+        }
+        yield return new WaitForSeconds(2.5f);
+    }
+
     private void SpawnBoss(GameObject prefab, float hpMult, float dmgMult)
     {
         if (prefab == null) return;
@@ -810,9 +834,11 @@ public class RegionTotem : MonoBehaviour
             bossPool = manager.currentRegion.regionBossPrefabs;
         else if (GameManager.Instance != null && GameManager.Instance.currentRegion != null)
             bossPool = GameManager.Instance.currentRegion.regionBossPrefabs;
+        bool oneAtATime = bossPool != standaloneBossPrefabs && BossesOneAtATime();
         if (bossPool != null && bossPool.Length > 0)
             for (int i = 0; i < bossPool.Length; i++)
             {
+                if (oneAtATime && i > 0) yield return StartCoroutine(WaitForBossesDown());
                 SpawnBoss(bossPool[i], hpMult, dmgMult);
                 yield return new WaitForSeconds(0.6f);
             }
