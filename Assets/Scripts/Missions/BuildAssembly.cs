@@ -48,6 +48,7 @@ public class BuildAssembly : MonoBehaviour
     public Material ghostMaterial;
     [Tooltip("Only assemble parts under this transform (an upgrade tier, see BuildingTiers). Empty = the whole model.")]
     public Transform onlyUnder;
+    private static readonly System.Text.RegularExpressions.Regex LowerLod = new System.Text.RegularExpressions.Regex(@"_LOD[1-9]\d*$");
     public bool HasGhost => _ok && ghostMaterial != null;
 
     private readonly List<Piece> _pieces = new List<Piece>();
@@ -64,6 +65,9 @@ public class BuildAssembly : MonoBehaviour
         _prepared = true;
 
         var islandsAll = new List<(MeshFilter mf, MeshRenderer mr, Mesh mesh, List<int>[] perSub, Vector3 center, Bounds b)>();
+        // A model with LODs (Name_LOD0, Name_LOD1): the pieces are cut from LOD0;
+        // the coarser levels are only hidden while the building goes up.
+        var lowerLods = new List<MeshRenderer>();
         foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
         {
             var mr = mf.GetComponent<MeshRenderer>();
@@ -71,6 +75,7 @@ public class BuildAssembly : MonoBehaviour
             if (mr == null || !mr.enabled || mesh == null || !mesh.isReadable) continue;
             if (onlyUnder != null && !mf.transform.IsChildOf(onlyUnder)) continue;
             if (BuildingTiers.HiddenByTier(mf.transform, transform)) continue;
+            if (LowerLod.IsMatch(mf.name)) { lowerLods.Add(mr); continue; }
             SplitIntoIslands(mf, mr, mesh, islandsAll);
         }
         if (islandsAll.Count == 0) { _ok = false; return false; }
@@ -99,6 +104,12 @@ public class BuildAssembly : MonoBehaviour
         {
             var mr = isl.mr;
             if (mr == null || mr.forceRenderingOff || _hidden.Contains(mr)) continue;
+            mr.forceRenderingOff = true;
+            _hidden.Add(mr);
+        }
+        foreach (var mr in lowerLods)
+        {
+            if (mr.forceRenderingOff || _hidden.Contains(mr)) continue;
             mr.forceRenderingOff = true;
             _hidden.Add(mr);
         }

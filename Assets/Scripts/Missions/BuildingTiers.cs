@@ -18,11 +18,26 @@ using UnityEngine;
 // Put this component on the realModel (or anywhere under it). A model without it
 // behaves exactly as before.
 //
+// Collision comes with the model as meshes named *_col, one set per group, so a
+// tier's walls only block once the tier stands: on wake they become colliders
+// and NavMesh holes (the camp NavMesh is baked without the later tiers), and
+// their renderers go off. A construction-plan ghost uses the same model with
+// `solid` off, `fixedLevel` 1 and the plan material.
+//
 // Upgrading to level N builds only TierN plank by plank (BuildAssembly.onlyUnder);
 // what already stands stays standing. The first build (level 1) assembles the
 // whole level-1 house, as before.
+[DefaultExecutionOrder(-200)]
 public class BuildingTiers : MonoBehaviour
 {
+    [Tooltip("Show this level on wake and keep it (a construction-plan ghost). 0: the building drives it.")]
+    public int fixedLevel = 0;
+    [Tooltip("Turn the *_col meshes into colliders and NavMesh holes. Off for a ghost.")]
+    public bool solid = true;
+    [Tooltip("Put this material on every renderer of the model (the ghost's plan material). Empty: keep the model's.")]
+    public Material overrideMaterial;
+
+    private static readonly Regex ColName = new Regex(@"_col(\.\d+)?$", RegexOptions.IgnoreCase);
     private static readonly Regex TierName = new Regex(@"^Tier(\d)$");
     private static readonly Regex UntilName = new Regex(@"^Until(\d)$");
     private static readonly Regex RangeName = new Regex(@"^From(\d)To(\d)$");
@@ -32,6 +47,43 @@ public class BuildingTiers : MonoBehaviour
     private readonly List<(Transform t, int a, int b)> _ranges = new List<(Transform, int, int)>();
     private bool _scanned;
     private int _shown = -1;
+
+    private void Awake()
+    {
+        foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
+        {
+            var mr = mf.GetComponent<MeshRenderer>();
+            if (!ColName.IsMatch(mf.name))
+            {
+                if (overrideMaterial != null && mr != null)
+                {
+                    var mats = mr.sharedMaterials;
+                    for (int i = 0; i < mats.Length; i++) mats[i] = overrideMaterial;
+                    mr.sharedMaterials = mats;
+                }
+                continue;
+            }
+            if (mr != null) mr.enabled = false;
+            if (!solid || mf.sharedMesh == null) continue;
+            var mc = mf.GetComponent<MeshCollider>();
+            if (mc == null) mc = mf.gameObject.AddComponent<MeshCollider>();
+            mc.sharedMesh = mf.sharedMesh;
+            if (mf.GetComponent<UnityEngine.AI.NavMeshObstacle>() == null)
+            {
+                var b = mf.sharedMesh.bounds;
+                var ob = mf.gameObject.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+                ob.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+                ob.center = b.center;
+                ob.size = b.size;
+                ob.carving = true;
+                ob.carveOnlyStationary = true;
+            }
+        }
+        if (fixedLevel > 0) Show(fixedLevel, false);
+    }
+
+    // Collision meshes are not building parts: the assembly must not lay them.
+    public static bool IsCollisionMesh(Transform t) => t != null && ColName.IsMatch(t.name);
 
     private void Scan()
     {
@@ -109,6 +161,7 @@ public class BuildingTiers : MonoBehaviour
     // pull a level-4 tower out of the ground during the level-1 build.
     public static bool HiddenByTier(Transform part, Transform modelRoot)
     {
+        if (IsCollisionMesh(part)) return true;
         for (var t = part; t != null && t != modelRoot; t = t.parent)
             if (!t.gameObject.activeSelf && (TierName.IsMatch(t.name) || UntilName.IsMatch(t.name) || RangeName.IsMatch(t.name))) return true;
         return false;

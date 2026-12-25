@@ -36,6 +36,7 @@ public class CampHearth : MonoBehaviour
         var h = go.AddComponent<CampHearth>();
         h._seed = Random.value * 100f;
         h._baseIntensity = lightIntensity;
+        h._lightColor = lightColor;
 
         if (lantern != null)
         {
@@ -85,6 +86,34 @@ public class CampHearth : MonoBehaviour
 
     public void SetIntensity(float intensity) => _baseIntensity = intensity;
 
+    // Our own building models have their window panes in a separate "glow"
+    // material. They light up with the door lamp at dusk and go dark by day,
+    // on the same candle flicker. Inactive tiers are included, so a window
+    // added by a later upgrade is already wired when it appears.
+    public void AddWindows(GameObject model)
+    {
+        if (model == null) return;
+        foreach (var r in model.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            bool any = false;
+            foreach (var sm in r.sharedMaterials)
+                if (sm != null && sm.name.IndexOf("glow", System.StringComparison.OrdinalIgnoreCase) >= 0) { any = true; break; }
+            if (!any) continue;
+            foreach (var m in r.materials)
+            {
+                if (m == null || m.name.IndexOf("glow", System.StringComparison.OrdinalIgnoreCase) < 0 || !m.HasProperty(s_emissionColor)) continue;
+                m.EnableKeyword("_EMISSION");
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+                if (m.HasProperty(s_emissionMap) && m.HasProperty(s_baseMap) && m.GetTexture(s_emissionMap) == null)
+                    m.SetTexture(s_emissionMap, m.GetTexture(s_baseMap));
+                m.SetColor(s_emissionColor, Color.black);
+                _glowMats.Add(m);
+            }
+        }
+        _glowOff = false;
+        Refresh(true);
+    }
+
     private void OnDestroy()
     {
         for (int i = 0; i < _glowMats.Count; i++) if (_glowMats[i] != null) Destroy(_glowMats[i]);
@@ -127,13 +156,14 @@ public class CampHearth : MonoBehaviour
             Refresh(false);
         }
 
-        if (_light != null && _light.enabled)
+        // Lit: the lamp's light, or the windows alone where no lamp found a wall.
+        if ((_light != null && _light.enabled) || (_glowMats.Count > 0 && _lit > 0.01f))
         {
             // A candle behind glass: a slow breathing and a faint quick tremor,
             // never a strobe.
             float t = Time.time + _seed;
             float flicker = 0.9f + 0.07f * Mathf.PerlinNoise(t * 1.3f, 0.5f) + 0.03f * Mathf.PerlinNoise(t * 7f, 2.1f);
-            _light.intensity = _baseIntensity * _lit * flicker;
+            if (_light != null && _light.enabled) _light.intensity = _baseIntensity * _lit * flicker;
             if (_glowMats.Count > 0)
             {
                 Color e = _lightColor * (0.9f * _lit * flicker);

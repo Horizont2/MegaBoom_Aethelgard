@@ -73,7 +73,10 @@ public class BuildingDressing : MonoBehaviour
         }
 
         var spawned = new List<Transform>();
-        for (int tier = 2; tier <= level; tier++)
+        // A model that carries its own upgrades (BuildingTiers) already has its
+        // barrels, signs and banners in its tiers: only the door lamp is added.
+        bool ownTiers = BuildingTiers.Of(b) != null;
+        for (int tier = 2; tier <= level && !ownTiers; tier++)
         {
             if (_placedTiers.Contains(tier)) continue;
             _placedTiers.Add(tier);
@@ -109,6 +112,7 @@ public class BuildingDressing : MonoBehaviour
 
         _hearth = CampHearth.Create(_root, lantern, _set.lanternFlame, _set.lanternGlassHeight,
                                     _set.doorLightColor, _set.doorLightRange, intensity);
+        if (BuildingTiers.Of(_b) != null) _hearth.AddWindows(_b.realModel);
     }
 
     // ==== A DOOR LAMP HANGS BY THE DOOR ====
@@ -346,9 +350,15 @@ public class BuildingDressing : MonoBehaviour
 
         bool any = false;
         Vector3 min = Vector3.zero, max = Vector3.zero;
+        bool modelOn = _b.realModel.activeInHierarchy;
         foreach (var mf in _b.realModel.GetComponentsInChildren<MeshFilter>(true))
         {
             if (mf.sharedMesh == null) continue;
+            // Only what is drawn: not a switched-off old mesh, a collision mesh,
+            // or a tier that is not built yet.
+            var mr = mf.GetComponent<MeshRenderer>();
+            if (mr == null || !mr.enabled || BuildingTiers.IsCollisionMesh(mf.transform)) continue;
+            if (modelOn && !mf.gameObject.activeInHierarchy) continue;
             Bounds lb = mf.sharedMesh.bounds;
             for (int i = 0; i < 8; i++)
             {
