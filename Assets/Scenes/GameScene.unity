@@ -2035,8 +2035,8 @@ MonoBehaviour:
   forestRockColor: {r: 0.554717, g: 0.554717, b: 0.554717, a: 1}
   desertRockColor: {r: 0.5471698, g: 0.41472098, b: 0.2756497, a: 1}
   snowRockColor: {r: 0.6509804, g: 0.7176471, b: 0.7882353, a: 1}
-  autumnMountainMaterial: {fileID: 2100000, guid: 23be9a793ec6456cbdb266ff8efc5cd3, type: 2}
-  winterMountainMaterial: {fileID: 2100000, guid: 86246fc660544854b97ff6432af15887, type: 2}
+  autumnMountainMaterial: {fileID: 2100000, guid: 4ffe8c9bb28742009d194388e0de5ceb, type: 2}
+  winterMountainMaterial: {fileID: 2100000, guid: 0b8852534acf4de09eb085ec952d5d98, type: 2}
   spawnAttempts: 40000
   maxTrees: 2500
   maxBushesAndMushroom: 600
@@ -2152,12 +2152,11 @@ MonoBehaviour:
   giantTreeVFXAutumn: {fileID: 2467110274612402409, guid: 401044a7359281b48ab1099c264d7b4b, type: 3}
   giantTreeVFXWinter: {fileID: 8276873220488390461, guid: ba5b9caf621520846a7613f88f27ea82, type: 3}
   borderMountainPrefabs:
-  - {fileID: 1147869740234516963, guid: 6df1c0432730406409fa1777e38a2b1a, type: 3}
-  - {fileID: 7585476220307772028, guid: bab1d03c1216ca24a93cae9cd2246e04, type: 3}
-  - {fileID: 5548667480469989758, guid: 5b0e6e6ec35a868479fcaf4ad07d3396, type: 3}
-  - {fileID: 614422540329967383, guid: 20000d26b1cf3674a99120a5e39eaaaf, type: 3}
-  - {fileID: 3725072654125032737, guid: 5437e0530b706ba429014c51ef467812, type: 3}
-  - {fileID: 1699196289566571363, guid: 1a5e48a264b4cb34fbfa0fdae6015af4, type: 3}
+  - {fileID: 481372066807401969, guid: 0a3315fd7c0d49c79ecd658654b7e9e5, type: 3}
+  - {fileID: 5597797887484113757, guid: 3f3f2d7e30624407b778eba2ed8a37b8, type: 3}
+  - {fileID: 4446511271044487506, guid: 0f147928dab24b80ba2dc169254097be, type: 3}
+  - {fileID: 7490927176388926732, guid: ee9d3886725c4300a1747ec160a637bb, type: 3}
+  - {fileID: 5023888562147908230, guid: 04d90774a9d942bebee2eeaf43ef124d, type: 3}
   borderSpacing: 60
   borderOffset: 3
   borderMinScale: 1

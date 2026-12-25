@@ -408,9 +408,24 @@ public partial class WorldGenerator : MonoBehaviour
     [Tooltip("Border mountains in a winter region (Mountain_Winter: moss repainted as snow, rock as cold slate).")]
     public Material winterMountainMaterial;
     [Tooltip("Tint multiplied over the autumn mountains (with a little per-mountain jitter).")]
-    public Color autumnMountainTint = new Color(0.74f, 0.70f, 0.66f);
+    public Color autumnMountainTint = new Color(0.97f, 0.97f, 0.97f);
     [Tooltip("Tint multiplied over the winter mountains — kept light, or the snow reads as grey.")]
-    public Color winterMountainTint = new Color(0.90f, 0.93f, 0.98f);
+    public Color winterMountainTint = new Color(0.97f, 0.97f, 0.97f);
+
+    // ==== OUR OWN BORDER MOUNTAINS CARRY THEIR COLOUR IN THE PALETTE ====
+    //
+    // The ring is now our own five mountains (Art/Mountains), drawn from one
+    // palette texture per biome: forest, ash (the autumn act) and winter. The
+    // season swap above looks for the material that draws from the forest
+    // palette, by its texture's name, and puts the season's in its place; the
+    // Pure Poly palette is still recognised, so the old prefabs keep working.
+    // The palettes already hold the colour, so the tints are near white: the
+    // forest ring used forestRockColor (0.55), which is the in-map rock colour
+    // and darkened the whole ring, so it gets a tint of its own.
+    [Tooltip("Name of the texture the border mountains' forest material draws from; the season swap replaces that material.")]
+    public string mountainPaletteName = "Mountains_Forest";
+    [Tooltip("Tint multiplied over the forest mountains (the in-map rocks keep forestRockColor).")]
+    public Color forestMountainTint = new Color(0.97f, 0.97f, 0.97f);
 
     // ==== WHAT ACTUALLY MAKES A WINTER REGION LOOK LIKE WINTER ====
     //
@@ -4795,7 +4810,7 @@ public partial class WorldGenerator : MonoBehaviour
         FlushTerrainTrees();
     }
 
-    private void ApplyBiomeColor(GameObject obj, Color baseColor, bool randomize = false)
+    private void ApplyBiomeColor(GameObject obj, Color baseColor, bool randomize = false, float vMin = 0.6f, float vMax = 1.1f)
     {
         Renderer[] renderers = obj.GetComponentsInChildren<Renderer>(true);
         Color finalColor = baseColor;
@@ -4805,7 +4820,7 @@ public partial class WorldGenerator : MonoBehaviour
             Color.RGBToHSV(baseColor, out float h, out float s, out float v);
             h = Mathf.Repeat(h + GetRandomRange(-0.04f, 0.04f), 1f);
             s = Mathf.Clamp01(s * GetRandomRange(0.8f, 1.1f));
-            v = Mathf.Clamp01(v * GetRandomRange(0.6f, 1.1f));
+            v = Mathf.Clamp01(v * GetRandomRange(vMin, vMax));
             finalColor = Color.HSVToRGB(h, s, v);
         }
 
@@ -5772,10 +5787,12 @@ public partial class WorldGenerator : MonoBehaviour
             // or blue cast over the same green moss.
             int season = isRegionMissionCached ? regionBiomeTypeCached : 0;
             Material seasonal = season == 1 ? autumnMountainMaterial : season == 2 ? winterMountainMaterial : null;
-            if (seasonal != null) UsePaletteMaterial(mnt, seasonal);
+            if (seasonal != null) UsePaletteMaterial(mnt, seasonal, mountainPaletteName);
 
-            Color rockColor = seasonal == null ? forestRockColor : (season == 1 ? autumnMountainTint : winterMountainTint);
-            ApplyBiomeColor(mnt, rockColor, true);
+            Color rockColor = seasonal == null ? forestMountainTint : (season == 1 ? autumnMountainTint : winterMountainTint);
+            // A narrower brightness jitter than loose rocks get: these are
+            // painted already, and 0.6 made some of the ring read as burnt.
+            ApplyBiomeColor(mnt, rockColor, true, 0.85f, 1.05f);
         }
         catch (System.Exception) { }
     }
@@ -5783,7 +5800,7 @@ public partial class WorldGenerator : MonoBehaviour
     // Puts `seasonal` in every material slot that draws from the Pure Poly
     // palette. Shared, not instanced: one material per season keeps the
     // mountains batching together.
-    private static void UsePaletteMaterial(GameObject go, Material seasonal)
+    private static void UsePaletteMaterial(GameObject go, Material seasonal, string paletteName)
     {
         foreach (var r in go.GetComponentsInChildren<Renderer>(true))
         {
@@ -5795,7 +5812,7 @@ public partial class WorldGenerator : MonoBehaviour
                 Material m = mats[i];
                 if (m == null || !m.HasProperty("_BaseMap")) continue;
                 Texture t = m.GetTexture("_BaseMap");
-                if (t == null || t.name != "PP_Color_Palette") continue;
+                if (t == null || (t.name != paletteName && t.name != "PP_Color_Palette")) continue;
                 mats[i] = seasonal;
                 changed = true;
             }
