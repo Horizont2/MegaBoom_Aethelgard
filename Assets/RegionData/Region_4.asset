@@ -30,7 +30,7 @@ MonoBehaviour:
   combatMode: 0
   enemyStrength: 220
   autoBattleDiamondReward: 80
-  regionTotemPrefab: {fileID: 0}
+  regionTotemPrefab: {fileID: 8127212624578260654, guid: 3b647babffe94c3f99afba98a179f2b5, type: 3}
   locationYOffset: 0
   regionBossPrefabs:
   - {fileID: 4104418599950814217, guid: 51ea1562a6cc490bb25b349d55771da0, type: 3}
