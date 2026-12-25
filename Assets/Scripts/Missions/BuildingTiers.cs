@@ -12,6 +12,8 @@ using UnityEngine;
 //   Tier1 … Tier5   added on top of each other: level N shows Tier1..TierN
 //   Until2 … Until5 shown only below that level: the thatch a level-3 tile roof
 //                   replaces lives in Until3
+//   FromAToB        shown from level A to level B (a lean-to that a later
+//                   extension swallows)
 //
 // Put this component on the realModel (or anywhere under it). A model without it
 // behaves exactly as before.
@@ -23,9 +25,11 @@ public class BuildingTiers : MonoBehaviour
 {
     private static readonly Regex TierName = new Regex(@"^Tier(\d)$");
     private static readonly Regex UntilName = new Regex(@"^Until(\d)$");
+    private static readonly Regex RangeName = new Regex(@"^From(\d)To(\d)$");
 
     private readonly List<(Transform t, int n)> _tiers = new List<(Transform, int)>();
     private readonly List<(Transform t, int n)> _untils = new List<(Transform, int)>();
+    private readonly List<(Transform t, int a, int b)> _ranges = new List<(Transform, int, int)>();
     private bool _scanned;
     private int _shown = -1;
 
@@ -38,7 +42,9 @@ public class BuildingTiers : MonoBehaviour
             var m = TierName.Match(t.name);
             if (m.Success) { _tiers.Add((t, int.Parse(m.Groups[1].Value))); continue; }
             m = UntilName.Match(t.name);
-            if (m.Success) _untils.Add((t, int.Parse(m.Groups[1].Value)));
+            if (m.Success) { _untils.Add((t, int.Parse(m.Groups[1].Value))); continue; }
+            m = RangeName.Match(t.name);
+            if (m.Success) _ranges.Add((t, int.Parse(m.Groups[1].Value), int.Parse(m.Groups[2].Value)));
         }
     }
 
@@ -71,6 +77,13 @@ public class BuildingTiers : MonoBehaviour
             bool on = level < n;
             if (t.gameObject.activeSelf != on) t.gameObject.SetActive(on);
         }
+        foreach (var (t, a, b) in _ranges)
+        {
+            bool on = level >= a && level <= b;
+            if (t.gameObject.activeSelf == on) continue;
+            t.gameObject.SetActive(on);
+            if (on && animate && before >= 0 && a > before && isActiveAndEnabled) StartCoroutine(GrowIn(t));
+        }
         _shown = level;
     }
 
@@ -97,7 +110,7 @@ public class BuildingTiers : MonoBehaviour
     public static bool HiddenByTier(Transform part, Transform modelRoot)
     {
         for (var t = part; t != null && t != modelRoot; t = t.parent)
-            if (!t.gameObject.activeSelf && (TierName.IsMatch(t.name) || UntilName.IsMatch(t.name))) return true;
+            if (!t.gameObject.activeSelf && (TierName.IsMatch(t.name) || UntilName.IsMatch(t.name) || RangeName.IsMatch(t.name))) return true;
         return false;
     }
 
