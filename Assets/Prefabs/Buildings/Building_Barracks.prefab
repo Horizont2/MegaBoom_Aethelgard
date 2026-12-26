@@ -299,7 +299,7 @@ MonoBehaviour:
   buildingID: BarracksBuilding
   ghostModel: {fileID: 0}
   realModel: {fileID: 0}
-  buildingIconSprite: {fileID: 21300000, guid: f81e6f22ca0783342b27152f170f922c, type: 3}
+  buildingIconSprite: {fileID: 21300000, guid: 21230c4c02724b2b84ff6f618c7a11ff, type: 3}
   resourceVisuals: []
   buildingName: Barracks
   description: A barracks trains and dispatches mercenary companies to distant regions.

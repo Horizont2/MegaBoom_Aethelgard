@@ -169,7 +169,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: -1158068907, guid: 36f86e4917af9a649888a6f5eded386c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c819131018694808bef26aa2acc111bb, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -278,6 +278,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CampBuilding
   buildingID: Forge_01
   ghostModel: {fileID: 0}
+  buildingIconSprite: {fileID: 21300000, guid: c819131018694808bef26aa2acc111bb, type: 3}
   tierModels: []
   buildingName: BLACKSMITH'S FORGE
   description: A roaring hearth for crafting tools and weapons. Attracts skilled

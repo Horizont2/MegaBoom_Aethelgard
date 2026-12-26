@@ -70,6 +70,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CampBuilding
   buildingID: Hunter_01
   ghostModel: {fileID: 0}
+  buildingIconSprite: {fileID: 21300000, guid: 8554264381b047fa9af9b5341b7e8dd1, type: 3}
   tierModels: []
   buildingName: HUNTER'S CABIN
   description: A quiet lodge for skilled trackers. Provides fresh meat and pelts
@@ -193,7 +194,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 1396470088, guid: 36f86e4917af9a649888a6f5eded386c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: 8554264381b047fa9af9b5341b7e8dd1, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
